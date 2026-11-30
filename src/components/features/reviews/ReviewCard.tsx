@@ -12,11 +12,33 @@ interface ReviewCardProps {
   className?: string;
 }
 
-function sourceBadge() {
+function sourceBadge(review: { source?: string | null; originalPlatform?: string }): JSX.Element {
+  const source = review.source ?? 'VERIFIED_BOOKING';
+  const platform = review.originalPlatform;
+
+  if (source === 'FOUNDING_GUEST') {
+    return (
+      <span className="inline-flex items-center gap-0.5 rounded-full bg-green-50 px-1.5 py-0.5 text-xs font-semibold text-green-700">
+        <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+        Early guest
+      </span>
+    );
+  }
+
+  if (source === 'IMPORTED') {
+    const label = platform ? `Imported review · ${platform}` : 'Imported review';
+    return (
+      <span className="inline-flex items-center gap-0.5 rounded-full bg-amber-50 px-1.5 py-0.5 text-xs font-semibold text-amber-800">
+        <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
+        {label}
+      </span>
+    );
+  }
+
   return (
     <span className="inline-flex items-center gap-0.5 rounded-full bg-green-50 px-1.5 py-0.5 text-xs font-semibold text-green-700">
       <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
-      Verified
+      Verified booking
     </span>
   );
 }
@@ -41,7 +63,7 @@ export function ReviewCard({ review, className }: ReviewCardProps) {
         <div className="min-w-0">
           <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm font-semibold text-neutral-900">
             <span className="truncate">{review.author}</span>
-            {sourceBadge()}
+            {sourceBadge(review)}
           </p>
           <p className="text-xs text-neutral-500">
             {[review.location ?? review.country, formatRelativeDate(review.createdAt)]

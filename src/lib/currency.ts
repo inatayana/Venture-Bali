@@ -1,5 +1,7 @@
 import { formatCurrency, SUPPORTED_CURRENCIES, type Currency } from './fx';
 
+export { formatCurrency };
+
 /** Phase A: the markets that actually book Bali trips. */
 export const ACTIVE_CURRENCIES = [
   'IDR',
