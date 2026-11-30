@@ -13,7 +13,7 @@ describe('WhyBookDirectPage', () => {
   it('renders the hero with the Bali-owned badge and an inverse wordmark', () => {
     const { container } = render(<WhyBookDirectPage />);
 
-    expect(screen.getByRole('heading', { level: 1, name: /Own the Wild — Book Direct, Save 20-30%/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /Own the Wild — Keep 20–30% More in Bali/i })).toBeInTheDocument();
     expect(screen.getAllByText(/100% Bali-Owned & Operated/i).length).toBeGreaterThanOrEqual(1);
 
     // The wordmark must stay white on the ink hero in BOTH themes.

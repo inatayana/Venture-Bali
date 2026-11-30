@@ -21,7 +21,7 @@ const SAMPLE_SLUG = 'ubud-atv-jungle-ride';
 const WHATSAPP_MESSAGE = 'Hi BaliWild, I have a question about booking direct.';
 
 export const metadata: Metadata = {
-  title: 'Why Book Direct with BaliWild? Save 20-30% vs OTAs',
+  title: 'Why Book Direct with BaliWild? Keep 20–30% More in Bali',
   description:
     'Compare BaliWild direct prices vs GetYourGuide, Klook, Viator. No commissions. Licensed operators. Instant confirmation. Fair refund policy.',
   alternates: {
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Why Book Direct with BaliWild? Save 20-30% vs OTAs',
+    title: 'Why Book Direct with BaliWild? Keep 20–30% More in Bali',
     description:
       'Compare BaliWild direct prices vs GetYourGuide, Klook, Viator. No commissions. Licensed operators. Instant confirmation.',
     images: [{ url: '/og/why-book-direct.jpg', width: 1200, height: 630 }],
@@ -121,7 +121,7 @@ export default function WhyBookDirectPage() {
                 100% Bali-Owned &amp; Operated
               </p>
               <h1 className="font-heading text-3xl font-bold mb-4 leading-tight lg:text-5xl">
-                Own the Wild — Book Direct, Save 20-30%
+                Own the Wild — Keep 20–30% More in Bali
               </h1>
               <p className="text-white/80 text-base lg:text-xl mb-8 max-w-2xl mx-auto">
                 No OTA commissions. More of your rupiah stays with the team in Bali.
@@ -345,7 +345,7 @@ export default function WhyBookDirectPage() {
               Ready for Your Bali Adventure?
             </h2>
             <p className="text-white/80 mb-8 max-w-xl mx-auto">
-              Book direct. Save 20-30%. Support local.
+              Book direct. Keep 20–30% more in Bali. Support local.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
@@ -373,7 +373,7 @@ export default function WhyBookDirectPage() {
           style={{ zIndex: Z_INDEX.stickyCTA, paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)' }}
         >
           <p className="mb-2 text-center text-[11px] font-bold uppercase tracking-wide">
-            Save 20–30% · Direct Bali Operator
+            Keep 20–30% More in Bali · Direct Bali Operator
           </p>
           <div className="flex items-center gap-2">
             <a
