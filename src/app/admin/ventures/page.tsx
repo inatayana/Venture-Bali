@@ -66,12 +66,13 @@ export default async function AdminVenturesPage() {
               <thead>
                 <tr className="text-left text-xs uppercase tracking-wider text-gray-600 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
                   <th className="px-4 py-3 font-medium">Product</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium">Category</th>
                   <th className="px-4 py-3 font-medium">Variants</th>
                   <th className="px-4 py-3 font-medium">From</th>
                   <th className="px-4 py-3 font-medium">Max pax</th>
                   <th className="px-4 py-3 font-medium">Rating</th>
-                  <th className="px-4 py-3 font-medium">Public page</th>
+                  <th className="px-4 py-3 font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -80,6 +81,17 @@ export default async function AdminVenturesPage() {
                     <td className="px-4 py-3">
                       <p className="font-medium text-gray-900 dark:text-white">{venture.title}</p>
                       <p className="text-xs text-gray-600 dark:text-gray-400 font-mono">{venture.slug}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      {venture.isAvailable ? (
+                        <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">
+                          Active
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">
+                          Archived
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-gray-600 dark:text-gray-400">{venture.category}</td>
                     <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
@@ -96,7 +108,13 @@ export default async function AdminVenturesPage() {
                       <span className="text-gray-600 dark:text-gray-400"> ({venture.reviewCount})</span>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/admin/ventures/${venture.id}/edit`}
+                          className="inline-flex min-h-[36px] items-center rounded-lg border border-neutral-300 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-600 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                        >
+                          Edit
+                        </Link>
                         <Link
                           href={`/admin/ventures/${venture.id}`}
                           className="text-brand-ink hover:underline text-xs font-medium"

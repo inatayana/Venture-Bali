@@ -234,9 +234,13 @@ export function deriveParticipantBounds(venture: VentureWithRelations): {
 }
 
 /**
- * A venture is bookable when at least one variant still has an open slot.
+ * A venture is bookable when it is not archived (isAvailable=true) AND
+ * at least one variant still has an open slot.
  */
 export function deriveIsAvailable(venture: VentureWithRelations): boolean {
+  // First check the explicit archive flag on the venture itself.
+  if (venture.isAvailable === false) return false;
+  // Then check if any variant has an open slot.
   return venture.variants.some((variant) =>
     variant.slotTimes.some(
       (slot) => slot.isAvailable && slot.maxCapacity - slot.currentBookings > 0

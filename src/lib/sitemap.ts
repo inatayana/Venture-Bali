@@ -62,6 +62,7 @@ export function renderSitemapXml(entries: readonly SitemapEntry[]): string {
 async function getExperiences(baseUrl: string): Promise<SitemapEntry[]> {
   try {
     const ventures = await prisma.venture.findMany({
+      where: { isAvailable: true },
       select: { id: true, slug: true, imageUrl: true, gallery: true, updatedAt: true },
     });
 
