@@ -201,7 +201,9 @@ async function main() {
 
   if (passed) {
     console.log('\n🎉 All SEO checks passed!');
-    process.exit(0);
+    // Let libuv close pending fetch handles before the process ends. Hard
+    // process.exit(0) crashes on Windows with UV_HANDLE_CLOSING (false CI red).
+    process.exitCode = 0;
   } else {
     console.log('\n💥 SEO checks failed.');
     process.exit(1);

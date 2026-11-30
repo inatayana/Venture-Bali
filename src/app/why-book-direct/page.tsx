@@ -14,6 +14,7 @@ import { WHY_BOOK_DIRECT_FAQS } from './faqs';
 import { TRUST_BADGES, COMMISSION_COMPARISON } from '@/lib/publicFacts';
 import { brandWhatsappUrl } from '@/lib/brand';
 import { getBaseUrl } from '@/lib/seo';
+import { getSiteReviewSummary } from '@/lib/siteReviewSummary';
 import { Z_INDEX } from '@/lib/zIndex';
 import { mockExperiences } from '@/data/mockExperiences';
 
@@ -26,10 +27,6 @@ export const metadata: Metadata = {
     'Compare BaliWild direct prices vs GetYourGuide, Klook, Viator. No commissions. Licensed operators. Instant confirmation. Fair refund policy.',
   alternates: {
     canonical: 'https://baliwild.com/why-book-direct',
-    languages: {
-      en: 'https://baliwild.com/en/why-book-direct',
-      id: 'https://baliwild.com/id/why-book-direct',
-    },
   },
   openGraph: {
     title: 'Why Book Direct with BaliWild? Keep 20–30% More in Bali',
@@ -50,8 +47,9 @@ const faqSchema = {
   })),
 };
 
-export default function WhyBookDirectPage() {
+export default async function WhyBookDirectPage() {
   const baseUrl = getBaseUrl();
+  const reviewSummary = await getSiteReviewSummary();
 
   // Prices come from the same catalogue the seed and PDP use — never hardcoded.
   const sampleActivity =
@@ -276,7 +274,11 @@ export default function WhyBookDirectPage() {
                 ))}
               </div>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-neutral-600 dark:text-neutral-300">
-                <span>⭐ 4.9/5 from verified reviews</span>
+                {reviewSummary && reviewSummary.reviewCount > 0 && (
+                  <span>
+                    ⭐ {reviewSummary.averageRating.toFixed(1)}/5 from {reviewSummary.reviewCount} verified reviews
+                  </span>
+                )}
                 <span>🛡️ Licensed operators • Safety briefings • Insurance included</span>
                 <span>⚡ Instant confirmation • Free reschedule ≥24h • 80% refund ≥24h</span>
                 <span>💬 WhatsApp support in English &amp; Bahasa Indonesia</span>
@@ -317,7 +319,7 @@ export default function WhyBookDirectPage() {
             <div className="relative mb-6 h-56 overflow-hidden rounded-2xl sm:h-72 lg:h-80">
               <Image
                 src="/images/bali-wild-jambe5.jpg"
-                alt="BaliWild field team on an ATV adventure in Bali"
+                alt="Guided ATV trail ride through Bali jungle terrain"
                 fill
                 sizes="(max-width: 1024px) 100vw, 1024px"
                 className="object-cover"

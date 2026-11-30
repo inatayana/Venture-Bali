@@ -20,8 +20,10 @@ import {
   BRAND_SHORT_DESCRIPTION,
   BRAND_TITLE,
 } from '@/lib/brand';
+import { getBaseUrl } from '@/lib/seo';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getBaseUrl()),
   title: BRAND_TITLE,
   description: BRAND_SHORT_DESCRIPTION,
   applicationName: BRAND_NAME,

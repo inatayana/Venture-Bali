@@ -4,14 +4,31 @@ import { WHY_BOOK_DIRECT_FAQS } from './faqs';
 import { BRAND_WHATSAPP_NUMBER } from '@/lib/brand';
 import { mockExperiences } from '@/data/mockExperiences';
 import { formatCurrency } from '@/lib/fx';
+import { getSiteReviewSummary } from '@/lib/siteReviewSummary';
 
 jest.mock('@/components/layout/GlobalDesktopHeader', () => ({
   GlobalDesktopHeader: () => <div />,
 }));
 
+jest.mock('@/lib/siteReviewSummary', () => ({
+  getSiteReviewSummary: jest.fn().mockResolvedValue(null),
+}));
+
+const mockReviewSummary = getSiteReviewSummary as jest.MockedFunction<
+  typeof getSiteReviewSummary
+>;
+
+async function renderPage() {
+  return render(await WhyBookDirectPage());
+}
+
 describe('WhyBookDirectPage', () => {
-  it('renders the hero with the Bali-owned badge and an inverse wordmark', () => {
-    const { container } = render(<WhyBookDirectPage />);
+  beforeEach(() => {
+    mockReviewSummary.mockResolvedValue(null);
+  });
+
+  it('renders the hero with the Bali-owned badge and an inverse wordmark', async () => {
+    const { container } = await renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: /Own the Wild — Keep 20–30% More in Bali/i })).toBeInTheDocument();
     expect(screen.getAllByText(/100% Bali-Owned & Operated/i).length).toBeGreaterThanOrEqual(1);
@@ -21,8 +38,8 @@ describe('WhyBookDirectPage', () => {
     expect(wordmark?.className).toContain('text-white');
   });
 
-  it('offers mobile quick jumps to every key section', () => {
-    render(<WhyBookDirectPage />);
+  it('offers mobile quick jumps to every key section', async () => {
+    await renderPage();
 
     const nav = screen.getByRole('navigation', { name: /Jump to section/i });
     for (const label of ['Commission Split', 'Savings Calculator', 'Local Impact', 'FAQ']) {
@@ -30,8 +47,8 @@ describe('WhyBookDirectPage', () => {
     }
   });
 
-  it('renders mobile comparison cards with BaliWild direct first', () => {
-    const { container } = render(<WhyBookDirectPage />);
+  it('renders mobile comparison cards with BaliWild direct first', async () => {
+    const { container } = await renderPage();
 
     const cards = container.querySelectorAll('[aria-label="Price comparison cards"] article');
     // One set in the commission section + one set inside the calculator.
@@ -42,8 +59,8 @@ describe('WhyBookDirectPage', () => {
     expect(screen.getAllByText(/−\$30/).length).toBeGreaterThanOrEqual(2);
   });
 
-  it('uses catalogue prices instead of the old hardcoded sample', () => {
-    render(<WhyBookDirectPage />);
+  it('uses catalogue prices instead of the old hardcoded sample', async () => {
+    await renderPage();
 
     expect(screen.getByText(/Ubud ATV Jungle Ride through Rice Terraces and Waterfalls/i)).toBeInTheDocument();
     expect(screen.getByText(/From-price read from the BaliWild catalogue/i)).toBeInTheDocument();
@@ -55,8 +72,8 @@ describe('WhyBookDirectPage', () => {
     expect(screen.getAllByText(formatCurrency(sample!.priceIdr * 2, 'IDR')).length).toBeGreaterThanOrEqual(1);
   });
 
-  it('places the shared local-impact pillars before the FAQ', () => {
-    render(<WhyBookDirectPage />);
+  it('places the shared local-impact pillars before the FAQ', async () => {
+    await renderPage();
 
     for (const heading of [
       'Direct Local Livelihoods',
@@ -75,8 +92,26 @@ describe('WhyBookDirectPage', () => {
     ).toBe(true);
   });
 
-  it('keeps a single FAQPage schema in sync with the visible accordion', () => {
-    const { container } = render(<WhyBookDirectPage />);
+  it('uses the verified field-photo alt text', async () => {
+    await renderPage();
+    expect(
+      screen.getByAltText('Guided ATV trail ride through Bali jungle terrain')
+    ).toBeInTheDocument();
+  });
+
+  it('omits a numeric rating when there are no approved reviews', async () => {
+    await renderPage();
+    expect(screen.queryByText(/\/5 from/i)).not.toBeInTheDocument();
+  });
+
+  it('renders the DB aggregate rating only when reviews exist', async () => {
+    mockReviewSummary.mockResolvedValue({ reviewCount: 12, averageRating: 4.8 });
+    await renderPage();
+    expect(screen.getByText(/4\.8\/5 from 12 verified reviews/i)).toBeInTheDocument();
+  });
+
+  it('keeps a single FAQPage schema in sync with the visible accordion', async () => {
+    const { container } = await renderPage();
 
     const scripts = container.querySelectorAll('script[type="application/ld+json"]');
     expect(scripts).toHaveLength(1);
@@ -90,8 +125,8 @@ describe('WhyBookDirectPage', () => {
     expect(faqGraph.mainEntity[0].acceptedAnswer.text).toBe(WHY_BOOK_DIRECT_FAQS[0].answer);
   });
 
-  it('links the sticky conversion bar to the real Ubud WhatsApp number', () => {
-    render(<WhyBookDirectPage />);
+  it('links the sticky conversion bar to the real Ubud WhatsApp number', async () => {
+    await renderPage();
 
     const links = screen.getAllByRole('link', { name: /WhatsApp/i });
     expect(links.length).toBeGreaterThanOrEqual(2);
