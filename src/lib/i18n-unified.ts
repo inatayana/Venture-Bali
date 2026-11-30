@@ -278,11 +278,12 @@ export function getNamespace(locale: Locale, namespace: TranslationNamespace): R
 /**
  * Format price according to locale/currency.
  */
-export function formatPrice(amount: number, currency: string = 'IDR', locale: Locale = 'id'): string {
+export function formatPrice(amount: number, currency: string = 'IDR', locale: Locale = 'en'): string {
   const formatterLocale = locale === 'id' ? 'id-ID' : 'en-US';
   return new Intl.NumberFormat(formatterLocale, {
     style: 'currency',
     currency,
+    currencyDisplay: 'narrowSymbol',
     minimumFractionDigits: 0,
   }).format(amount);
 }
@@ -308,6 +309,19 @@ export function formatLongDate(date: Date, locale: Locale = 'en'): string {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+  });
+}
+
+/**
+ * Format a date and time according to locale.
+ */
+export function formatDateTime(date: Date, locale: Locale = 'en'): string {
+  return date.toLocaleString(locale === 'id' ? 'id-ID' : 'en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 }
 

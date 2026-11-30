@@ -57,7 +57,7 @@ describe('VentureCard Component', () => {
 
   it('formats IDR price correctly', () => {
     render(<VentureCard venture={mockVenture} />);
-    expect(screen.getByText(/Rp 450\.000|IDR 450\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/Rp\s?450,000|IDR 450,000/)).toBeInTheDocument();
   });
 
   it('displays category and duration on line 2', () => {

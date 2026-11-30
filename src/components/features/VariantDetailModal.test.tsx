@@ -82,8 +82,8 @@ describe('VariantDetailModal', () => {
     expect(screen.getByText('Most Popular')).toBeInTheDocument();
     expect(screen.getByText(/Promo price applied/i)).toBeInTheDocument();
     expect(screen.queryByText(/Get 40% OFF with code/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Rp\s?1\.200\.000 to book/)).toBeInTheDocument();
-    expect(screen.getAllByText(/Rp\s?600\.000/).length).toBeGreaterThan(1);
+    expect(screen.getByText(/Rp\s?1,200,000 to book/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Rp\s?600,000/).length).toBeGreaterThan(1);
   });
 
   it('opens the booking sheet from the pinned action', async () => {
