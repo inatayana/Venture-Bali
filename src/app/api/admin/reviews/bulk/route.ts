@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireAdminRole } from '@/lib/adminGuard';
+import { recalculateVentureRating } from '@/lib/reviewRating';
 
 const bulkSchema = z.object({
   ids: z.array(z.string().min(1)).min(1).max(100),
@@ -33,14 +34,26 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const ventureIds = Array.from(new Set(reviews.map((review) => review.venture.id)));
+
     if (action === 'approve') {
-      await prisma.review.updateMany({
-        where: { id: { in: reviews.map((review) => review.id) } },
-        data: { isApproved: true },
+      await prisma.$transaction(async (tx) => {
+        await tx.review.updateMany({
+          where: { id: { in: reviews.map((review) => review.id) } },
+          data: { isApproved: true },
+        });
+        for (const ventureId of ventureIds) {
+          await recalculateVentureRating(tx, ventureId);
+        }
       });
     } else {
-      await prisma.review.deleteMany({
-        where: { id: { in: reviews.map((review) => review.id) } },
+      await prisma.$transaction(async (tx) => {
+        await tx.review.deleteMany({
+          where: { id: { in: reviews.map((review) => review.id) } },
+        });
+        for (const ventureId of ventureIds) {
+          await recalculateVentureRating(tx, ventureId);
+        }
       });
     }
 

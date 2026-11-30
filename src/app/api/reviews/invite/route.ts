@@ -6,6 +6,7 @@ import { verifyInviteToken } from '@/lib/reviewInvite';
 import { inviteReviewInputSchema } from '@/lib/reviewInviteSchema';
 import { assessReviewForPublishing } from '@/lib/reviewModeration';
 import { isAllowedReviewPhotoUrl } from '@/lib/reviewPhotos';
+import { recalculateVentureRating } from '@/lib/reviewRating';
 import { clientIp, rateLimit } from '@/lib/rateLimit.distributed';
 
 /**
@@ -130,6 +131,8 @@ export async function POST(request: NextRequest) {
         },
         select: { id: true },
       });
+      // Keep Venture.rating in sync with approved reviews, atomically.
+      await recalculateVentureRating(tx, invite.venture.id);
       return review.id;
     });
   } catch (error) {
