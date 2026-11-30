@@ -33,6 +33,10 @@ export const HIDDEN_ROUTES: BottomNavRouteRule[] = [
   // Voucher & Waiver
   { pattern: /^\/voucher\//, type: 'HIDDEN', description: 'Voucher Verification' },
   { pattern: /^\/waiver/, type: 'HIDDEN', description: 'Waiver Signing' },
+
+  // Marketing landing with its own sticky conversion bar (z-50). The global
+  // bottom nav (z-45) would otherwise cover the WhatsApp + Explore actions.
+  { pattern: /^\/why-book-direct\/?$/, type: 'HIDDEN', description: 'Why Book Direct Landing' },
 ];
 
 /**
