@@ -54,6 +54,11 @@ export default async function WhyBookDirectPage() {
   // Prices come from the same catalogue the seed and PDP use — never hardcoded.
   const sampleActivity =
     mockExperiences.find((venture) => venture.slug === SAMPLE_SLUG) ?? mockExperiences[0];
+  // Use the self-drive "from" package bands; fall back to the first variant.
+  const sampleVariant =
+    sampleActivity.variants.find((variant) => /self drive/i.test(variant.title)) ??
+    sampleActivity.variants[0];
+  const priceTiers = sampleVariant?.priceTiers ?? [];
 
 
   const structuredData = {
@@ -254,6 +259,7 @@ export default async function WhyBookDirectPage() {
           <PriceCalculator
             basePriceIdr={sampleActivity.priceIdr}
             listPriceIdr={sampleActivity.listPriceIdr}
+            priceTiers={priceTiers}
             activityName={sampleActivity.title}
           />
         </section>

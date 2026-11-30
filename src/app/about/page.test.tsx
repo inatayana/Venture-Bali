@@ -19,7 +19,13 @@ describe('AboutPage — Our Local Story & Impact', () => {
       })
     ).toBeInTheDocument();
 
-    expect(screen.getByText(/GetYourGuide & Klook 30%, Viator 25%, Airbnb Experiences 20%/i)).toBeInTheDocument();
+    // §5.1: commission figures stay out of the hero — only verifiable
+    // ownership/licensing claims belong here.
+    expect(screen.queryByText(/GetYourGuide & Klook 30%/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Viator 25%/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Airbnb Experiences 20%/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/PT Natayana Bali Tours/i)).toBeInTheDocument();
+    expect(screen.getByText(/100% Bali-owned · Licensed & insured locally/i)).toBeInTheDocument();
     expect(screen.getAllByText(/baliwild\.com/i).length).toBeGreaterThanOrEqual(1);
   });
 

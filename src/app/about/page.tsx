@@ -71,8 +71,8 @@ export default function AboutPage() {
             </h1>
 
             <p className="mt-5 max-w-3xl text-sm leading-relaxed text-white/80 sm:text-base">
-              Saat Anda memesan langsung di <strong className="text-white">BaliWild (baliwild.com)</strong>, Anda menghilangkan potongan komisi perantara OTA asing —{' '}
-              <strong className="text-brand">GetYourGuide &amp; Klook 30%, Viator 25%, Airbnb Experiences 20%</strong>. Nilai perjalanan Anda langsung sampai ke operator dan tim lokal di Bali, bukan keluar dari pulau ini.
+              Saat Anda memesan langsung di <strong className="text-white">BaliWild (baliwild.com)</strong>, Anda bertransaksi langsung dengan{' '}
+              <strong className="text-white">PT Natayana Bali Tours</strong> — operator berlisensi yang berbasis di Ubud. Tim lokal kami menangani keselamatan, logistik, dan kualitas lapangan dari awal hingga akhir, sehingga nilai perjalanan Anda dikelola di Bali.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-white/70">
@@ -80,7 +80,7 @@ export default function AboutPage() {
                 <MapPin className="h-3.5 w-3.5 text-brand" aria-hidden="true" /> Ubud, Gianyar · Bali
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <HeartHandshake className="h-3.5 w-3.5 text-brand" aria-hidden="true" /> Direct operator, no foreign OTA commission
+                <HeartHandshake className="h-3.5 w-3.5 text-brand" aria-hidden="true" /> 100% Bali-owned · Licensed &amp; insured locally
               </span>
             </div>
           </div>

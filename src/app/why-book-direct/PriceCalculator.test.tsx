@@ -1,5 +1,14 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { PriceCalculator } from './PriceCalculator';
+import { formatCurrency } from '@/lib/fx';
+import type { PriceTier } from '@/types/venture';
+
+const ATV_TIERS: readonly PriceTier[] = [
+  { minPax: 1, maxPax: 1, pricePerPax: 550000 },
+  { minPax: 2, maxPax: 2, pricePerPax: 450000 },
+  { minPax: 3, maxPax: 4, pricePerPax: 420000 },
+  { minPax: 5, maxPax: 10, pricePerPax: 380000 },
+];
 
 describe('PriceCalculator — commission deducted from the guest price', () => {
   it('never adds commission on top: guest pays the same everywhere, Bali keeps less via OTAs', () => {
@@ -41,5 +50,45 @@ describe('PriceCalculator — commission deducted from the guest price', () => {
 
     expect(container.querySelector('[aria-label="Price comparison cards"]')).not.toBeNull();
     expect(container.querySelector('table')).not.toBeNull();
+  });
+});
+
+describe('PriceCalculator — real catalogue group-size tiers', () => {
+  it.each([
+    [1, 550000, 385000],
+    [2, 900000, 630000],
+    [3, 1260000, 882000],
+    [5, 1900000, 1330000],
+  ])(
+    'uses the exact %i-traveller tier (not priceIdr × pax)',
+    (pax, expectedTotal, expectedStaysInBali) => {
+      render(
+        <PriceCalculator
+          basePriceIdr={800000}
+          priceTiers={ATV_TIERS}
+          activityName="Tiered ATV"
+        />
+      );
+
+      fireEvent.change(screen.getByLabelText(/Travellers/i), {
+        target: { value: String(pax) },
+      });
+
+      // Total is identical on every platform; the 30% OTA fee is deducted from it.
+      expect(screen.getAllByText(formatCurrency(expectedTotal, 'IDR')).length).toBeGreaterThanOrEqual(5);
+      expect(screen.getAllByText(formatCurrency(expectedStaysInBali, 'IDR')).length).toBeGreaterThanOrEqual(2);
+      expect(screen.getByText(/Catalogue group-size tier:/i)).toHaveTextContent(
+        formatCurrency(expectedTotal / pax, 'IDR')
+      );
+    }
+  );
+
+  it('falls back to priceIdr × pax when tiers are absent', () => {
+    render(<PriceCalculator basePriceIdr={400000} activityName="No tiers ATV" />);
+
+    fireEvent.change(screen.getByLabelText(/Travellers/i), { target: { value: '3' } });
+
+    expect(screen.getAllByText('Rp 1.200.000').length).toBeGreaterThanOrEqual(5);
+    expect(screen.getByText(/standard from-price fallback/i)).toBeInTheDocument();
   });
 });

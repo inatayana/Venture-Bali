@@ -5,6 +5,7 @@ import { BRAND_WHATSAPP_NUMBER } from '@/lib/brand';
 import { mockExperiences } from '@/data/mockExperiences';
 import { formatCurrency } from '@/lib/fx';
 import { getSiteReviewSummary } from '@/lib/siteReviewSummary';
+import { resolveGuestTotalIdr } from '@/lib/priceTiers';
 
 jest.mock('@/components/layout/GlobalDesktopHeader', () => ({
   GlobalDesktopHeader: () => <div />,
@@ -63,13 +64,17 @@ describe('WhyBookDirectPage', () => {
     await renderPage();
 
     expect(screen.getByText(/Ubud ATV Jungle Ride through Rice Terraces and Waterfalls/i)).toBeInTheDocument();
-    expect(screen.getByText(/From-price read from the BaliWild catalogue/i)).toBeInTheDocument();
+    expect(screen.getByText(/Catalogue group-size tier:/i)).toBeInTheDocument();
     // Read from the catalogue at render time — never the old hardcoded 800.000.
-    // The calculator opens with 2 travellers, so the table shows the x2 total.
+    // The calculator opens with 2 travellers, so the real 2-pax band applies.
     const sample = mockExperiences.find((v) => v.slug === 'ubud-atv-jungle-ride');
     expect(sample).toBeDefined();
     expect(sample!.priceIdr).not.toBe(800000);
-    expect(screen.getAllByText(formatCurrency(sample!.priceIdr * 2, 'IDR')).length).toBeGreaterThanOrEqual(1);
+    const variant =
+      sample!.variants.find((v) => /self drive/i.test(v.title)) ?? sample!.variants[0];
+    const expectedTotal = resolveGuestTotalIdr(2, variant?.priceTiers, sample!.priceIdr);
+    expect(expectedTotal).toBe(900000);
+    expect(screen.getAllByText(formatCurrency(expectedTotal, 'IDR')).length).toBeGreaterThanOrEqual(1);
   });
 
   it('places the shared local-impact pillars before the FAQ', async () => {

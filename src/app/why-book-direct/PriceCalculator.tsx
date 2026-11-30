@@ -3,14 +3,19 @@
 import { useMemo, useState } from 'react';
 import { COMMISSION_COMPARISON, REFUND_POLICY_SUMMARY } from '@/lib/publicFacts';
 import { fallbackRate, formatCurrency } from '@/lib/fx';
+import { resolveGuestTotalIdr, resolveTierPricePerPax } from '@/lib/priceTiers';
+import type { PriceTier } from '@/types/venture';
 import {
   MobileComparisonCards,
   type ComparisonCardRow,
 } from '@/components/features/MobileComparisonCards';
 
 interface CalculatorProps {
+  /** Fallback per-guest price when the experience has no group-size tiers. */
   basePriceIdr: number;
   listPriceIdr?: number;
+  /** Real group-size bands from the selected catalogue variant. */
+  priceTiers?: readonly PriceTier[];
   activityName: string;
 }
 
@@ -19,18 +24,25 @@ interface CalculatorProps {
  * table above: the guest pays the same price everywhere, and the OTA fee is
  * DEDUCTED from that payment before it reaches Bali. Nothing is added on top.
  */
-export function PriceCalculator({ basePriceIdr, listPriceIdr, activityName }: CalculatorProps) {
+export function PriceCalculator({
+  basePriceIdr,
+  listPriceIdr,
+  priceTiers,
+  activityName,
+}: CalculatorProps) {
   const [pax, setPax] = useState(2);
   const [currency, setCurrency] = useState<'IDR' | 'USD'>('IDR');
 
+  const pricePerPaxIdr = resolveTierPricePerPax(pax, priceTiers, basePriceIdr);
+
   const calculations = useMemo(() => {
-    const guestPaysIdr = basePriceIdr * pax;
+    const guestPaysIdr = resolveGuestTotalIdr(pax, priceTiers, basePriceIdr);
     return COMMISSION_COMPARISON.map((ota) => {
       const platformFeeIdr = Math.round(guestPaysIdr * (ota.commissionPct / 100));
       const staysInBaliIdr = guestPaysIdr - platformFeeIdr;
       return { ...ota, guestPaysIdr, platformFeeIdr, staysInBaliIdr };
     });
-  }, [basePriceIdr, pax]);
+  }, [basePriceIdr, pax, priceTiers]);
 
   const baliWild = calculations.find((c) => c.platform === 'BaliWild (Direct)');
   const highestOta = calculations.reduce((max, c) =>
@@ -71,11 +83,13 @@ export function PriceCalculator({ basePriceIdr, listPriceIdr, activityName }: Ca
         Same activity, same price you pay — the difference is how much reaches Bali.
       </p>
       <p className="text-center text-xs text-neutral-500 dark:text-neutral-400 mb-6">
-        From-price read from the BaliWild catalogue
-        {listPriceIdr && listPriceIdr > basePriceIdr
+        Catalogue group-size tier: {formatPrice(pricePerPaxIdr)} / traveller for{' '}
+        {pax} {pax === 1 ? 'adult' : 'adults'}
+        {!priceTiers?.length ? ' (standard from-price fallback)' : ''}
+        {listPriceIdr && listPriceIdr > pricePerPaxIdr
           ? ` · list price ${formatPrice(listPriceIdr)}`
           : ''}
-        . Final tier depends on group size.
+        . Final price confirmed at checkout.
       </p>
 
       {/* Pax Selector */}
