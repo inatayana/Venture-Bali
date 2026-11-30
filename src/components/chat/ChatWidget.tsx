@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { MessageCircle, Send, X } from 'lucide-react';
+import { useLocale } from '@/components/locale/LocaleProvider';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -30,6 +31,7 @@ function createSessionId(): string {
  */
 export function ChatWidget() {
   const pathname = usePathname();
+  const { locale } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
@@ -79,7 +81,7 @@ export function ChatWidget() {
           message: text,
           sessionId: sessionId || undefined,
           channel: 'web',
-          language: 'en',
+          language: locale,
         }),
       });
 
