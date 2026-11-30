@@ -165,7 +165,7 @@ export function PriceCalculator({ basePriceIdr, activityName }: CalculatorProps)
       {baliWild && highestOta && (
         <div className="mt-6 p-4 rounded-xl bg-gradient-to-r from-brand/20 to-brand/10 border border-brand/30">
           <p className="text-center text-lg font-semibold text-brand-ink">
-            💚 You save <span className="text-2xl">{formatPrice(highestOta.savings)}</span> ({highestOta.savingsPct}%) — that's a nice dinner in Bali!
+            💚 You save <span className="text-2xl">{formatPrice(highestOta.savings)}</span> ({highestOta.savingsPct}%) — that&apos;s a nice dinner in Bali!
           </p>
         </div>
       )}
@@ -182,7 +182,7 @@ export function PriceCalculator({ basePriceIdr, activityName }: CalculatorProps)
             <span className="font-semibold text-green-600">{REFUND_POLICY_SUMMARY.cancel24hPlus.refundPct}% refund</span>
           </div>
           <div className="flex justify-between">
-            <span>Cancelled <24 hours before</span>
+            <span>Cancelled &lt;24 hours before</span>
             <span className="font-semibold text-red-600">Non-refundable</span>
           </div>
           <div className="flex justify-between">
@@ -190,7 +190,7 @@ export function PriceCalculator({ basePriceIdr, activityName }: CalculatorProps)
             <span className="font-semibold text-brand-ink">Free</span>
           </div>
           <p className="text-neutral-500 text-xs mt-2">
-            Policy per REFUND_POLICY.md v2. Guide already committed <24h.
+            Policy per REFUND_POLICY.md v2. Guide already committed &lt;24h.
           </p>
         </div>
       </details>

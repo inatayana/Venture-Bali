@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { BrandWordmark } from '@/components/layout/BrandWordmark';
 import { PriceCalculator } from './PriceCalculator';
-import { PUBLIC_FACTS, TRUST_BADGES, COMMISSION_COMPARISON, REFUND_POLICY_SUMMARY } from '@/lib/publicFacts';
+import { TRUST_BADGES, COMMISSION_COMPARISON } from '@/lib/publicFacts';
 import { getBaseUrl } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -71,12 +71,6 @@ export const metadata: Metadata = {
 
 export default function WhyBookDirectPage() {
   const baseUrl = getBaseUrl();
-
-  const ownershipFacts = PUBLIC_FACTS.filter((f) => f.category === 'ownership' || f.category === 'licensing' || f.category === 'insurance');
-  const commissionFacts = PUBLIC_FACTS.filter((f) => f.category === 'commission');
-  const refundFacts = PUBLIC_FACTS.filter((f) => f.category === 'refund');
-  const safetyFacts = PUBLIC_FACTS.filter((f) => f.category === 'safety');
-  const localImpactFacts = PUBLIC_FACTS.filter((f) => f.category === 'local-impact');
 
   const structuredData = {
     '@context': 'https://schema.org',
