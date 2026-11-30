@@ -92,7 +92,13 @@ export async function POST(request: NextRequest) {
     });
 
     const purpose = account.status === 'PENDING' ? 'ACTIVATE' : 'SIGN_IN';
-    await issueAccountOtp({ accountId: account.id, email: account.email, purpose });
+    await issueAccountOtp({
+      accountId: account.id,
+      email: account.email,
+      whatsapp: customer.whatsapp ?? null,
+      purpose,
+      locale: 'en',
+    });
   } catch {
     console.error('Account sign-up failed');
   }

@@ -66,12 +66,18 @@ export async function POST(request: NextRequest) {
   try {
     const account = await prisma.customerAccount.findUnique({
       where: { email },
-      select: { id: true, email: true, status: true },
+      select: { id: true, email: true, status: true, customer: { select: { whatsapp: true } } },
     });
 
     if (account && account.status !== 'SUSPENDED') {
       const purpose = account.status === 'PENDING' ? 'ACTIVATE' : 'SIGN_IN';
-      await issueAccountOtp({ accountId: account.id, email: account.email, purpose });
+      await issueAccountOtp({
+        accountId: account.id,
+        email: account.email,
+        whatsapp: account.customer?.whatsapp ?? null,
+        purpose,
+        locale: 'en',
+      });
     }
   } catch {
     // Never leak delivery or database failures to the client.

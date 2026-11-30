@@ -48,7 +48,7 @@ const validBody = {
 describe('POST /api/account/signup', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockedCustomer.mockResolvedValue({ id: 'customer-1' });
+    mockedCustomer.mockResolvedValue({ id: 'customer-1', whatsapp: '6281234567890' });
     mockedAccount.mockResolvedValue({ id: 'acc-1', email: 'new.guest@example.com', status: 'PENDING' });
   });
 
@@ -73,7 +73,9 @@ describe('POST /api/account/signup', () => {
     expect(mockedOtp).toHaveBeenCalledWith({
       accountId: 'acc-1',
       email: 'new.guest@example.com',
+      whatsapp: '6281234567890',
       purpose: 'ACTIVATE',
+      locale: 'en',
     });
   });
 
@@ -82,7 +84,7 @@ describe('POST /api/account/signup', () => {
 
     await POST(request(validBody));
 
-    expect(mockedOtp).toHaveBeenCalledWith(expect.objectContaining({ purpose: 'SIGN_IN' }));
+    expect(mockedOtp).toHaveBeenCalledWith(expect.objectContaining({ purpose: 'SIGN_IN', locale: 'en' }));
   });
 
   it('returns a generic response when the database is unavailable', async () => {
