@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { LegalBackLink } from '@/components/layout/LegalBackLink';
 import { TERMS_SECTIONS, TERMS_VERSION } from '@/lib/legal';
 
 export const metadata: Metadata = {
@@ -11,9 +11,7 @@ export default function TermsPage() {
   return (
     <main className="min-h-screen bg-white px-4 py-10">
       <article className="mx-auto max-w-2xl">
-        <Link href="/" className="text-sm text-neutral-500 underline">
-          ← Back to adventures
-        </Link>
+        <LegalBackLink />
         <h1 className="mt-4 font-heading text-3xl font-bold text-neutral-900">Booking terms</h1>
         <p className="mt-2 text-sm text-neutral-500">Version {TERMS_VERSION}</p>
 

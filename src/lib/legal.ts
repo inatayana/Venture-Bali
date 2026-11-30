@@ -14,10 +14,11 @@
  * services of the activity.
  */
 
-import { BRAND_EMAIL_HELLO, BRAND_EMAIL_SUPPORT } from './brand';
+import { BRAND_EMAIL_HELLO, BRAND_EMAIL_SUPPORT, BRAND_LEGAL_NAME } from './brand';
 
 export const TERMS_VERSION = '2026-11-18';
 export const WAIVER_VERSION = '2026-11-18';
+export const PRIVACY_VERSION = '2026-11-18';
 
 export interface LegalSection {
   title: string;
@@ -173,6 +174,66 @@ export const WAIVER_SECTIONS: LegalSection[] = [
     title: '7. Acknowledgment',
     body: [
       'I have read and understood this waiver, I have had the opportunity to ask questions, and I accept it voluntarily. I understand that my acceptance is recorded with a timestamp and the waiver version.',
+    ],
+  },
+];
+
+/**
+ * Plain-language privacy summary rendered on /privacy. Kept next to the other
+ * legal copy so /terms, /waiver and /privacy share one source and one version.
+ * Review with Indonesian counsel before launch.
+ */
+export const PRIVACY_SECTIONS: LegalSection[] = [
+  {
+    title: '1. Who we are',
+    body: [
+      `${BRAND_LEGAL_NAME} operates baliwild.com, a booking platform for adventure activities in Bali. We arrange the reservation, payment and customer support; the activity itself is delivered by a licensed local activity partner.`,
+    ],
+  },
+  {
+    title: '2. Data we collect',
+    body: [
+      'Contact details: name, email, WhatsApp number and country. Booking details: activity, date, departure time, guests, pickup area and hotel address. Payment data is processed by Midtrans; we never store full card numbers.',
+      'Technical data: IP address, browser/device information, pages viewed, and security logs. Reviews and photos you choose to submit. Messages you send to our support team or AI assistant.',
+    ],
+  },
+  {
+    title: '3. Why we use it',
+    body: [
+      'To create and manage your booking, coordinate pickup and issue the e-voucher; to take payment and handle refunds; to answer support requests and safety emergencies; to send the review request after your trip; to improve the site and prevent fraud.',
+      'Optional analytics is only enabled after you choose “Accept all” in the cookie banner. Essential cookies and storage are always used to keep checkout, security and your preferences working.',
+    ],
+  },
+  {
+    title: '4. Who we share it with',
+    body: [
+      'The activity partner receives only the information needed to deliver the trip (date, time, guests, pickup point and safety notes). They do not receive your payment details.',
+      'Service providers process data on our behalf: Midtrans (payments), Supabase (database), Resend (email), WhatsApp Cloud API (messages), Google Gemini (AI assistant) and our hosting provider. We do not sell personal data.',
+    ],
+  },
+  {
+    title: '5. Retention',
+    body: [
+      'Booking, invoice and legal records are kept as long as required for accounting, tax and dispute resolution. Analytics data is retained in aggregate. You can ask us to delete data that we are not legally required to keep.',
+    ],
+  },
+  {
+    title: '6. Your rights',
+    body: [
+      'You may request access, correction, deletion or a copy of your personal data, and you may withdraw analytics consent at any time. Some records may be retained where the law requires it.',
+      `Send requests to ${BRAND_EMAIL_HELLO} (general) or ${BRAND_EMAIL_SUPPORT} (existing booking). We may need to verify that the request comes from the guest on the booking.`,
+    ],
+  },
+  {
+    title: '7. Security',
+    body: [
+      'Access to the operator panel is restricted and signed sessions expire. Data is transmitted over HTTPS. Payment card data is handled by Midtrans, which is PCI DSS certified. No system is completely secure, so report anything suspicious to support immediately.',
+    ],
+  },
+  {
+    title: '8. Children and changes',
+    body: [
+      'Bookings for children must be made by a parent or guardian. We may update this policy when our services or the law change; the latest version is always published on this page.',
     ],
   },
 ];
