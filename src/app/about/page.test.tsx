@@ -27,10 +27,10 @@ describe('AboutPage — Our Local Story & Impact', () => {
     render(<AboutPage />);
 
     expect(screen.getByRole('heading', { name: /Direct Local Livelihoods/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Safety-First Local Standards/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Preserving Bali.s Nature & Cultural Heritage/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Safety & Gear Reinvestment/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Tri Hita Karana Commitment/i })).toBeInTheDocument();
 
-    expect(screen.getByText(/Tri Hita Karana/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/Tri Hita Karana/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText(/Digital Waiver/i)).toBeInTheDocument();
   });
 

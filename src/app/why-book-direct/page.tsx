@@ -1,14 +1,29 @@
-import { Metadata } from 'next';
+import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
+import { ArrowLeft, ArrowRight, MessageCircle } from 'lucide-react';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { BrandWordmark } from '@/components/layout/BrandWordmark';
+import { GlobalDesktopHeader } from '@/components/layout/GlobalDesktopHeader';
+import { DesktopBreadcrumb } from '@/components/layout/DesktopBreadcrumb';
+import { LocalImpactPillars } from '@/components/features/LocalImpactPillars';
+import { MobileComparisonCards, type ComparisonCardRow } from '@/components/features/MobileComparisonCards';
 import { PriceCalculator } from './PriceCalculator';
+import { FAQAccordion } from './FAQAccordion';
+import { WHY_BOOK_DIRECT_FAQS } from './faqs';
 import { TRUST_BADGES, COMMISSION_COMPARISON } from '@/lib/publicFacts';
+import { brandWhatsappUrl } from '@/lib/brand';
 import { getBaseUrl } from '@/lib/seo';
+import { Z_INDEX } from '@/lib/zIndex';
+import { mockExperiences } from '@/data/mockExperiences';
+
+const SAMPLE_SLUG = 'ubud-atv-jungle-ride';
+const WHATSAPP_MESSAGE = 'Hi BaliWild, I have a question about booking direct.';
 
 export const metadata: Metadata = {
-  title: 'Why Book Direct with BaliWild? Save 20-30% vs OTAs',
-  description: 'Compare BaliWild direct prices vs GetYourGuide, Klook, Viator. No commissions. Licensed operators. Instant confirmation. Fair refund policy.',
+  title: 'Why Book Direct with BaliWild? Keep 20–30% More in Bali',
+  description:
+    'Compare BaliWild direct prices vs GetYourGuide, Klook, Viator. No commissions. Licensed operators. Instant confirmation. Fair refund policy.',
   alternates: {
     canonical: 'https://baliwild.com/why-book-direct',
     languages: {
@@ -17,60 +32,31 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: 'Why Book Direct with BaliWild? Save 20-30% vs OTAs',
-    description: 'Compare BaliWild direct prices vs GetYourGuide, Klook, Viator. No commissions. Licensed operators. Instant confirmation.',
+    title: 'Why Book Direct with BaliWild? Keep 20–30% More in Bali',
+    description:
+      'Compare BaliWild direct prices vs GetYourGuide, Klook, Viator. No commissions. Licensed operators. Instant confirmation.',
     images: [{ url: '/og/why-book-direct.jpg', width: 1200, height: 630 }],
     type: 'website',
   },
-  other: {
-    'script:ld+json': JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'WebPage',
-      name: 'Why Book Direct with BaliWild? Save 20-30% vs OTAs',
-      description: 'Compare BaliWild direct prices vs GetYourGuide, Klook, Viator. No commissions. Licensed operators. Instant confirmation. Fair refund policy.',
-      mainEntity: {
-        '@type': 'FAQPage',
-        mainEntity: [
-          {
-            '@type': 'Question',
-            name: 'Is it safe to book direct with BaliWild?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Yes. We are a licensed Indonesian PT (PT Natayana Bali Tours). Your payment is processed by Midtrans (Bank Indonesia licensed). All activities are covered by JRP Public Liability Insurance.',
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'What is the refund policy?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: '80% refund when cancelled ≥24 hours before activity. Non-refundable if cancelled <24 hours. Free reschedule ≥24 hours.',
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'Do you offer hotel pickup?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'Yes! Shared transfer (per person) or Private transfer (per vehicle) from all Bali zones. Or self-drive to meeting point.',
-            },
-          },
-          {
-            '@type': 'Question',
-            name: 'Can I pay in my currency?',
-            acceptedAnswer: {
-              '@type': 'Answer',
-              text: 'We charge in IDR (best rate). Display shows estimated USD/EUR/AUD/SGD/CNY/INR/KRW/JPY for reference only.',
-            },
-          },
-        ],
-      },
-    }),
-  },
+};
+
+/** FAQPage schema is generated from the exact copy rendered by FAQAccordion. */
+const faqSchema = {
+  '@type': 'FAQPage',
+  mainEntity: WHY_BOOK_DIRECT_FAQS.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: { '@type': 'Answer', text: answer },
+  })),
 };
 
 export default function WhyBookDirectPage() {
   const baseUrl = getBaseUrl();
+
+  // Prices come from the same catalogue the seed and PDP use — never hardcoded.
+  const sampleActivity =
+    mockExperiences.find((venture) => venture.slug === SAMPLE_SLUG) ?? mockExperiences[0];
+
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -81,32 +67,72 @@ export default function WhyBookDirectPage() {
     ],
   };
 
-  // Sample activity for calculator (first ATV product)
-  const sampleActivity = { name: 'ATV Ubud Jungle', basePrice: 800000 };
+  const orderedCommission = [
+    ...COMMISSION_COMPARISON.filter((ota) => ota.platform === 'BaliWild (Direct)'),
+    ...COMMISSION_COMPARISON.filter((ota) => ota.platform !== 'BaliWild (Direct)'),
+  ];
+
+  const commissionCards: ComparisonCardRow[] = orderedCommission.map((ota) => ({
+    platform: ota.platform,
+    commissionPct: ota.commissionPct,
+    amountLabel: '$100',
+    staysLabel: `$${100 - ota.commissionPct}`,
+    gapLabel: ota.commissionPct === 0 ? '$0' : `−$${ota.commissionPct}`,
+    isDirect: ota.platform === 'BaliWild (Direct)',
+  }));
 
   return (
     <>
-      <JsonLd data={structuredData} />
-      <main className="min-h-screen bg-white">
-        {/* Hero */}
-        <section className="relative bg-brand-ink text-white py-16 lg:py-24">
-          <div className="container mx-auto px-4">
+      <JsonLd data={[structuredData, faqSchema]} />
+      <GlobalDesktopHeader />
+
+      {/* Mobile top bar — desktop uses the shared header above. */}
+      <div className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-neutral-200 bg-white/95 px-4 backdrop-blur dark:border-white/10 dark:bg-neutral-950/95 md:hidden">
+        <Link
+          href="/"
+          aria-label="Back to home"
+          className="-ml-2 flex h-10 w-10 items-center justify-center rounded-lg text-brand-ink hover:bg-brand/20 dark:text-white"
+        >
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+        </Link>
+        <span className="font-heading text-base font-bold tracking-wide">Why Book Direct</span>
+        <Link
+          href="/experiences"
+          className="rounded-full bg-brand px-4 py-2 text-xs font-bold text-brand-ink"
+        >
+          Explore
+        </Link>
+      </div>
+
+      <main className="min-h-screen bg-white pb-32 text-brand-ink dark:bg-neutral-950 dark:text-white md:pb-0">
+        <DesktopBreadcrumb label="Why Book Direct" />
+
+        {/* ---------- HOOK ---------- */}
+        <section className="relative isolate overflow-hidden bg-brand-ink py-14 text-white sm:py-16 lg:py-24">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-brand/25 blur-3xl"
+          />
+          <div className="container relative mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
-              <Link href="/" className="inline-block mb-8" aria-label="BaliWild home">
-                <BrandWordmark className="text-3xl lg:text-4xl" />
+              <Link href="/" className="inline-block mb-6" aria-label="BaliWild home">
+                <BrandWordmark inverse className="text-3xl lg:text-4xl" />
               </Link>
-              <h1 className="font-heading text-3xl lg:text-5xl font-bold mb-4 leading-tight">
-                Own the Wild — Book Direct, Save 20-30%
+              <p className="mb-5 inline-flex rounded-full bg-brand px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brand-ink">
+                100% Bali-Owned &amp; Operated
+              </p>
+              <h1 className="font-heading text-3xl font-bold mb-4 leading-tight lg:text-5xl">
+                Own the Wild — Keep 20–30% More in Bali
               </h1>
-              <p className="text-brand/80 text-lg lg:text-xl mb-8 max-w-2xl mx-auto">
-                No OTA commissions. No hidden fees. Direct from Bali.
+              <p className="text-white/80 text-base lg:text-xl mb-8 max-w-2xl mx-auto">
+                No OTA commissions. More of your rupiah stays with the team in Bali.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link
                   href="/experiences"
-                  className="min-h-[48px] px-8 py-3 rounded-xl bg-brand text-brand-ink font-semibold text-lg hover:bg-brand/90 transition-colors"
+                  className="min-h-[48px] px-8 py-3 rounded-xl bg-brand text-brand-ink font-semibold text-lg hover:bg-brand/90 transition-colors inline-flex items-center gap-2"
                 >
-                  Explore Adventures
+                  Explore Adventures <ArrowRight className="h-5 w-5" aria-hidden="true" />
                 </Link>
                 <Link
                   href="#calculator"
@@ -119,16 +145,38 @@ export default function WhyBookDirectPage() {
           </div>
         </section>
 
-        {/* Section 1: OTA Commission Reality */}
-        <section className="container mx-auto px-4 py-16 lg:py-24" aria-labelledby="commission-title">
+        {/* Quick section jump for mobile */}
+        <nav aria-label="Jump to section" className="border-b border-neutral-200 bg-white px-4 py-3 dark:border-white/10 dark:bg-neutral-950 md:hidden">
+          <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {[
+              { href: '#commission', label: 'Commission Split' },
+              { href: '#calculator', label: 'Savings Calculator' },
+              { href: '#impact', label: 'Local Impact' },
+              { href: '#faq', label: 'FAQ' },
+            ].map((pill) => (
+              <a
+                key={pill.href}
+                href={pill.href}
+                className="shrink-0 rounded-full border border-brand/50 bg-brand/10 px-3.5 py-2 text-xs font-semibold text-brand-ink dark:text-brand"
+              >
+                {pill.label}
+              </a>
+            ))}
+          </div>
+        </nav>
+
+        {/* ---------- PROOF: transparent pricing ---------- */}
+        <section id="commission" className="scroll-mt-24 container mx-auto px-4 py-14 lg:py-24" aria-labelledby="commission-title">
           <h2 id="commission-title" className="font-heading text-2xl lg:text-3xl font-bold text-center mb-4">
             What You Pay vs What Stays in Bali
           </h2>
-          <p className="text-center text-neutral-600 mb-8 max-w-2xl mx-auto">
-            *Data: First-hand from owner (supplier on all platforms above)
+          <p className="text-center text-sm text-neutral-600 dark:text-neutral-300 mb-8 max-w-2xl mx-auto">
+            Same price at the checkout. The difference is the fee taken before it reaches the local operator.
           </p>
-          <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-white max-w-4xl mx-auto">
-            <table className="w-full text-left" role="table">
+
+          {/* Desktop table */}
+          <div className="hidden md:block overflow-x-auto rounded-xl border border-neutral-200 bg-white max-w-4xl mx-auto dark:border-white/10 dark:bg-neutral-900">
+            <table className="w-full text-left">
               <thead className="bg-brand-ink text-brand">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Platform</th>
@@ -138,55 +186,54 @@ export default function WhyBookDirectPage() {
                 </tr>
               </thead>
               <tbody>
-                {COMMISSION_COMPARISON.map((ota) => (
+                {orderedCommission.map((ota) => (
                   <tr
                     key={ota.platform}
-                    className={`border-t border-neutral-100 ${
+                    className={`border-t border-neutral-100 dark:border-white/10 ${
                       ota.platform === 'BaliWild (Direct)' ? 'bg-brand/10' : ''
                     }`}
                   >
-                    <td className="px-4 py-3 font-medium text-neutral-900">
+                    <td className="px-4 py-3 font-medium text-neutral-900 dark:text-white">
                       {ota.platform === 'BaliWild (Direct)' && (
-                        <span className="inline-flex items-center gap-2 text-brand-ink">
+                        <span className="mr-2 inline-flex items-center gap-2 text-brand-ink dark:text-brand">
                           <span aria-hidden="true">🟢</span>
+                          <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-bold uppercase text-brand-ink">
+                            100% Bali-Owned
+                          </span>
                         </span>
                       )}
                       {ota.platform}
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold tabular-nums">
-                      {ota.commissionPct === 0 ? (
-                        <span className="text-green-600">0%*</span>
-                      ) : (
-                        <span className="text-red-600">{ota.commissionPct}%</span>
-                      )}
+                    <td className={`px-4 py-3 text-right font-semibold tabular-nums ${
+                      ota.commissionPct === 0 ? 'text-brand-ink dark:text-brand' : 'text-red-600 dark:text-red-400'
+                    }`}>
+                      {ota.commissionPct}%
                     </td>
-                    <td className="px-4 py-3 text-right font-semibold tabular-nums">
-                      {ota.commissionPct === 0 ? (
-                        <span className="text-green-600">$100 to Bali</span>
-                      ) : (
-                        <span className="text-red-600">${100 - ota.commissionPct} to Bali</span>
-                      )}
-                    </td>
-                    <td className="px-4 py-3 text-right font-semibold tabular-nums">
-                      {ota.commissionPct === 0 ? (
-                        <span className="text-green-600">$100</span>
-                      ) : (
-                        <span className="text-red-600">${100 - ota.commissionPct}</span>
-                      )}
+                    <td className="px-4 py-3 text-right font-semibold tabular-nums">$100</td>
+                    <td className={`px-4 py-3 text-right font-semibold tabular-nums ${
+                      ota.commissionPct === 0 ? 'text-brand-ink dark:text-brand' : 'text-red-600 dark:text-red-400'
+                    }`}>
+                      ${100 - ota.commissionPct}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="text-center text-sm text-neutral-500 mt-4">
-            *Direct margin model — not commission. Every Rupiah stays in Bali.
+
+          {/* Mobile cards */}
+          <div className="max-w-4xl mx-auto">
+            <MobileComparisonCards rows={commissionCards} />
+          </div>
+
+          <p className="text-center text-xs text-neutral-500 dark:text-neutral-400 mt-4">
+            *Data: first-hand from the owner (supplier on all platforms above). Direct margin model — not a commission. No foreign OTA fee is taken from your booking.
           </p>
         </section>
 
-        {/* Section 2: What Direct Means */}
-        <section className="container mx-auto px-4 py-16 lg:py-24 bg-neutral-50" aria-labelledby="direct-title">
-          <h2 id="direct-title" className="font-heading text-2xl lg:text-3xl font-bold text-center mb-4">
+        {/* ---------- PROOF: what direct means ---------- */}
+        <section className="container mx-auto px-4 py-14 lg:py-24 bg-neutral-50 dark:bg-neutral-900" aria-labelledby="direct-title">
+          <h2 id="direct-title" className="font-heading text-2xl lg:text-3xl font-bold text-center mb-8">
             Direct = We&apos;re Here, Not in Singapore or Amsterdam
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
@@ -194,44 +241,45 @@ export default function WhyBookDirectPage() {
               { icon: '🛡️', title: 'Safety First', desc: 'SOP + Mystery Guest + JRP Insurance on every activity' },
               { icon: '🤝', title: 'Flexible Logistics', desc: 'Self-drive / Shared / Private Transfer + TBA hotel confirmation' },
               { icon: '🚑', title: 'Emergency Support', desc: '24/7 Local Team + WhatsApp in English & Bahasa Indonesia' },
-            ].map((item, i) => (
-              <div key={i} className="bg-white rounded-2xl p-6 lg:p-8 border border-neutral-200 hover:shadow-lg transition-shadow">
+            ].map((item) => (
+              <div key={item.title} className="rounded-2xl border border-neutral-200 bg-white p-6 lg:p-8 transition-shadow hover:shadow-lg dark:border-white/10 dark:bg-neutral-950">
                 <span className="text-4xl mb-4 block" aria-hidden="true">{item.icon}</span>
                 <h3 className="font-heading text-xl font-bold mb-2">{item.title}</h3>
-                <p className="text-neutral-600">{item.desc}</p>
+                <p className="text-neutral-600 dark:text-neutral-300">{item.desc}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Section 3: Interactive Price Calculator */}
-        <section id="calculator" className="container mx-auto px-4 py-16 lg:py-24" aria-labelledby="calculator-title">
+        {/* ---------- PROOF: interactive calculator ---------- */}
+        <section className="container mx-auto px-4 py-14 lg:py-24" aria-label="Interactive savings calculator">
           <PriceCalculator
-            basePriceIdr={sampleActivity.basePrice}
-            activityName={sampleActivity.name}
+            basePriceIdr={sampleActivity.priceIdr}
+            listPriceIdr={sampleActivity.listPriceIdr}
+            activityName={sampleActivity.title}
           />
         </section>
 
-        {/* Section 4: Trust Signals */}
-        <section className="container mx-auto px-4 py-16 lg:py-24 bg-neutral-50" aria-labelledby="trust-title">
-          <h2 id="trust-title" className="font-heading text-2xl lg:text-3xl font-bold text-center mb-4">
+        {/* ---------- PROOF: trust signals ---------- */}
+        <section className="container mx-auto px-4 py-14 lg:py-24 bg-neutral-50 dark:bg-neutral-900" aria-labelledby="trust-title">
+          <h2 id="trust-title" className="font-heading text-2xl lg:text-3xl font-bold text-center mb-8">
             Why Travelers Trust BaliWild
           </h2>
           <div className="max-w-3xl mx-auto">
-            <div className="bg-white rounded-2xl p-6 lg:p-8 border border-neutral-200 mb-8">
+            <div className="rounded-2xl border border-neutral-200 bg-white p-6 lg:p-8 mb-8 dark:border-white/10 dark:bg-neutral-950">
               <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-6">
                 {TRUST_BADGES.map((badge) => (
-                  <div key={badge.id} className="flex items-center gap-3 p-3 rounded-xl bg-neutral-50">
+                  <div key={badge.id} className="flex items-center gap-3 rounded-xl bg-neutral-50 p-3 dark:bg-white/5">
                     <span className="text-2xl" aria-hidden="true">{badge.icon}</span>
-                    <span className="font-medium text-neutral-900">{badge.label}</span>
+                    <span className="font-medium">{badge.label}</span>
                   </div>
                 ))}
               </div>
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-neutral-600">
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 text-sm text-neutral-600 dark:text-neutral-300">
                 <span>⭐ 4.9/5 from verified reviews</span>
                 <span>🛡️ Licensed operators • Safety briefings • Insurance included</span>
                 <span>⚡ Instant confirmation • Free reschedule ≥24h • 80% refund ≥24h</span>
-                <span>💬 WhatsApp support in English & Bahasa Indonesia</span>
+                <span>💬 WhatsApp support in English &amp; Bahasa Indonesia</span>
               </div>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -242,8 +290,8 @@ export default function WhyBookDirectPage() {
                 Read Verified Reviews
               </Link>
               <Link
-                href="/experiences"
-                className="min-h-[48px] px-8 py-3 rounded-xl border-2 border-brand-ink text-brand-ink font-semibold hover:bg-brand/10 transition-colors"
+                href="/about"
+                className="min-h-[48px] px-8 py-3 rounded-xl border-2 border-brand-ink font-semibold hover:bg-brand/10 transition-colors dark:border-white dark:hover:bg-white/10"
               >
                 See Safety Standards
               </Link>
@@ -251,107 +299,101 @@ export default function WhyBookDirectPage() {
           </div>
         </section>
 
-        {/* Section 5: How It Works */}
-        <section className="container mx-auto px-4 py-16 lg:py-24" aria-labelledby="how-title">
-          <h2 id="how-title" className="font-heading text-2xl lg:text-3xl font-bold text-center mb-4">
-            Book in 3 Steps — No Account Needed
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-            {[
-              { step: 1, icon: '🎯', title: 'Pick Adventure', desc: 'Choose your adventure, date, time, and pickup option' },
-              { step: 2, icon: '📝', title: 'Fill Details', desc: 'Enter guest info + TBA hotel confirmation if needed' },
-              { step: 3, icon: '💳', title: 'Pay & Go', desc: 'QRIS / Card / VA / e-Wallet → Instant QR voucher' },
-            ].map((item) => (
-              <div key={item.step} className="relative bg-white rounded-2xl p-6 lg:p-8 border border-neutral-200 text-center">
-                <span className="absolute -top-4 left-1/2 -translate-x-1/2 bg-brand-ink text-brand text-3xl font-bold w-12 h-12 rounded-full flex items-center justify-center">
-                  {item.step}
-                </span>
-                <div className="mt-6">
-                  <span className="text-4xl mb-3 block" aria-hidden="true">{item.icon}</span>
-                  <h3 className="font-heading text-xl font-bold mb-2">{item.title}</h3>
-                  <p className="text-neutral-600">{item.desc}</p>
-                </div>
-              </div>
-            ))}
+        {/* ---------- MEANING: local impact ---------- */}
+        <section id="impact" className="scroll-mt-24 container mx-auto px-4 py-14 lg:py-24" aria-labelledby="impact-title">
+          <div className="max-w-3xl mb-8">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-ink dark:text-brand">
+              Where your booking goes
+            </p>
+            <h2 id="impact-title" className="mt-2 font-heading text-2xl lg:text-3xl font-bold">
+              Where Your Booking Goes in Bali
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+              A direct booking is not only a price. It is a contract with people and places here in Bali.
+            </p>
           </div>
-          <p className="text-center text-neutral-600 mt-8">
-            Instant QR voucher • WhatsApp confirmation • 24/7 support
-          </p>
+
+          <div className="max-w-5xl">
+            <div className="relative mb-6 h-56 overflow-hidden rounded-2xl sm:h-72 lg:h-80">
+              <Image
+                src="/images/bali-wild-jambe5.jpg"
+                alt="BaliWild field team on an ATV adventure in Bali"
+                fill
+                sizes="(max-width: 1024px) 100vw, 1024px"
+                className="object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-ink/80 via-transparent to-transparent" aria-hidden="true" />
+              <p className="absolute bottom-4 left-4 right-4 font-heading text-lg font-bold text-white sm:text-xl">
+                Guided by locals. Confirmed in minutes.
+              </p>
+            </div>
+            <LocalImpactPillars tone="brand" />
+          </div>
         </section>
 
-        {/* Section 6: FAQ */}
-        <section className="container mx-auto px-4 py-16 lg:py-24 bg-neutral-50" aria-labelledby="faq-title">
-          <h2 id="faq-title" className="font-heading text-2xl lg:text-3xl font-bold text-center mb-4">
+        {/* ---------- FAQ ---------- */}
+        <section id="faq" className="scroll-mt-24 container mx-auto px-4 py-14 lg:py-24 bg-neutral-50 dark:bg-neutral-900" aria-labelledby="faq-title">
+          <h2 id="faq-title" className="font-heading text-2xl lg:text-3xl font-bold text-center mb-8">
             Frequently Asked Questions
           </h2>
-          <dl className="max-w-3xl mx-auto space-y-4">
-            {[
-              {
-                q: 'Is it safe to book direct?',
-                a: 'Yes. We are a licensed Indonesian PT (PT Natayana Bali Tours). Your payment is processed by Midtrans (Bank Indonesia licensed). All activities are covered by JRP Public Liability Insurance.',
-              },
-              {
-                q: 'What if I need to cancel?',
-                a: '≥24 hours before = 80% refund. <24 hours = no refund (guide already committed). Free reschedule ≥24 hours.',
-              },
-              {
-                q: 'Do you offer hotel pickup?',
-                a: 'Yes! Shared (per person) or Private (per vehicle) from all Bali zones. Or self-drive to meeting point.',
-              },
-              {
-                q: 'Can I pay in my currency?',
-                a: 'We charge in IDR (best rate). Display shows estimated USD/EUR/AUD/SGD/CNY/INR/KRW/JPY for reference.',
-              },
-            ].map((item, i) => (
-              <div key={i} className="bg-white rounded-xl p-6 border border-neutral-200">
-                <dt className="font-semibold text-neutral-900 mb-2">{item.q}</dt>
-                <dd className="text-neutral-600">{item.a}</dd>
-              </div>
-            ))}
-          </dl>
+          <FAQAccordion />
         </section>
 
-        {/* Section 7: CTA Footer */}
-        <section className="bg-brand-ink text-white py-16 lg:py-24" aria-labelledby="cta-title">
+        {/* ---------- ACTION ---------- */}
+        <section className="bg-brand-ink text-white py-14 lg:py-24" aria-labelledby="cta-title">
           <div className="container mx-auto px-4 text-center">
             <h2 id="cta-title" className="font-heading text-2xl lg:text-3xl font-bold mb-4">
               Ready for Your Bali Adventure?
             </h2>
-            <p className="text-brand/80 mb-8 max-w-xl mx-auto">
-              Book direct. Save 20-30%. Support local.
+            <p className="text-white/80 mb-8 max-w-xl mx-auto">
+              Book direct. Keep 20–30% more in Bali. Support local.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link
                 href="/experiences"
-                className="min-h-[48px] px-8 py-3 rounded-xl bg-brand text-brand-ink font-semibold text-lg hover:bg-brand/90 transition-colors"
+                className="min-h-[48px] px-8 py-3 rounded-xl bg-brand text-brand-ink font-semibold text-lg hover:bg-brand/90 transition-colors inline-flex items-center gap-2"
               >
-                Explore All Adventures
+                Explore All Adventures <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>
               <a
-                href="https://wa.me/6281234567890?text=Hi%20BaliWild%2C%20I%20have%20a%20question%20about%20booking%20direct."
+                href={brandWhatsappUrl(WHATSAPP_MESSAGE)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[48px] px-8 py-3 rounded-xl border-2 border-white text-white font-semibold text-lg hover:bg-white/10 transition-colors flex items-center gap-2"
+                className="min-h-[48px] px-8 py-3 rounded-xl border-2 border-white font-semibold text-lg hover:bg-white/10 transition-colors inline-flex items-center gap-2"
               >
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.252-1.74-1.514-.164-.165-.72-.39-1.225-.764-.504-.373-.785-.557-.877-.637-.09-.08-.174-.193-.174-.343 0-.15.09-.253.164-.344.078-.093.177-.22.252-.32.207-.277.666-.83.82-1.134.282-.54.24-.872.11-1.15-.12-.256-.95-.947-2.03-2.59-1.29-1.903-1.412-2.052-1.412-2.052-.298-.196-.54-.196-.839 0-.285.18-1.113.824-1.195.853-.082.03-.594.168-1.077.352-.482.184-.97.31-1.43.392-.462.082-.93.136-1.39.18-.46.043-.926.077-1.384.15-.457.073-.922.177-1.294.44-.382.27-.71.595-.855.963-.146.367-.172.76-.117 1.256.055.496.258.918.545 1.269.287.352.77.74 1.075 1.28.305.54.514.889.54.936.028.048.44.803.934 1.23.472.405 1.023.714 1.678.924.582.19 1.163.267 1.68.267.435 0 .87-.047 1.3-.14.415-.09.78-.243 1.05-.423.27-.18.52-.41.65-.707.137-.3.18-.65.18-1.073 0-.463-.13-.977-.382-1.328-.25-.35-.65-.777-.99-1.234-.34-.457-.575-.78-.72-1.01-.15-.24-.23-.5-.23-.767 0-.244.08-.493.19-.717.11-.224.37-.57.73-.97.36-.4.76-.833 1.065-1.137.304-.304.515-.515.55-.55.034-.034.416-.284.693-.428.276-.143.552-.288.828-.432.277-.144.555-.287.834-.43.277-.143.553-.287.83-.429.276-.142.552-.287.828-.427.277-.142.554-.287.83-.427.277-.141.555-.287.83-.427.277-.141.556-.286.83-.425" />
-                </svg>
+                <MessageCircle className="h-5 w-5" aria-hidden="true" />
                 WhatsApp Us
-              </a>
-              <a
-                href="https://t.me/BaliWildBot"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[48px] px-8 py-3 rounded-xl border-2 border-white text-white font-semibold text-lg hover:bg-white/10 transition-colors flex items-center gap-2"
-              >
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M.757 6.112a.98.98 0 0 1 0-1.168 1.055 1.055 0 0 1 1.342.19l4.397 3.264a1.09 1.09 0 0 1 .054 1.36l-.539 6.055a1.05 1.05 0 0 0 1.55 1.09l6.133-3.254a1.09 1.09 0 0 1 1.32-.05l6.065 4.363a1.05 1.05 0 0 0 1.57-.08l2.758-5.926a1.09 1.09 0 0 0 .11-1.43l-3.086-5.325a1.05 1.05 0 0 0-1.58-.12l-5.628 4.352a1.1 1.1 0 0 1-1.36-.12L7.85.81a1.09 1.09 0 0 0-1.32.06l-3.355 2.538a1.05 1.05 0 0 0-.15 1.21l.605 5.547Z" />
-                </svg>
-                Telegram Bot
               </a>
             </div>
           </div>
         </section>
+
+        {/* Sticky mobile conversion bar — bottom nav is hidden for this route. */}
+        <div
+          className="fixed inset-x-0 bottom-0 z-50 border-t border-neutral-200 bg-white/95 px-4 pt-2 backdrop-blur dark:border-white/10 dark:bg-neutral-950/95 md:hidden"
+          style={{ zIndex: Z_INDEX.stickyCTA, paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)' }}
+        >
+          <p className="mb-2 text-center text-[11px] font-bold uppercase tracking-wide">
+            Keep 20–30% More in Bali · Direct Bali Operator
+          </p>
+          <div className="flex items-center gap-2">
+            <a
+              href={brandWhatsappUrl(WHATSAPP_MESSAGE)}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat the BaliWild Ubud team on WhatsApp"
+              className="flex min-h-[44px] w-12 shrink-0 items-center justify-center rounded-xl border border-neutral-300 dark:border-white/20"
+            >
+              <MessageCircle className="h-5 w-5" aria-hidden="true" />
+            </a>
+            <Link
+              href="/experiences"
+              className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-brand-ink"
+            >
+              Explore Adventures <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
       </main>
     </>
   );

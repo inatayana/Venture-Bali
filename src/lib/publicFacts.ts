@@ -95,7 +95,7 @@ export const PUBLIC_FACTS: readonly PublicFact[] = [
   {
     id: 'ota-commission-savings',
     category: 'commission',
-    claim: 'Booking direct saves 20–30% vs OTAs (GetYourGuide 30%, Klook 30%, Viator 25%, Airbnb Experiences 20%)',
+    claim: 'Keep 20–30% More in Bali — no foreign OTA commission (GetYourGuide 30%, Klook 30%, Viator 25%, Airbnb Experiences 20%)',
     evidence: 'First-hand supplier data from owner (on all platforms)',
     locale: 'both',
   },

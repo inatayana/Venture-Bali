@@ -227,7 +227,7 @@ export function SiteFooter() {
                   className="flex items-start gap-2 hover:text-brand transition-colors"
                 >
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-white/40" aria-hidden="true" />
-                  Why book direct — save 20-30%
+                  Why book direct — Keep 20–30% More in Bali
                 </Link>
               </li>
             </ul>

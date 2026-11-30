@@ -56,7 +56,7 @@ export function TrustStrip() {
           <div className="min-w-0">
             <p className="text-sm font-semibold text-brand-ink group-hover:text-brand">Why book direct?</p>
             <p className="mt-0.5 text-xs leading-relaxed text-neutral-600">
-              Save 20-30% vs OTAs — no commissions, no hidden fees
+              Keep 20–30% More in Bali — no commissions, no hidden fees
             </p>
           </div>
         </Link>
