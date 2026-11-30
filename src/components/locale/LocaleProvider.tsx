@@ -31,10 +31,10 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const stored = window.localStorage.getItem('baliwild_locale');
     const cookie = readCookie('baliwild-locale');
-    const browser = navigator.language?.toLowerCase().startsWith('id') ? 'id' : 'en';
-    const initial: 'en' | 'id' = stored === 'id' || stored === 'en' ? stored : cookie === 'id' || cookie === 'en' ? cookie : browser;
-    setLocaleState(initial);
-    document.documentElement.lang = initial;
+    const preferred: 'en' | 'id' =
+      stored === 'id' || stored === 'en' ? stored : cookie === 'id' || cookie === 'en' ? cookie : 'en';
+    setLocaleState(preferred);
+    document.documentElement.lang = preferred;
   }, []);
 
   const setLocale = (next: 'en' | 'id') => {
