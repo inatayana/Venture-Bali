@@ -6,6 +6,7 @@ import {
   getNamespace,
   formatPrice,
   formatDate,
+  formatDateTime,
 } from './i18n';
 
 describe('i18n public entry point', () => {
@@ -32,9 +33,15 @@ describe('i18n public entry point', () => {
     expect(Object.keys(ns).length).toBeGreaterThan(1);
   });
 
-  it('formats prices and dates per locale', () => {
-    expect(formatPrice(450000)).toContain('450.000');
-    expect(formatPrice(450000, 'IDR', 'id')).toBe(formatPrice(450000));
+  it('formats prices per locale with English as the default', () => {
+    expect(formatPrice(450000)).toMatch(/Rp\s450,000/);
+    expect(formatPrice(450000, 'IDR', 'en')).toMatch(/Rp\s450,000/);
+    expect(formatPrice(450000, 'IDR', 'id')).toMatch(/Rp\s450\.000/);
+  });
+
+  it('formats dates per locale', () => {
     expect(typeof formatDate(new Date('2026-11-23T00:00:00Z'), 'id')).toBe('string');
+    expect(typeof formatDate(new Date('2026-11-23T00:00:00Z'))).toBe('string');
+    expect(typeof formatDateTime(new Date('2026-11-23T09:30:00Z'), 'en')).toBe('string');
   });
 });

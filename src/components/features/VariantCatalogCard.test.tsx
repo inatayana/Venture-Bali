@@ -47,7 +47,7 @@ describe('VariantCatalogCard', () => {
     expect(screen.getByText(baseVariant.shortDescription)).toBeInTheDocument();
     expect(screen.getByText('4 hrs')).toBeInTheDocument();
     expect(screen.getByText('🚗 Private Transfer')).toBeInTheDocument();
-    expect(screen.getByText(/Minimum Rp\s?1\.200\.000 to book/)).toBeInTheDocument();
+    expect(screen.getByText(/Minimum Rp\s?1,200,000 to book/)).toBeInTheDocument();
   });
 
   it('toggles comparison without opening the package details', async () => {
@@ -63,8 +63,8 @@ describe('VariantCatalogCard', () => {
     renderCard();
 
     expect(screen.getByText('Promo')).toBeInTheDocument();
-    expect(screen.getByText(/Rp\s?600\.000/)).toBeInTheDocument();
-    expect(screen.getByText(/Rp\s?850\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/Rp\s?600,000/)).toBeInTheDocument();
+    expect(screen.getByText(/Rp\s?850,000/)).toBeInTheDocument();
     expect(screen.getByText('/ guest')).toBeInTheDocument();
   });
 
@@ -135,6 +135,6 @@ describe('VariantCatalogCard', () => {
     });
 
     expect(screen.getByText('South Bali')).toBeInTheDocument();
-    expect(screen.getByText(/\+Rp\s?224\.000\/guest/)).toBeInTheDocument();
+    expect(screen.getByText(/\+Rp\s?224,000\/guest/)).toBeInTheDocument();
   });
 });

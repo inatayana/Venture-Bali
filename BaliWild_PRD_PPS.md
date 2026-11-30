@@ -119,7 +119,7 @@ BaliWild AI Agent adalah asisten virtual 24/7 yang menangani pertanyaan pelangga
 | **Refund Policy** | Menjelaskan kebijakan refund dan cancellation |
 | **Meeting Point Info** | Memberikan informasi lokasi dan petunjuk arah |
 | **Weather Advisory** | Memberikan informasi cuaca dan implikasi terhadap kegiatan |
-| **Language Support** | Bahasa Indonesia, Bahasa Inggris |
+| **Language Support** | English (default), Bahasa Indonesia |
 
 ### 10.3 Available Channels
 
@@ -363,12 +363,12 @@ Quick Actions:
 ### 12.4 Language Support
 ### 12.4 Language Support
 
-| Language | Code | Trigger |
-|----------|------|---------|
-| Bahasa Indonesia | id | Default |
-| English | en | /language en |
-| 日本語 | ja | /language ja |
-| 中文 | zh | /language zh |
+| Language | Code | URL | Status |
+|----------|------|-----|--------|
+| English | en | `/` (default) | Canonical source language |
+| Bahasa Indonesia | id | `/id/...` | Launch translation |
+| 日本語 | ja | `/ja/...` | Deferred to Phase 4 |
+| 中文 | zh | `/zh/...` | Deferred to Phase 4 |
 
 ---
 
@@ -469,18 +469,18 @@ Quick Actions:
 | **API timeout** | "Server sedang sibuk. Silakan coba beberapa saat lagi." |
 | **Rate limited** | "Terlalu banyak permintaan. Mohon tunggu sebentar." |
 
-| Language | Code | Trigger |
-|----------|------|---------|
-| Bahasa Indonesia | id | Default |
-| English | en | /language en |
-| 日本語 | ja | /language ja |
-| 中文 | zh | /language zh |
-| Language | Code | Trigger |
-|----------|------|---------|
-| Bahasa Indonesia | id | Default |
-| English | en | /language en |
-| 日本語 | ja | /language ja |
-| 中文 | zh | /language zh |
+| Language | Code | URL | Status |
+|----------|------|-----|--------|
+| English | en | `/` (default) | Canonical source language |
+| Bahasa Indonesia | id | `/id/...` | Launch translation |
+| 日本語 | ja | `/ja/...` | Deferred to Phase 4 |
+| 中文 | zh | `/zh/...` | Deferred to Phase 4 |
+| Language | Code | URL | Status |
+|----------|------|-----|--------|
+| English | en | `/` (default) | Canonical source language |
+| Bahasa Indonesia | id | `/id/...` | Launch translation |
+| 日本語 | ja | `/ja/...` | Deferred to Phase 4 |
+| 中文 | zh | `/zh/...` | Deferred to Phase 4 |
 
 ---
 

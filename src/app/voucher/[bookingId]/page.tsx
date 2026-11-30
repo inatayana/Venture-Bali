@@ -5,7 +5,8 @@ import Image from 'next/image';
 import { ArrowLeft, CheckCircle, Calendar, Users, Clock, Printer, Shield, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { BrandWordmark } from '@/components/layout/BrandWordmark';
-import { formatPrice } from '@/lib/i18n';
+import { useLocale } from '@/components/locale/LocaleProvider';
+import { formatDate, formatPrice } from '@/lib/i18n';
 import type { Booking, Voucher } from '@/types/venture';
 
 interface VoucherPageProps {
@@ -27,6 +28,7 @@ const STATUS_LABEL: Record<Booking['paymentStatus'], string> = {
 };
 
 export default function VoucherPage({ params }: VoucherPageProps) {
+  const { locale } = useLocale();
   const [booking, setBooking] = useState<VoucherBooking | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -132,7 +134,7 @@ export default function VoucherPage({ params }: VoucherPageProps) {
                     <Calendar className="w-4 h-4 text-brand-ink" />
                     <div>
                       <p className="text-xs text-gray-500">Date</p>
-                      <p className="font-medium">{new Date(booking.bookingDate).toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</p>
+                      <p className="font-medium">{formatDate(new Date(booking.bookingDate), locale)}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 text-gray-600">

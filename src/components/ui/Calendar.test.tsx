@@ -60,6 +60,6 @@ describe('Calendar per-date prices', () => {
     });
     expect(pricedDay).toBeEnabled();
     // formatPrice uses a non-breaking space; compare the digits only.
-    expect(pricedDay.textContent).toContain('200.000');
+    expect(pricedDay.textContent).toContain('200,000');
   });
 });

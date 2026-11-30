@@ -216,10 +216,11 @@ export function addInternalLinks(
  */
 export async function saveArticle(
   article: GeneratedArticle,
-  options: { publish?: boolean; ventureId?: string } = {}
+  options: { publish?: boolean; ventureId?: string; language?: 'en' | 'id' } = {}
 ): Promise<{ id: string; slug: string }> {
-  const title = { en: article.title, id: article.title };
-  const metaDesc = { en: article.metaDescription, id: article.metaDescription };
+  const language = options.language ?? 'en';
+  const title = { [language]: article.title };
+  const metaDesc = { [language]: article.metaDescription };
 
   const existing = await prisma.article.findUnique({ where: { slug: article.slug } });
 

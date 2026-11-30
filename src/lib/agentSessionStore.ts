@@ -64,7 +64,7 @@ export async function loadAgentSession(params: {
       data: {
         sessionKey: params.sessionKey,
         channel: params.channel,
-        language: params.language ?? 'id',
+        language: params.language ?? 'en',
         userId: params.userId ?? null,
         phone: params.phone ?? null,
         history: [],
@@ -153,7 +153,7 @@ function toAgentState(row: SessionRow): AgentState {
     channel: (row.channel as AgentChannel) ?? 'web',
     userId: row.userId ?? undefined,
     phone: row.phone ?? undefined,
-    language: (row.language as AgentLanguage) ?? 'id',
+    language: (row.language as AgentLanguage) ?? 'en',
     context: {
       intent: (row.intent as Intent) ?? 'general_question',
       productId: row.productId ?? undefined,

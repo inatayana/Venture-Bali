@@ -25,7 +25,7 @@ describe('VariantCompare', () => {
     expect(screen.getByRole('region', { name: /compare packages/i })).toBeInTheDocument();
     expect(screen.getByText('Morning Trip')).toBeInTheDocument();
     expect(screen.getByText('Sunset Trip')).toBeInTheDocument();
-    expect(screen.getAllByText(/200\.000/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/200,000/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/free reschedule/i).length).toBeGreaterThan(0);
   });
 
