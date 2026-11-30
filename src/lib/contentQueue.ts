@@ -205,7 +205,7 @@ export async function runContentQueue(
     }
 
     article.content = addInternalLinks(article.content, linkables);
-    await saveArticle(article, { publish: true, ventureId: item.ventureId });
+    await saveArticle(article, { publish: true, ventureId: item.ventureId, language: 'en' });
     if (deterministic) result.deterministic += 1;
     else result.generated += 1;
     result.slugs.push(article.slug);

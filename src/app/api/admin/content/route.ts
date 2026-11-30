@@ -123,7 +123,7 @@ export async function POST(request: Request) {
 
   const saved = await saveArticle(
     { ...article, content },
-    { publish: articleRequest.publish, ventureId: target?.id }
+    { publish: articleRequest.publish, ventureId: target?.id, language: articleRequest.language }
   );
 
   return NextResponse.json({
