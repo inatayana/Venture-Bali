@@ -202,7 +202,9 @@ Item cakupan lain (listing load-more, search pill per breakpoint, related snap-s
 
 ---
 
-## G. i18n EN/ID — [SELESAI · Agen 4: Pulse Alpha Free]
+## G. i18n EN/ID — [PARSIAL · Phase 0 selesai · Pulse Alpha Free]
+
+> **Koreksi status (Nov 2026):** bagian ini sebelumnya ditandai `SELESAI`, padahal saat itu baru sebagian temuan yang diperbaiki. Phase 0 (konsistensi English-default) sudah dieksekusi; ekstraksi copy penuh, routing `/id`, dan tabel translasi konten masih berjalan. Sumber kebenaran: `docs/I18N_STRATEGY.md`.
 
 **Ringkasan: 13 Major · 8 Minor.** Ini gap sistemik terbesar audit ini: dua sistem i18n paralel dan sebagian besar permukaan publik EN-only, bertentangan dengan komitmen "semua copy publik tersedia dalam 2 bahasa" (design system §1).
 

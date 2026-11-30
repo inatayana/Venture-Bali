@@ -43,7 +43,7 @@
 - Touch target minimum **44×44px** untuk semua tombol interaktif.
 
 ### Multi-Currency & Language Toggle
-- **Language Switcher**: EN/ID toggle di header. Semua copy publik tersedia dalam 2 bahasa.
+- **Language Switcher**: EN/ID toggle di header. **English adalah bahasa default dan bahasa kanonik**; Bahasa Indonesia disajikan di `/id/...` (Phase 2). Cakupan terjemahan masih bertahap — lihat `docs/I18N_STRATEGY.md`.
 - **Currency Switcher**: IDR sebagai basis, pilihan AUD, CNY, EUR, GBP, INR, JPY, KRW, MYR, SGD, USD.
 - **Estimasi Konversi**: Tampilkan nilai konversi estimasi di samping nominal IDR (mis. "Rp 550.000 ≈ US$34").
 
@@ -452,5 +452,6 @@ SATU bottom sheet dengan dua langkah di dalamnya (bukan sheet terpisah):
 - `docs/SEO_TAXONOMY.md` — categories & filters
 - `docs/REFUND_POLICY.md` — cancellation rules
 - `docs/NO_SHOW_POLICY.md` — no-show rules
-- `src/lib/i18n.ts` — EN/ID dictionary
+- `src/lib/i18n.ts` — public entry point
+- `src/lib/i18n-unified.ts` — EN/ID dictionary (single source of truth)
 - `src/lib/fx.ts` — multi-currency rates
