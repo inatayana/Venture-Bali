@@ -84,7 +84,7 @@ export function generateVentureMetadata(params: GenerateVentureParams): Metadata
         },
       ],
       type: 'website',
-      locale: 'id_ID',
+      locale: 'en_US',
     },
     twitter: {
       card: 'summary_large_image',
@@ -377,7 +377,7 @@ export function generateExperiencesMetadata(): Metadata {
       url: `${baseUrl}/experiences`,
       siteName: BRAND_NAME,
       type: 'website',
-      locale: 'id_ID',
+      locale: 'en_US',
       images: [
         {
           url: `${baseUrl}/og/experiences.jpg`,
@@ -431,7 +431,7 @@ export function generateCategoryMetadata(categorySlug: string): Metadata {
       url: `${baseUrl}/activities/${category.slug}`,
       siteName: BRAND_NAME,
       type: 'website',
-      locale: 'id_ID',
+      locale: 'en_US',
       images: [
         {
           url: `${baseUrl}/og/${category.slug}.jpg`,
