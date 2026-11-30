@@ -126,17 +126,31 @@ async function getArticles(baseUrl: string): Promise<SitemapEntry[]> {
  * catalogue and every category hub is listed explicitly.
  */
 export function buildStaticSitemapEntries(baseUrl: string): SitemapEntry[] {
+  const now = new Date();
   return [
     {
       url: baseUrl,
-      lastModified: new Date(),
+      lastModified: now,
       changeFrequency: 'daily',
       priority: 1,
     },
     {
       url: `${baseUrl}/experiences`,
+      lastModified: now,
       changeFrequency: 'daily',
       priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/about`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/why-book-direct`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.8,
     },
     {
       url: `${baseUrl}/adventures`,
@@ -150,13 +164,9 @@ export function buildStaticSitemapEntries(baseUrl: string): SitemapEntry[] {
     })),
     {
       url: `${baseUrl}/blog`,
+      lastModified: now,
       changeFrequency: 'daily',
       priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/about`,
-      changeFrequency: 'monthly',
-      priority: 0.5,
     },
     {
       url: `${baseUrl}/terms`,
