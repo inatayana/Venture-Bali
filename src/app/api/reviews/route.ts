@@ -5,6 +5,7 @@ import { verifyReviewAccess } from '@/lib/customerLink';
 import { canReviewBooking, reviewBlockedReason, reviewInputSchema } from '@/lib/reviewSchema';
 import { assessReviewForPublishing } from '@/lib/reviewModeration';
 import { isAllowedReviewPhotoUrl } from '@/lib/reviewPhotos';
+import { recalculateVentureRating } from '@/lib/reviewRating';
 import { clientIp, rateLimit } from '@/lib/rateLimit.distributed';
 
 /**
@@ -125,21 +126,27 @@ export async function POST(request: NextRequest) {
     photoCount: safePhotos.length,
   });
 
+  const ventureId = booking.variant.ventureId;
+
   try {
-    await prisma.review.create({
-      data: {
-        ventureId: booking.variant.ventureId,
-        customerId: booking.customerId,
-        bookingId: booking.id,
-        source: 'VERIFIED_BOOKING',
-        rating,
-        comment,
-        guestName: guestName || null,
-        guestLocation: guestLocation || null,
-        isApproved: decision.autoPublish,
-        photos: safePhotos,
-        tenantId: booking.tenantId,
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.review.create({
+        data: {
+          ventureId,
+          customerId: booking.customerId,
+          bookingId: booking.id,
+          source: 'VERIFIED_BOOKING',
+          rating,
+          comment,
+          guestName: guestName || null,
+          guestLocation: guestLocation || null,
+          isApproved: decision.autoPublish,
+          photos: safePhotos,
+          tenantId: booking.tenantId,
+        },
+      });
+      // Keep Venture.rating in sync with approved reviews, atomically.
+      await recalculateVentureRating(tx, ventureId);
     });
   } catch (error) {
     // Unique bookingId guard: two tabs submitting at once.
