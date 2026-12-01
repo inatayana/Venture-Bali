@@ -141,7 +141,40 @@ checkout (guest)
 | Cross-device | Cookie session memakai `SameSite=Lax` |
 | Percobaan salah | Naikkan `failedLoginCount`; kunci 15 menit setelah 5 kegagalan (exponential backoff) |
 
-Email dikirim lewat helper Resend yang sudah ada (`src/lib/notifications.ts` pattern, tanpa dependency baru). Subject memakai brand email transactional `EMAIL_FROM`.
+Email dikirim lewat helper Resend yang sudah ada (`src/lib/notifications.ts` pattern, tanpa dependency baru). Subject memakai brand email transactional `EMAIL_FROM`. WhatsApp dikirim melalui `src/lib/whatsapp.ts` (`sendTemplateMessage` untuk template AUTHENTICATION, atau `sendTextMessage` sebagai fallback sandbox).
+
+---
+
+## 5.1 Parallel Email + WhatsApp OTP Delivery
+
+Dari keputusan CTO & Owner, OTP dikirim secara **parallel** melalui Email (Resend) dan WhatsApp (Meta Cloud API). Kedua channel dicoba secara bersamaan dengan `Promise.allSettled`; sukses memerlukan **setidaknya satu channel** yang berhasil mengirim.
+
+| Langkah | Aturan |
+|---------|--------|
+| Channel | Email (Resend) + WhatsApp (Meta Cloud API) dijalankan paralel |
+| WhatsApp template | Menggunakan `sendTemplateMessage` dengan template `AUTHENTICATION` (`WHATSAPP_OTP_TEMPLATE_NAME`, default `"baliwild_auth_otp"`) untuk compliance Meta di luar 24-jam customer service window |
+| WhatsApp fallback | Jika `WHATSAPP_OTP_TEMPLATE_NAME` tidak diatur (sandbox/dev), fallback ke `sendTextMessage` free-form |
+| Phone normalization | `08xxx` → `628xxx`; strip `+`, spasi, strip, kurung; guard minimal 8 digit; nomor kosong atau < 8 digit → return `false` tanpa memanggil Meta API |
+| Dev fallback | Saat `NODE_ENV !== 'production'` dan tidak ada `RESEND_API_KEY` maupun `WHATSAPP_ACCESS_TOKEN`, kode OTP dicetak ke server console dan return `true` agar testing lokal tidak terblokir |
+| Production fail-closed | Saat `NODE_ENV === 'production'` dan tidak ada kredensial apapun, return `false` |
+| Locale | English default (`en`), Indonesian (`id`) tersedia saat diminta; diteruskan ke email dan template WhatsApp |
+
+Kode OTP tetap disimpan sebagai HMAC-SHA256 di `AuthToken.tokenHash`, single-use melalui `consumedAt`, dan TTL sesuai `CUSTOMER_OTP_TTL_MINUTES` (default 10 menit).
+
+### Environment Variables
+
+| Variabel | Prefix | Scope | Deskripsi |
+|----------|--------|-------|-----------|
+| `RESEND_API_KEY` | — | Server-only | API key dari Resend untuk email OTP |
+| `EMAIL_FROM` | — | Server-only | Alamat pengirim email transaksional (default: `BaliWild <booking@baliwild.com>`) |
+| `WHATSAPP_ACCESS_TOKEN` | — | Server-only | Access token dari WhatsApp Cloud API (Meta Business Manager) |
+| `WHATSAPP_PHONE_NUMBER_ID` | — | Server-only | Phone Number ID dari WhatsApp Cloud API |
+| `WHATSAPP_BUSINESS_ACCOUNT_ID` | — | Server-only | Business Account ID dari WhatsApp Cloud API |
+| `WHATSAPP_API_VERSION` | — | Server-only | Versi API WhatsApp (default: `v18.0`) |
+| `WHATSAPP_OTP_TEMPLATE_NAME` | — | Server-only | Nama template AUTHENTICATION untuk OTP (default: `baliwild_auth_otp`) |
+| `CUSTOMER_SESSION_SECRET` | — | Server-only | Secret untuk signing session cookie & HMAC OTP (min 16 char, harus berbeda dari `ADMIN_SESSION_SECRET` dan `CUSTOMER_LINK_SECRET`) |
+| `CUSTOMER_LINK_SECRET` | — | Server-only | Secret untuk magic link passwordless (fallback ke `ADMIN_SESSION_SECRET` jika kosong) |
+| `CUSTOMER_OTP_TTL_MINUTES` | — | Server-only | Lifetime OTP dalam menit (default: 10, clamp 1–60) |
 
 ---
 
@@ -168,8 +201,8 @@ Email dikirim lewat helper Resend yang sudah ada (`src/lib/notifications.ts` pat
 | Endpoint | Method | Fungsi |
 |---|---|---|
 | `/api/account/me` | GET | Session terverifikasi → `{ accountId, customerId, name, email, whatsapp, countryCode, joinedAt, status }` atau `401`. Dipakai `useCustomerSession()` |
-| `/api/account/otp/request` | POST | Kirim OTP (atau balas generik jika email tidak ada) |
-| `/api/account/signup` | POST | Daftar eksplisit: buat `Customer` + `CustomerAccount=PENDING`, lalu kirim OTP |
+| `/api/account/otp/request` | POST | Kirim OTP (atau balas generik jika email tidak ada) via email + WhatsApp paralel (parameter: `email`, `whatsapp`, `locale`) |
+| `/api/account/signup` | POST | Daftar eksplisit: buat `Customer` + `CustomerAccount=PENDING`, lalu kirim OTP via email + WhatsApp paralel (parameter: `name`, `email`, `whatsapp`, `countryCode`, `locale`) |
 | `/api/account/otp/verify` | POST | Konsumsi OTP sekali pakai → ACTIVE + session cookie + (Phase 3) wishlist merge hook |
 | `/api/account/profile` | PATCH | Edit nama/WhatsApp/country code (email read-only, butuh verifikasi) |
 | `/api/account/wishlist` | GET / POST | Baca daftar DB / merge item localStorage (tenant-scoped) |
