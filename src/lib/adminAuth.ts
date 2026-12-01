@@ -11,4 +11,4 @@
  * Docs: docs/SECURITY_PROTOCOL.md
  */
 
-export { hashPassword, verifyPassword } from './passwordHash';
+export { hashPassword, verifyPassword } from './passwordHash.ts';
