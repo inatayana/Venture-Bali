@@ -5,6 +5,7 @@ import {
   generateVentureStructuredData,
   generateWebsiteStructuredData,
 } from './seo';
+import { BRAND_PROVIDER_NAME } from './brand';
 import { resolveCategory } from './taxonomy';
 import type { VentureItem } from '@/types/venture';
 
@@ -113,6 +114,40 @@ describe('generateVentureStructuredData', () => {
       'https://baliwild.com/images/tubing.svg',
       'https://baliwild.com/images/tubing-2.svg',
     ]);
+  });
+
+  it('includes provider (PT Natayana Bali Tours) and areaServed (Bali, Indonesia)', () => {
+    const product = data['@graph'].find((node) => node['@type'] === 'Product') as Record<
+      string,
+      unknown
+    >;
+
+    expect(product.provider).toMatchObject({
+      '@type': 'Organization',
+      name: BRAND_PROVIDER_NAME,
+    });
+    expect(product.areaServed).toMatchObject({
+      '@type': 'Place',
+      name: 'Bali, Indonesia',
+    });
+  });
+
+  it('includes Offers with accurate starting price, currency and availability', () => {
+    const product = data['@graph'].find((node) => node['@type'] === 'Product') as Record<
+      string,
+      unknown
+    >;
+
+    const offers = product.offers as {
+      price: number;
+      priceCurrency: string;
+      availability: string;
+      url: string;
+    };
+    expect(offers.price).toBe(450_000);
+    expect(offers.priceCurrency).toBe('IDR');
+    expect(offers.availability).toBe('https://schema.org/InStock');
+    expect(offers.url).toBe('https://baliwild.com/experiences/venture-1/ubud-river-tubing');
   });
 
   it('marks sold-out products and omits ratings when there are no reviews', () => {
