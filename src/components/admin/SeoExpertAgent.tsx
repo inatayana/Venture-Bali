@@ -21,6 +21,12 @@ interface BacklinkData {
   outreachTemplates: { subject: string; body: string }[];
 }
 
+interface IndexResult {
+  success: boolean;
+  message: string;
+  status: 'not_configured' | 'invalid_url';
+}
+
 export function SeoExpertAgent() {
   const [activeTab, setActiveTab] = useState<'audit' | 'keywords' | 'backlinks' | 'indexing'>('audit');
   const [isLoading, setIsLoading] = useState(false);
@@ -28,7 +34,7 @@ const [audit, setAudit] = useState<AuditData | null>(null);
   const [keywords, setKeywords] = useState<Keyword[]>([]);
   const [backlinks, setBacklinks] = useState<BacklinkData | null>(null);
   const [indexUrl, setIndexUrl] = useState('');
-  const [indexResult, setIndexResult] = useState<string | null>(null);
+  const [indexResult, setIndexResult] = useState<IndexResult | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const fetchAudit = async () => {
@@ -91,8 +97,8 @@ const [audit, setAudit] = useState<AuditData | null>(null);
         body: JSON.stringify({ action: 'index', payload: { url } }),
       });
       const json = await res.json();
-      if (json.success) setIndexResult(json.data.message);
-      else setError(json.error);
+      if (json.data) setIndexResult(json.data);
+      else setError(json.error ?? 'Failed to request indexing');
     } catch {
       setError('Failed to request indexing');
     } finally {
@@ -310,7 +316,8 @@ useEffect(() => {
             <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm max-w-2xl">
               <h3 className="font-semibold mb-2">Google Instant Indexing</h3>
               <p className="text-sm text-gray-500 mb-4">
-                Submit your new articles or products directly to Google Search Console to speed up crawling.
+                Request indexing for a single URL. Instant submission needs the Google Indexing API
+                credentials; until then the sitemap and normal crawling remain the source of truth.
               </p>
               <div className="flex gap-2">
                 <input
@@ -329,9 +336,20 @@ useEffect(() => {
                 </button>
               </div>
               {indexResult && (
-                <div className="mt-4 p-4 bg-green-50 text-green-700 rounded-lg flex items-start gap-2">
-                  <CheckCircle2 className="w-5 h-5 shrink-0" />
-                  <p className="text-sm">{indexResult}</p>
+                <div
+                  role="status"
+                  className={`mt-4 p-4 rounded-lg flex items-start gap-2 ${
+                    indexResult.success
+                      ? 'bg-green-50 text-green-700'
+                      : 'bg-amber-50 text-amber-800'
+                  }`}
+                >
+                  {indexResult.success ? (
+                    <CheckCircle2 className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <AlertCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  )}
+                  <p className="text-sm">{indexResult.message}</p>
                 </div>
               )}
             </div>

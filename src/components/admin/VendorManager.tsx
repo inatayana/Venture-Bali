@@ -222,7 +222,7 @@ export function VendorManager() {
         <div>
           <h1 className="font-heading text-2xl font-bold text-gray-900 dark:text-white">Vendor / Partner Management</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Manage activity providers. Vendor info is hidden from customers and only shown on e-vouchers.
+            Manage activity providers. Vendor details are internal only — customer-facing vouchers and messages use BaliWild.
           </p>
         </div>
         <button

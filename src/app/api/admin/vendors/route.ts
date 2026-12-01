@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
-import { requireAdminRole } from '@/lib/adminGuard';
+import { guardAdminRoute } from '@/lib/adminGuard';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,12 +49,8 @@ const vendorSchema = z.object({
 });
 
 export async function GET() {
-  try {
-    await requireAdminRole('VIEWER');
-  } catch (e) {
-    const res = e as NextResponse;
-    return res;
-  }
+  const guard = await guardAdminRoute('VIEWER');
+  if (!guard.ok) return guard.response;
 
   try {
     const vendors = await prisma.vendor.findMany({
@@ -72,12 +68,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  try {
-    await requireAdminRole('EDITOR');
-  } catch (e) {
-    const res = e as NextResponse;
-    return res;
-  }
+  const guard = await guardAdminRoute('EDITOR');
+  if (!guard.ok) return guard.response;
 
   try {
     const body = await request.json();
@@ -171,12 +163,8 @@ export async function POST(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  try {
-    await requireAdminRole('EDITOR');
-  } catch (e) {
-    const res = e as NextResponse;
-    return res;
-  }
+  const guard = await guardAdminRoute('EDITOR');
+  if (!guard.ok) return guard.response;
 
   try {
     const body = await request.json();
@@ -220,12 +208,8 @@ export async function PATCH(request: Request) {
 }
 
 export async function DELETE(request: Request) {
-  try {
-    await requireAdminRole('ADMIN');
-  } catch (e) {
-    const res = e as NextResponse;
-    return res;
-  }
+  const guard = await guardAdminRoute('ADMIN');
+  if (!guard.ok) return guard.response;
 
   try {
     const { searchParams } = new URL(request.url);

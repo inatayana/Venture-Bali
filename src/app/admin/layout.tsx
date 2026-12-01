@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { AdminSidebar } from '@/components/admin/AdminSidebar';
 import { AdminThemeProvider } from '@/components/admin/AdminThemeProvider';
 import { ADMIN_SESSION_COOKIE, verifySessionToken } from '@/lib/adminSession';
+import { canAccessAdmin } from '@/lib/adminGuard';
 
 export const metadata: Metadata = {
   title: 'Operator Panel | BaliWild',
@@ -31,7 +32,22 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <AdminThemeProvider>
       <div data-admin="true" className="flex min-h-screen bg-background text-foreground">
         <AdminSidebar role={session.role} email={session.email} />
-        <main className="min-w-0 flex-1 p-4 pt-16 lg:p-8">{children}</main>
+        <main className="min-w-0 flex-1 p-4 pt-16 lg:p-8">
+          {canAccessAdmin(session.role) ? (
+            children
+          ) : (
+            <section
+              role="alert"
+              className="mx-auto max-w-xl rounded-2xl border border-amber-300 bg-amber-50 p-6 text-center"
+            >
+              <h1 className="font-heading text-xl font-bold text-amber-900">Read-only access</h1>
+              <p className="mt-2 text-sm text-amber-800">
+                Your operator role is VIEWER. You can browse reports, but you cannot open
+                pages that create, edit, or delete data. Ask an ADMIN to upgrade your role.
+              </p>
+            </section>
+          )}
+        </main>
       </div>
     </AdminThemeProvider>
   );

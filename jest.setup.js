@@ -31,3 +31,17 @@ if (typeof globalThis.fetch === 'undefined') {
   globalThis.Response = Response;
   globalThis.Headers = Headers;
 }
+
+// cross-fetch's Response has no static json(), which NextResponse.json() uses.
+// Provide it so route handlers can be unit-tested in jsdom.
+if (typeof Response.json !== 'function') {
+  Object.defineProperty(Response, 'json', {
+    value: (data, init = {}) =>
+      new Response(JSON.stringify(data), {
+        ...init,
+        headers: { 'content-type': 'application/json', ...(init.headers || {}) },
+      }),
+    configurable: true,
+    writable: true,
+  });
+}

@@ -1,15 +1,12 @@
 import { NextResponse } from 'next/server';
-import { requireAdminRole } from '@/lib/adminGuard';
+import { guardAdminRoute } from '@/lib/adminGuard';
 import { getGrowthMetrics } from '@/lib/growthMetrics';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  try {
-    await requireAdminRole('EDITOR');
-  } catch (error) {
-    return error as NextResponse;
-  }
+  const guard = await guardAdminRoute('EDITOR');
+  if (!guard.ok) return guard.response;
 
   try {
     const data = await getGrowthMetrics();
