@@ -15,6 +15,8 @@ export interface VentureCardProps {
   href?: string;
   className?: string;
   variant?: 'vertical' | 'horizontal';
+  /** Load this card's image immediately; otherwise Next/Image lazy-loads it. */
+  eager?: boolean;
 }
 
 export function VentureCard({
@@ -23,6 +25,7 @@ export function VentureCard({
   href,
   className,
   variant = 'vertical',
+  eager = false,
 }: VentureCardProps) {
   const wishlisted = useWishlist((state) => state.items.some((item) => item.id === venture.id));
   const toggleWishlist = useWishlist((state) => state.toggle);
@@ -133,6 +136,7 @@ export function VentureCard({
               alt={venture.title}
               fill
               sizes="124px"
+              loading={eager ? 'eager' : 'lazy'}
               className="object-cover"
               onError={() => setImageError(true)}
             />
@@ -182,6 +186,7 @@ export function VentureCard({
           alt={venture.title}
           fill
           sizes="(max-width: 768px) 44vw, (max-width: 1024px) 30vw, (max-width: 1536px) 20vw, 16vw"
+          loading={eager ? 'eager' : 'lazy'}
           className="object-cover transition-transform duration-300 group-hover:scale-110"
           onError={() => setImageError(true)}
         />

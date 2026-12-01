@@ -18,7 +18,8 @@ import {
   ChevronUp,
   BadgeCheck,
 } from 'lucide-react';
-import { BottomSheet, Stepper, VentureCard } from '@/components/ui';
+import { BottomSheet, Stepper } from '@/components/ui';
+import { RelatedAdventuresSlider } from '@/components/features/RelatedAdventuresSlider';
 import {
   ExperienceBookingWidget,
   toDateKey,
@@ -1074,26 +1075,7 @@ export function ExperienceDetailClient({
         </aside>
       </div>
 
-      {related.length > 0 && (
-        <section id="related" className="mx-auto max-w-7xl px-4 pb-10 pt-2">
-          <h2 className="font-heading text-lg font-bold text-neutral-900">
-            More adventures to explore
-          </h2>
-          <div
-            className="mt-3 grid grid-cols-2 md:grid-cols-4 gap-4 min-w-0"
-            aria-label="More adventures to explore"
-          >
-            {related.map((item) => (
-              <div key={item.id} className="min-w-0">
-                <VentureCard
-                  venture={item}
-                  href={`/experiences/${item.id}/${item.slug}`}
-                />
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <RelatedAdventuresSlider items={related} />
 
       <SiteFooter />
 
