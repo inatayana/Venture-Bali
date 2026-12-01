@@ -126,6 +126,8 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     revalidatePath('/sitemap.xml');
     revalidatePath(`/experiences/${id}/${existing.slug}`);
     revalidatePath(`/experiences/${id}/${slug}`);
+    revalidatePath(`/experiences/${id}`);
+    revalidatePath('/experiences');
 
     return NextResponse.json({ success: true, data: venture });
   } catch (error) {

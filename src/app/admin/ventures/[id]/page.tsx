@@ -60,14 +60,14 @@ export default async function AdminVentureDetailPage({
 
   return (
     <div className="space-y-5">
-      <Link href="/admin/ventures" className="text-sm text-brand-ink hover:underline">
+      <Link href="/admin/ventures" className="text-sm text-primary hover:underline">
         ← Ventures
       </Link>
 
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-gray-900">{venture.title}</h1>
-          <p className="mt-1 text-sm text-gray-500">
+          <h1 className="font-heading text-2xl font-bold text-foreground">{venture.title}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             {venture.category} · {venture.duration} · {venture.variants.length} packages ·{' '}
             {venture.variants.reduce((sum, variant) => sum + variant._count.bookings, 0)} bookings
           </p>
@@ -75,13 +75,13 @@ export default async function AdminVentureDetailPage({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/experiences/${venture.id}/${venture.slug}`}
-            className="inline-flex min-h-[44px] items-center rounded-lg border border-gray-300 px-4 text-sm font-semibold text-gray-800"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-border px-4 text-sm font-semibold text-foreground hover:bg-muted"
           >
             View public
           </Link>
           <Link
             href={`/admin/ventures/${venture.id}/edit`}
-            className="inline-flex min-h-[44px] items-center rounded-lg border border-gray-300 px-4 text-sm font-semibold text-gray-800"
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-border px-4 text-sm font-semibold text-foreground hover:bg-muted"
           >
             Edit product
           </Link>
@@ -90,12 +90,12 @@ export default async function AdminVentureDetailPage({
       </header>
 
       {flags.created === '1' && (
-        <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+        <div className="rounded-xl border border-green-200 bg-green-100 px-4 py-3 text-sm text-green-800 dark:border-green-900/30 dark:bg-green-900/30 dark:text-green-400">
           Product created. Add its first package below so it can be booked.
         </div>
       )}
       {flags.saved === '1' && (
-        <div className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">
+        <div className="rounded-xl border border-green-200 bg-green-100 px-4 py-3 text-sm text-green-800 dark:border-green-900/30 dark:bg-green-900/30 dark:text-green-400">
           Product details saved.
         </div>
       )}

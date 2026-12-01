@@ -29,7 +29,10 @@ interface BookingOptions {
 async function getExperience(id: string, slug: string): Promise<VentureItem | null> {
   try {
     const venture = await prisma.venture.findFirst({
-      where: { OR: [{ id }, { slug }] },
+      where: {
+        OR: [{ id }, { slug }],
+        isAvailable: true, // Only show available products on public pages
+      },
       include: ventureWithRelations(),
     });
     return venture ? toVentureItem(venture) : null;
@@ -77,7 +80,11 @@ async function getBookingOptions(): Promise<BookingOptions> {
 async function getRelated(venture: VentureItem, take = 3): Promise<VentureItem[]> {
   try {
     const sameCategory = await prisma.venture.findMany({
-      where: { category: venture.category, id: { not: venture.id } },
+      where: {
+        category: venture.category,
+        id: { not: venture.id },
+        isAvailable: true, // Only show available products
+      },
       include: ventureWithRelations(),
       orderBy: { rating: 'desc' },
       take,
@@ -88,7 +95,10 @@ async function getRelated(venture: VentureItem, take = 3): Promise<VentureItem[]
     // Categories hold few products today, so top up with the best of the rest.
     const excludeIds = [venture.id, ...sameCategory.map((item) => item.id)];
     const fillers = await prisma.venture.findMany({
-      where: { id: { notIn: excludeIds } },
+      where: {
+        id: { notIn: excludeIds },
+        isAvailable: true, // Only show available products
+      },
       include: ventureWithRelations(),
       orderBy: { rating: 'desc' },
       take: take - sameCategory.length,

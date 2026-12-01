@@ -30,21 +30,21 @@ export default async function AdminVenturesPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-heading text-2xl font-bold text-gray-900 dark:text-white">Ventures</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+          <h1 className="font-heading text-2xl font-bold text-foreground">Ventures</h1>
+          <p className="text-sm text-muted-foreground mt-1">
             {ventures.length} products in the catalogue.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/admin/content"
-            className="inline-flex min-h-[44px] items-center text-sm text-brand-ink hover:underline"
+            className="inline-flex min-h-[44px] items-center text-sm text-primary hover:underline"
           >
             Generate content
           </Link>
           <Link
             href="/admin/ventures/new"
-            className="inline-flex min-h-[44px] items-center rounded-lg bg-neutral-900 dark:bg-white px-4 text-sm font-semibold text-white dark:text-neutral-900"
+            className="inline-flex min-h-[44px] items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
           >
             + New product
           </Link>
@@ -52,19 +52,19 @@ export default async function AdminVenturesPage() {
       </header>
 
       {ventures.length === 0 ? (
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-10 text-center">
-          <p className="text-gray-500 dark:text-gray-400">No ventures in the catalogue yet.</p>
-          <p className="text-sm text-gray-600 dark:text-gray-500 mt-2">
-            Run <code className="font-mono text-xs bg-gray-100 dark:bg-gray-800 px-1.5 py-0.5 rounded">npm run db:seed</code>{' '}
+        <div className="bg-card rounded-xl shadow-sm border border-border p-10 text-center">
+          <p className="text-muted-foreground">No ventures in the catalogue yet.</p>
+          <p className="text-sm text-muted-foreground mt-2">
+            Run <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">npm run db:seed</code>{' '}
             to load the demo catalogue.
           </p>
         </div>
       ) : (
-        <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 overflow-hidden">
+        <div className="bg-card rounded-xl shadow-sm border border-border overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-left text-xs uppercase tracking-wider text-gray-600 dark:text-gray-400 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50">
+                <tr className="text-left text-xs uppercase tracking-wider text-muted-foreground border-b border-border bg-muted/50">
                   <th className="px-4 py-3 font-medium">Product</th>
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium">Category</th>
@@ -77,53 +77,53 @@ export default async function AdminVenturesPage() {
               </thead>
               <tbody>
                 {ventures.map((venture) => (
-                  <tr key={venture.id} className="border-b border-gray-50 dark:border-gray-800 last:border-0 hover:bg-gray-50/50 dark:hover:bg-gray-800/50">
+                  <tr key={venture.id} className="border-b border-border/50 last:border-0 hover:bg-muted/30">
                     <td className="px-4 py-3">
-                      <p className="font-medium text-gray-900 dark:text-white">{venture.title}</p>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 font-mono">{venture.slug}</p>
+                      <p className="font-medium text-foreground">{venture.title}</p>
+                      <p className="text-xs text-muted-foreground font-mono">{venture.slug}</p>
                     </td>
                     <td className="px-4 py-3">
                       {venture.isAvailable ? (
-                        <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-xs font-medium text-green-700">
+                        <span className="inline-flex items-center rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-800 dark:bg-green-900/30 dark:text-green-400">
                           Active
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-700">
+                        <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
                           Archived
                         </span>
                       )}
                     </td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-400">{venture.category}</td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-400">
+                    <td className="px-4 py-3 text-muted-foreground">{venture.category}</td>
+                    <td className="px-4 py-3 text-muted-foreground">
                       {venture.variants.map((v) => v.title).join(', ')}
                     </td>
-                    <td className="px-4 py-3 text-gray-800 dark:text-gray-200 tabular-nums">
+                    <td className="px-4 py-3 text-foreground tabular-nums">
                       {formatPrice(venture.priceIdr)}
                     </td>
-                    <td className="px-4 py-3 text-gray-600 dark:text-gray-400 tabular-nums">
+                    <td className="px-4 py-3 text-muted-foreground tabular-nums">
                       {venture.maxParticipants}
                     </td>
-                    <td className="px-4 py-3 text-gray-800 dark:text-gray-200 tabular-nums">
+                    <td className="px-4 py-3 text-foreground tabular-nums">
                       {venture.rating.toFixed(1)}
-                      <span className="text-gray-600 dark:text-gray-400"> ({venture.reviewCount})</span>
+                      <span className="text-muted-foreground"> ({venture.reviewCount})</span>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <Link
                           href={`/admin/ventures/${venture.id}/edit`}
-                          className="inline-flex min-h-[36px] items-center rounded-lg border border-neutral-300 px-3 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-600 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                          className="inline-flex min-h-[36px] items-center rounded-lg border border-border px-3 text-xs font-medium text-foreground hover:bg-muted"
                         >
                           Edit
                         </Link>
                         <Link
                           href={`/admin/ventures/${venture.id}`}
-                          className="text-brand-ink hover:underline text-xs font-medium"
+                          className="text-primary hover:underline text-xs font-medium"
                         >
                           Manage
                         </Link>
                         <Link
                           href={`/experiences/${venture.id}/${venture.slug}`}
-                          className="text-gray-500 dark:text-gray-400 hover:underline text-xs"
+                          className="text-muted-foreground hover:text-primary hover:underline text-xs"
                         >
                           View
                         </Link>

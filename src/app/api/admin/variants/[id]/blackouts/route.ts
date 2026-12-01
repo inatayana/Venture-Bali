@@ -51,6 +51,8 @@ export async function POST(
     });
 
     revalidatePath(`/admin/ventures/${variant.ventureId}`);
+    revalidatePath(`/experiences/${variant.ventureId}`);
+    revalidatePath('/experiences');
     revalidatePath('/');
 
     return NextResponse.json({ success: true, data: { blackoutDates: next }, error: null });
@@ -102,6 +104,8 @@ export async function DELETE(
     });
 
     revalidatePath(`/admin/ventures/${variant.ventureId}`);
+    revalidatePath(`/experiences/${variant.ventureId}`);
+    revalidatePath('/experiences');
     revalidatePath('/');
 
     return NextResponse.json({ success: true, data: { blackoutDates: next }, error: null });

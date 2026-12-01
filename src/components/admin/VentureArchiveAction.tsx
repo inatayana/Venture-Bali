@@ -46,6 +46,18 @@ export function VentureArchiveAction({ ventureId, isAvailable, ventureTitle, onS
     ? 'This will hide the product from the public catalogue and sitemap. All historical bookings, vouchers, and reviews will be preserved. The product can be restored at any time.'
     : 'This will make the product visible again in the public catalogue and sitemap. It will be immediately bookable if it has available slots.';
 
+  const buttonStyles = isAvailable
+    ? 'border-amber-300 text-amber-800 bg-amber-50 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-400 dark:bg-amber-900/30 dark:hover:bg-amber-900/20'
+    : 'border-green-300 text-green-800 bg-green-50 hover:bg-green-100 dark:border-green-700 dark:text-green-400 dark:bg-green-900/30 dark:hover:bg-green-900/20';
+
+  const dialogIconStyles = isAvailable
+    ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
+    : 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
+
+  const confirmButtonStyles = isAvailable
+    ? 'bg-amber-600 hover:bg-amber-700'
+    : 'bg-green-600 hover:bg-green-700';
+
   return (
     <div className="flex items-center gap-2">
       <button
@@ -53,9 +65,7 @@ export function VentureArchiveAction({ ventureId, isAvailable, ventureTitle, onS
         onClick={() => setIsDialogOpen(true)}
         className={cn(
           'inline-flex min-h-[44px] items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors',
-          isAvailable
-            ? 'border-amber-300 text-amber-700 bg-amber-50 hover:bg-amber-100 dark:border-amber-700 dark:text-amber-300 dark:bg-amber-900/20 dark:hover:bg-amber-900/30'
-            : 'border-green-300 text-green-700 bg-green-50 hover:bg-green-100 dark:border-green-700 dark:text-green-300 dark:bg-green-900/20 dark:hover:bg-green-900/30'
+          buttonStyles
         )}
         disabled={isLoading}
       >
@@ -66,25 +76,22 @@ export function VentureArchiveAction({ ventureId, isAvailable, ventureTitle, onS
       {/* Confirmation Dialog */}
       {isDialogOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-neutral-900">
+          <div className="relative w-full max-w-md rounded-2xl bg-card p-6 shadow-xl">
             <div className="flex items-center gap-3 mb-4">
-              <div className={cn(
-                'flex h-10 w-10 items-center justify-center rounded-full',
-                isAvailable ? 'bg-amber-100 text-amber-600 dark:bg-amber-900/30 dark:text-amber-400' : 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
-              )}>
+              <div className={cn('flex h-10 w-10 items-center justify-center rounded-full', dialogIconStyles)}>
                 <AlertTriangle className="h-5 w-5" aria-hidden="true" />
               </div>
-              <h2 className="font-heading text-lg font-bold text-gray-900 dark:text-white">
+              <h2 className="font-heading text-lg font-bold text-foreground">
                 {actionLabel}
               </h2>
             </div>
 
-            <p className="mb-4 text-sm text-gray-600 dark:text-gray-400">
+            <p className="mb-4 text-sm text-muted-foreground">
               <strong>{ventureTitle}</strong> — {actionDescription}
             </p>
 
             {error && (
-              <div className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20 dark:text-red-400">
+              <div className="mb-4 rounded-lg bg-red-100 p-3 text-sm text-red-800 dark:bg-red-900/30 dark:text-red-400">
                 {error}
               </div>
             )}
@@ -93,7 +100,7 @@ export function VentureArchiveAction({ ventureId, isAvailable, ventureTitle, onS
               <button
                 type="button"
                 onClick={() => setIsDialogOpen(false)}
-                className="min-h-[44px] rounded-lg border border-neutral-300 px-4 text-sm font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-600 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                className="min-h-[44px] rounded-lg border border-border px-4 text-sm font-medium text-foreground hover:bg-muted"
                 disabled={isLoading}
               >
                 Cancel
@@ -103,9 +110,7 @@ export function VentureArchiveAction({ ventureId, isAvailable, ventureTitle, onS
                 onClick={handleAction}
                 className={cn(
                   'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium text-white transition-colors',
-                  isAvailable
-                    ? 'bg-amber-600 hover:bg-amber-700'
-                    : 'bg-green-600 hover:bg-green-700'
+                  confirmButtonStyles
                 )}
                 disabled={isLoading}
               >
