@@ -5,6 +5,8 @@ import { AdminSidebar } from '@/components/admin/AdminSidebar';
 import { AdminThemeProvider } from '@/components/admin/AdminThemeProvider';
 import { ADMIN_SESSION_COOKIE, verifySessionToken } from '@/lib/adminSession';
 import { canAccessAdmin } from '@/lib/adminGuard';
+import { BRAND_DOMAIN } from '@/lib/brand';
+import { NotificationBell, NotificationProvider } from '@/components/admin/NotificationBell';
 
 export const metadata: Metadata = {
   title: 'Operator Panel | BaliWild',
@@ -30,8 +32,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   return (
     <AdminThemeProvider>
+      <NotificationProvider tenantId={BRAND_DOMAIN}>
       <div data-admin="true" className="flex min-h-screen bg-background text-foreground">
         <AdminSidebar role={session.role} email={session.email} />
+        <div className="fixed right-4 top-4 z-40"><NotificationBell /></div>
         <main className="min-w-0 flex-1 p-4 pt-16 lg:p-8">
           {canAccessAdmin(session.role) ? (
             children
@@ -49,6 +53,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           )}
         </main>
       </div>
+      </NotificationProvider>
     </AdminThemeProvider>
   );
 }

@@ -21,6 +21,11 @@ jest.mock('@/components/admin/AdminSidebar', () => ({
   AdminSidebar: () => <div />,
 }));
 
+jest.mock('@/components/admin/NotificationBell', () => ({
+  NotificationProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+  NotificationBell: () => <div />,
+}));
+
 jest.mock('@/components/admin/AdminThemeProvider', () => ({
   AdminThemeProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));

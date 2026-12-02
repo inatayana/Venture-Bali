@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { toVentureItem, ventureWithRelations } from '@/lib/ventureMapper';
 import { formatPrice } from '@/lib/i18n';
 import { mockExperiences } from '@/data/mockExperiences';
+import { ExportVenturesButton } from '@/components/admin/ExportVenturesButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,6 +37,7 @@ export default async function AdminVenturesPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <ExportVenturesButton />
           <Link
             href="/admin/content"
             className="inline-flex min-h-[44px] items-center text-sm text-brand-ink hover:underline"
