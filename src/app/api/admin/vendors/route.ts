@@ -1,43 +1,73 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { guardAdminRoute } from '@/lib/adminGuard';
 
 export const dynamic = 'force-dynamic';
+
+/** Accept HTML-form strings (the admin modal) without rejecting valid input. */
+const nullableNumber = z.preprocess(
+  (value) => (value === '' || value === null || value === undefined ? null : Number(value)),
+  z.number().min(0).nullable().optional()
+);
+
+const nullableInt = z.preprocess(
+  (value) => (value === '' || value === null || value === undefined ? null : Number(value)),
+  z.number().int().min(0).nullable().optional()
+);
+
+const nullableUrl = z.preprocess(
+  (value) => (value === '' ? null : value),
+  z.string().url().max(500).nullable().optional()
+);
+
+const nullableEmail = z.preprocess(
+  (value) => (value === '' ? null : value),
+  z.string().email().nullable().optional()
+);
+
+const nullableIsoDate = z.preprocess((value) => {
+  if (value === '' || value === null || value === undefined) return null;
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return new Date(`${value}T00:00:00.000Z`).toISOString();
+  }
+  return value;
+}, z.string().datetime().nullable().optional());
 
 const vendorSchema = z.object({
   code: z.string().min(1).max(40),
   name: z.string().min(1).max(120),
   activityType: z.string().min(1).max(60),
   meetingPoint: z.string().max(200).optional().nullable(),
-  mapsUrl: z.string().url().max(500).optional().nullable(),
+  mapsUrl: nullableUrl,
   isActive: z.boolean().optional(),
 
   // Contract & Commercial
   contractType: z.enum(['FIXED_FEE', 'REVENUE_SHARE', 'HYBRID']).optional(),
-  fixedFeePerPax: z.number().int().nonnegative().optional().nullable(),
-  revenueSharePct: z.number().min(0).max(100).optional().nullable(),
+  fixedFeePerPax: nullableInt,
+  revenueSharePct: nullableNumber,
   paymentTerms: z.enum(['NET_7', 'NET_14', 'NET_30', 'NET_60', 'COD']).optional(),
-  contractStartDate: z.string().datetime().optional().nullable(),
-  contractEndDate: z.string().datetime().optional().nullable(),
-  contractDocument: z.string().url().optional().nullable(),
+  contractStartDate: nullableIsoDate,
+  contractEndDate: nullableIsoDate,
+  contractDocument: nullableUrl,
   commissionType: z.enum(['PERCENTAGE', 'FIXED']).optional(),
-  commissionValue: z.number().min(0).optional().nullable(),
+  commissionValue: nullableNumber,
 
   // SLA & Compliance
-  slaResponseTimeHours: z.number().int().positive().optional().nullable(),
-  slaUptimePct: z.number().min(0).max(100).optional().nullable(),
-  insuranceExpiry: z.string().datetime().optional().nullable(),
-  licenseExpiry: z.string().datetime().optional().nullable(),
+  slaResponseTimeHours: nullableInt,
+  slaUptimePct: nullableNumber,
+  insuranceExpiry: nullableIsoDate,
+  licenseExpiry: nullableIsoDate,
   certifications: z.array(z.string()).optional(),
 
   // Contact & Operations
   contactName: z.string().optional().nullable(),
   contactPhone: z.string().optional().nullable(),
-  contactEmail: z.string().email().optional().nullable(),
+  contactEmail: nullableEmail,
   operationsContact: z.string().optional().nullable(),
   operationsPhone: z.string().optional().nullable(),
-  operationsEmail: z.string().email().optional().nullable(),
+  operationsEmail: nullableEmail,
   bankAccountName: z.string().optional().nullable(),
   bankAccountNumber: z.string().optional().nullable(),
   bankName: z.string().optional().nullable(),
@@ -185,13 +215,16 @@ export async function PATCH(request: Request) {
     const parsedData = parsed.data;
     const { contractStartDate, contractEndDate, insuranceExpiry, licenseExpiry, ...rest } = parsedData;
 
-    // Convert date strings to Date objects
-    const updateData: any = {
-      ...rest,
-      ...(contractStartDate && { contractStartDate: new Date(contractStartDate) }),
-      ...(contractEndDate && { contractEndDate: new Date(contractEndDate) }),
-      ...(insuranceExpiry && { insuranceExpiry: new Date(insuranceExpiry) }),
-      ...(licenseExpiry && { licenseExpiry: new Date(licenseExpiry) }),
+    // Explicit null clears a date; undefined leaves the stored value untouched.
+    const toDate = (value: string | null | undefined): Date | null | undefined =>
+      value === undefined ? undefined : value === null ? null : new Date(value);
+
+    const updateData: Prisma.VendorUpdateInput = {
+      ...(rest as Prisma.VendorUpdateInput),
+      ...(contractStartDate !== undefined && { contractStartDate: toDate(contractStartDate) }),
+      ...(contractEndDate !== undefined && { contractEndDate: toDate(contractEndDate) }),
+      ...(insuranceExpiry !== undefined && { insuranceExpiry: toDate(insuranceExpiry) }),
+      ...(licenseExpiry !== undefined && { licenseExpiry: toDate(licenseExpiry) }),
     };
 
     const vendor = await prisma.vendor.update({
