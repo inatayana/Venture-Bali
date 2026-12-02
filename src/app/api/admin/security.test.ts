@@ -41,6 +41,11 @@ jest.mock('@/lib/gemini', () => ({
   isGeminiConfigured: jest.fn(),
 }));
 
+jest.mock('@/lib/rateLimit.distributed', () => ({
+  clientIp: () => '127.0.0.1',
+  rateLimit: () => Promise.resolve({ allowed: true, remaining: 20, retryAfterSeconds: 0 }),
+}));
+
 const session: AdminSession = {
   adminId: 'admin-1',
   email: 'ops@baliwild.com',
@@ -72,7 +77,7 @@ const routes = [
   ['vendors.POST', () => vendors.POST(post({}))],
   ['vendors.PATCH', () => vendors.PATCH(post({}))],
   ['vendors.DELETE', () => vendors.DELETE(new Request('http://localhost/api/admin/vendors?id=v1'))],
-  ['content.GET', () => content.GET()],
+  ['content.GET', () => content.GET(new Request('http://localhost/api/admin/content'))],
   ['content.POST', () => content.POST(post({}))],
   ['seo.GET', () => seo.GET(new Request('http://localhost/api/admin/seo?action=audit'))],
   ['seo.POST', () => seo.POST(post({ action: 'index', payload: { url: 'https://baliwild.com/blog/x' } }))],
