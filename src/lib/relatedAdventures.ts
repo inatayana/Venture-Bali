@@ -10,7 +10,7 @@
  */
 
 import { mockExperiences } from '@/data/mockExperiences';
-import { prisma } from '@/lib/prisma';
+import { isDatabaseConfigured, prisma } from '@/lib/prisma';
 import { toVentureItem, ventureWithRelations } from '@/lib/ventureMapper';
 import type { VentureItem } from '@/types/venture';
 
@@ -81,6 +81,10 @@ export async function getRelatedAdventures(
   current: VentureItem,
   limit = RELATED_LIMIT
 ): Promise<VentureItem[]> {
+  if (!isDatabaseConfigured()) {
+    return rankRelatedAdventures(current, mockExperiences, limit);
+  }
+
   try {
     const rows = await prisma.venture.findMany({
       where: { id: { not: current.id } },

@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
+import { isDatabaseConfigured, prisma } from '@/lib/prisma';
 import { mockExperiences } from '@/data/mockExperiences';
 import { mockPickupZones, mockVehicleClasses } from '@/data/mockExperiences';
 import {
@@ -28,6 +28,12 @@ interface BookingOptions {
 }
 
 async function getExperience(id: string, slug: string): Promise<VentureItem | null> {
+  // Offline/demo worktrees have no DATABASE_URL — use the catalogue directly
+  // instead of letting Prisma throw an initialization error on every request.
+  if (!isDatabaseConfigured()) {
+    return mockExperiences.find((v) => v.id === id || v.slug === slug) ?? null;
+  }
+
   try {
     const venture = await prisma.venture.findFirst({
       where: { OR: [{ id }, { slug }] },
@@ -46,6 +52,10 @@ async function getExperience(id: string, slug: string): Promise<VentureItem | nu
  * rejected, which broke every transfer booking.
  */
 async function getBookingOptions(): Promise<BookingOptions> {
+  if (!isDatabaseConfigured()) {
+    return { zones: mockPickupZones, vehicleClasses: mockVehicleClasses };
+  }
+
   try {
     const [zones, vehicleClasses] = await Promise.all([
       prisma.pickupZone.findMany({

@@ -87,11 +87,32 @@ describe('rankRelatedAdventures', () => {
 });
 
 describe('getRelatedAdventures', () => {
+  it('skips Prisma entirely when DATABASE_URL is not configured', async () => {
+    const findMany = jest.fn();
+    jest.resetModules();
+    jest.doMock('@/lib/prisma', () => ({
+      isDatabaseConfigured: () => false,
+      prisma: { venture: { findMany } },
+    }));
+
+    const { getRelatedAdventures: fetchRelated } = await import('./relatedAdventures');
+    const result = await fetchRelated(current);
+
+    expect(findMany).not.toHaveBeenCalled();
+    expect(result.length).toBeGreaterThan(0);
+    expect(result.length).toBeLessThanOrEqual(10);
+    expect(result.every((item) => item.id !== current.id)).toBe(true);
+    jest.dontMock('@/lib/prisma');
+  });
+
   it('falls back to the offline catalogue when the database is unavailable', async () => {
     const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
     const findMany = jest.fn().mockRejectedValue(new Error('database down'));
     jest.resetModules();
-    jest.doMock('@/lib/prisma', () => ({ prisma: { venture: { findMany } } }));
+    jest.doMock('@/lib/prisma', () => ({
+      isDatabaseConfigured: () => true,
+      prisma: { venture: { findMany } },
+    }));
 
     const { getRelatedAdventures: fetchRelated } = await import('./relatedAdventures');
     const result = await fetchRelated(current);
