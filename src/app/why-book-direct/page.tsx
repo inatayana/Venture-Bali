@@ -118,12 +118,14 @@ export default async function WhyBookDirectPage() {
           />
           <div className="container relative mx-auto px-4">
             <div className="max-w-3xl mx-auto text-center">
-              <Link href="/" className="inline-block mb-6" aria-label="BaliWild home">
-                <BrandWordmark inverse className="text-3xl lg:text-4xl" />
-              </Link>
-              <p className="mb-5 inline-flex rounded-full bg-brand px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brand-ink">
-                100% Bali-Owned &amp; Operated
-              </p>
+              <div className="flex flex-col items-center gap-2">
+                <Link href="/" className="inline-block mb-2" aria-label="BaliWild home">
+                  <BrandWordmark inverse className="text-3xl lg:text-4xl" />
+                </Link>
+                <p className="inline-flex rounded-full bg-brand px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-brand-ink">
+                  100% Bali-Owned &amp; Operated
+                </p>
+              </div>
               <h1 className="font-heading text-3xl font-bold mb-4 leading-tight lg:text-5xl">
                 Own the Wild — Keep 20–30% More in Bali
               </h1>
