@@ -16,12 +16,12 @@ jest.mock('@/components/ui/VentureCard', () => ({
   ),
 }));
 
-const items = Array.from({ length: 6 }, (_, index) =>
+const items = Array.from({ length: 10 }, (_, index) =>
   ({ id: `v-${index}`, title: `Adventure ${index + 1}`, slug: `adventure-${index + 1}` }) as VentureItem
 );
 
 describe('RelatedAdventuresSlider', () => {
-  it('renders the header link and six mobile cards in a scroll-snap rail', () => {
+  it('renders the header link and ten mobile cards in a scroll-snap rail', () => {
     render(<RelatedAdventuresSlider items={items} />);
 
     expect(screen.getByRole('heading', { name: 'More adventures to explore' })).toBeInTheDocument();
@@ -33,17 +33,18 @@ describe('RelatedAdventuresSlider', () => {
     const rail = screen.getByTestId('related-mobile-rail');
     expect(rail.className).toContain('snap-x');
     expect(rail.className).toContain('snap-mandatory');
-    expect(within(rail).getAllByTestId(/^card-Adventure/)).toHaveLength(6);
-    // Only the first card is eager; slots 2-6 lazy-load their images.
+    expect(within(rail).getAllByTestId(/^card-Adventure/)).toHaveLength(10);
+    // Only the first card is eager; slots 2-10 lazy-load their images.
     expect(within(rail).getByTestId('card-Adventure 1')).toHaveAttribute('data-eager', 'true');
-    expect(within(rail).getByTestId('card-Adventure 6')).toHaveAttribute('data-eager', 'false');
+    expect(within(rail).getByTestId('card-Adventure 10')).toHaveAttribute('data-eager', 'false');
   });
 
-  it('shows three desktop cards per slide with accessible arrow controls', () => {
+  it('shows five desktop cards per slide with accessible arrow controls', () => {
     render(<RelatedAdventuresSlider items={items} />);
 
     const grid = screen.getByTestId('related-desktop-grid');
-    expect(within(grid).getAllByTestId(/^card-Adventure/)).toHaveLength(3);
+    expect(grid.className).toContain('lg:grid-cols-5');
+    expect(within(grid).getAllByTestId(/^card-Adventure/)).toHaveLength(5);
     expect(within(grid).getByTestId('card-Adventure 1')).toBeInTheDocument();
 
     const next = screen.getByRole('button', { name: 'Next adventures' });
@@ -53,18 +54,19 @@ describe('RelatedAdventuresSlider', () => {
 
     fireEvent.click(next);
 
-    expect(within(grid).getByTestId('card-Adventure 4')).toBeInTheDocument();
+    expect(within(grid).getByTestId('card-Adventure 6')).toBeInTheDocument();
+    expect(within(grid).getByTestId('card-Adventure 10')).toBeInTheDocument();
     expect(within(grid).queryByTestId('card-Adventure 1')).not.toBeInTheDocument();
     expect(prev).toBeEnabled();
     expect(next).toBeDisabled();
   });
 
-  it('navigates slides with the keyboard', () => {
+  it('navigates both slides with the keyboard', () => {
     render(<RelatedAdventuresSlider items={items} />);
 
     const grid = screen.getByTestId('related-desktop-grid');
     fireEvent.keyDown(grid, { key: 'ArrowRight' });
-    expect(within(grid).getByTestId('card-Adventure 4')).toBeInTheDocument();
+    expect(within(grid).getByTestId('card-Adventure 6')).toBeInTheDocument();
 
     fireEvent.keyDown(grid, { key: 'ArrowLeft' });
     expect(within(grid).getByTestId('card-Adventure 1')).toBeInTheDocument();
