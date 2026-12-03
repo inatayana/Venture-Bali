@@ -89,13 +89,18 @@ describe('HomeCatalogue filter entry', () => {
   it('places Filters before sort and View all, and keeps View all pointing at /explore', () => {
     const filters = renderCatalogue();
     const sort = screen.getByRole('button', { name: /sort adventures/i });
-    const viewAll = screen.getByRole('link', { name: /view all/i });
+    const viewAll = screen.getByRole('link', { name: /^view all$/i });
 
     expect(filters.compareDocumentPosition(sort) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(sort.compareDocumentPosition(viewAll) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(viewAll).toHaveAttribute('href', '/explore');
     // Visible on every viewport (no md-only hiding): mobile needs the entry too.
     expect(filters).not.toHaveClass('hidden');
+
+    // Centred catalogue CTA after the capped 8-card grid.
+    const viewAllAdventures = screen.getByRole('link', { name: /view all adventures/i });
+    expect(viewAllAdventures).toHaveAttribute('href', '/experiences');
+    expect(viewAll.compareDocumentPosition(viewAllAdventures) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('opens the Filters modal in place and filters the grid live', async () => {

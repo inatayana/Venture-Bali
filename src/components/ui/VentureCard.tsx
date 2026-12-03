@@ -1,6 +1,6 @@
 'use client';
 
-import { Star, Clock, Users, CheckCircle, RefreshCw, Heart, Image as ImageIcon } from 'lucide-react';
+import { Star, Clock, Users, CheckCircle, RefreshCw, Heart, Mountain } from 'lucide-react';
 import Image from 'next/image';
 import type { VentureItem } from '@/types/venture';
 import { cn } from '@/utils/cn';
@@ -8,6 +8,24 @@ import { formatPrice } from '@/lib/i18n';
 import { PriceApprox } from '@/components/currency/PriceApprox';
 import { useWishlist, toWishlistDraft } from '@/store/wishlistStore';
 import { useState } from 'react';
+
+/** Local SVG covers are already vector — serve them directly instead of through
+ *  the image optimiser, which avoids optimiser failures on illustration assets. */
+function isLocalSvg(url: string): boolean {
+  return url.startsWith('/') && url.toLowerCase().endsWith('.svg');
+}
+
+/** Clean, on-brand fallback when a product cover cannot be loaded. */
+function CoverFallback({ category, compact = false }: { category: string; compact?: boolean }) {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-amber-700 via-amber-600 to-[#7C2D12] text-white">
+      <Mountain className={compact ? 'h-7 w-7 text-white/80' : 'h-10 w-10 text-white/80'} aria-hidden="true" />
+      <span className={`font-semibold uppercase tracking-wider text-white/90 ${compact ? 'text-[10px]' : 'text-[11px]'}`}>
+        {category || 'Bali Adventure'}
+      </span>
+    </div>
+  );
+}
 
 export interface VentureCardProps {
   venture: VentureItem;
@@ -118,7 +136,7 @@ export function VentureCard({
       </div>
 
       {/* Row 5 — value pill (optional) */}
-      <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+      <span className="status-badge mt-1.5 w-fit">
         <CheckCircle className="h-3 w-3" aria-hidden="true" />
         Instant Confirmation
       </span>
@@ -137,6 +155,7 @@ export function VentureCard({
               fill
               sizes="124px"
               loading={eager ? 'eager' : 'lazy'}
+              unoptimized={isLocalSvg(venture.imageUrl)}
               className="object-cover"
               onError={() => setImageError(true)}
             />
@@ -149,9 +168,7 @@ export function VentureCard({
                 {friendlyBadge(venture.badge)}
               </span>
             ) : imageError ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-neutral-200 to-neutral-300 dark:from-neutral-700 dark:to-neutral-800">
-                <ImageIcon className="h-8 w-8 text-neutral-400 dark:text-neutral-500" aria-hidden="true" />
-              </div>
+              <CoverFallback category={venture.category} compact />
             ) : null}
           </div>
         </div>
@@ -187,6 +204,7 @@ export function VentureCard({
           fill
           sizes="(max-width: 768px) 44vw, (max-width: 1024px) 30vw, (max-width: 1536px) 20vw, 16vw"
           loading={eager ? 'eager' : 'lazy'}
+          unoptimized={isLocalSvg(venture.imageUrl)}
           className="object-cover transition-transform duration-300 group-hover:scale-110"
           onError={() => setImageError(true)}
         />
@@ -199,9 +217,7 @@ export function VentureCard({
             {friendlyBadge(venture.badge)}
           </span>
         ) : imageError ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-neutral-200 to-neutral-300 dark:from-neutral-700 dark:to-neutral-800">
-            <ImageIcon className="h-10 w-10 text-neutral-400 dark:text-neutral-500" aria-hidden="true" />
-          </div>
+          <CoverFallback category={venture.category} />
         ) : null}
         <button
           type="button"
@@ -265,15 +281,15 @@ export function VentureCard({
 
         {/* Line 4 — operational reassurance tags */}
         <div className="mt-2 hidden flex-wrap gap-1.5 sm:flex">
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="status-badge">
             <Users className="h-3 w-3" aria-hidden="true" />
             Beginner Friendly
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="status-badge">
             <CheckCircle className="h-3 w-3" aria-hidden="true" />
             Instant Confirmation
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="status-badge">
             <RefreshCw className="h-3 w-3" aria-hidden="true" />
             Free reschedule ≥24h
           </span>
@@ -287,7 +303,7 @@ export function VentureCard({
     'relative',
     variant === 'horizontal'
       ? 'flex gap-3.5 h-full items-stretch rounded-2xl bg-white p-2 shadow-sm ring-1 ring-neutral-100 transition-shadow hover:shadow-md dark:bg-neutral-900 dark:ring-white/10'
-      : 'group overflow-hidden rounded-2xl bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl h-full flex flex-col',
+      : 'group overflow-hidden rounded-2xl bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl h-full flex flex-col dark:bg-card dark:ring-1 dark:ring-border',
     className
   );
 

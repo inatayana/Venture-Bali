@@ -25,6 +25,7 @@ module.exports = {
          * or as text on the paired ink.
          */
         brand: 'rgb(var(--brand) / <alpha-value>)',
+        'brand-hover': 'rgb(var(--brand-hover) / <alpha-value>)',
         'brand-ink': 'rgb(var(--brand-ink) / <alpha-value>)',
 
         /**

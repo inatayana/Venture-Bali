@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { useState } from 'react';
 import { CalendarDays, Check, Clock, ImageIcon, MapPin } from 'lucide-react';
 import { formatPrice } from '@/lib/i18n';
 import { getVariantPickupDisplay, getVariantPriceDisplay } from '@/lib/variantDisplay';
@@ -58,6 +59,7 @@ export function VariantCatalogCard({
     : null;
   const openDetails = onOpenDetails ?? onSelect;
   const imageUrl = variant.imageUrl ?? fallbackImageUrl;
+  const [imageError, setImageError] = useState(false);
 
   return (
     <article
@@ -72,16 +74,17 @@ export function VariantCatalogCard({
     >
       <div className="flex gap-3.5 p-3.5 sm:gap-4 sm:p-4">
         <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-neutral-100 sm:h-[120px] sm:w-[120px]">
-          {imageUrl ? (
+          {imageUrl && !imageError ? (
             <Image
               src={imageUrl}
               alt={variant.title}
               fill
               sizes="120px"
               className="object-cover transition-transform duration-500 group-hover:scale-[1.06]"
+              onError={() => setImageError(true)}
             />
           ) : (
-            <span className="flex h-full w-full items-center justify-center bg-neutral-100 text-neutral-600">
+            <span className="flex h-full w-full items-center justify-center bg-gradient-to-br from-amber-700 via-amber-600 to-[#7C2D12] text-white">
               <ImageIcon className="h-6 w-6" aria-hidden="true" />
             </span>
           )}

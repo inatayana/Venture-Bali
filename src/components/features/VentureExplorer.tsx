@@ -191,7 +191,7 @@ export function VentureExplorer({ ventures, mode = 'default' }: VentureExplorerP
         <>
           <CuratedRows ventures={ventures} />
 
-          <div className="mt-2 flex items-center justify-center gap-3 rounded-2xl bg-brand-ink px-6 py-4 text-center text-white dark:bg-neutral-900">
+          <div className="trust-banner mt-2">
             <ShieldCheck className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
             <p className="text-sm font-semibold sm:text-base">
               100% Operated by BaliWild

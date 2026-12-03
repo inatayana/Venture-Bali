@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { ImageIcon } from 'lucide-react';
 import Image from 'next/image';
 import { ArrowLeft, ChevronLeft, ChevronRight, LayoutGrid, X } from 'lucide-react';
 
@@ -24,6 +25,8 @@ interface ProductLightboxProps {
 export function ProductLightbox({ images, index, title, onClose, onChange }: ProductLightboxProps) {
   const isOpen = index !== null;
   const [isGridView, setIsGridView] = useState(false);
+  const [gridImageErrors, setGridImageErrors] = useState<Set<number>>(new Set());
+  const [singleImageError, setSingleImageError] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
 

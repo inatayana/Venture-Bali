@@ -167,13 +167,29 @@ export function getFactsForLocale(locale: 'en' | 'id'): readonly PublicFact[] {
   return PUBLIC_FACTS.filter((f) => f.locale === 'both' || f.locale === locale);
 }
 
-/** Commission comparison data for interactive calculator */
+/**
+ * Commission comparison data for the interactive calculator.
+ *
+ * Brand-safe by design: third-party channels are never named in public UI —
+ * they are grouped into industry-standard categories. Percentages are the
+ * owner-verified commission bands those channel categories charge suppliers.
+ */
 export const COMMISSION_COMPARISON = [
-  { platform: 'GetYourGuide', commissionPct: 30, source: 'owner-verified supplier data' },
-  { platform: 'Klook', commissionPct: 30, source: 'owner-verified supplier data' },
-  { platform: 'Viator', commissionPct: 25, source: 'owner-verified supplier data' },
-  { platform: 'Airbnb Experiences', commissionPct: 20, source: 'owner-verified supplier data' },
-  { platform: 'BaliWild (Direct)', commissionPct: 0, source: 'direct margin model' },
+  {
+    platform: 'BaliWild (Book Direct — 0% Middleman Fee)',
+    commissionPct: 0,
+    source: 'direct margin model',
+  },
+  {
+    platform: 'Major Global OTAs (20–30% Commission)',
+    commissionPct: 30,
+    source: 'owner-verified supplier data',
+  },
+  {
+    platform: 'Third-Party Resellers & Hotel Desks (25–35% Markup)',
+    commissionPct: 25,
+    source: 'owner-verified supplier data',
+  },
 ] as const;
 
 /** Refund policy summary for UI display */

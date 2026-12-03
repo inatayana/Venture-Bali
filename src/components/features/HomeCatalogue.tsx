@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ShieldCheck, ChevronRight, SearchX } from 'lucide-react';
+import { ShieldCheck, ChevronRight, SearchX, ArrowRight } from 'lucide-react';
 import { useSearch } from '@/components/search/SearchProvider';
 import { useExploreFilters } from '@/components/features/ExploreFiltersProvider';
 import { SortMenu } from '@/components/features/SortMenu';
@@ -124,6 +124,9 @@ export function HomeCatalogue({
     ? new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
     : '';
 
+  // Two full rows of four on desktop — never an orphan card on row three.
+  const visibleVentures = filtered.slice(0, 8);
+
   return (
     // Anchor target for the hero CTA and SearchProvider.submit(). Keep in sync
     // with VentureExplorer's `id="results"` on /explore and /experiences.
@@ -160,7 +163,7 @@ export function HomeCatalogue({
         )}
 
         {/* Guarantee strip */}
-        <div className="flex items-center justify-center gap-3 rounded-2xl bg-brand-ink px-6 py-4 text-center text-white dark:bg-neutral-900">
+        <div className="trust-banner">
           <ShieldCheck className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
           <p className="text-sm font-semibold sm:text-base">
             100% Locally Owned &amp; Operated in Bali
@@ -255,9 +258,9 @@ export function HomeCatalogue({
           </div>
         ) : (
           <>
-            {/* Desktop: vertical 5-col grid */}
-            <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4 lg:gap-5">
-              {filtered.map((venture) => (
+            {/* Desktop: two full rows of four */}
+            <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5">
+              {visibleVentures.map((venture) => (
                 <VentureCard
                   key={venture.id}
                   venture={venture}
@@ -269,7 +272,7 @@ export function HomeCatalogue({
 
             {/* Mobile: horizontal split cards */}
             <div className="flex flex-col gap-4 md:hidden">
-              {filtered.map((venture) => (
+              {visibleVentures.map((venture) => (
                 <VentureCard
                   key={venture.id}
                   venture={venture}
@@ -277,6 +280,17 @@ export function HomeCatalogue({
                   variant="horizontal"
                 />
               ))}
+            </div>
+
+            {/* Centered CTA to the full catalogue */}
+            <div className="mt-8 flex justify-center">
+              <Link
+                href="/experiences"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand-ink px-8 text-sm font-semibold text-white transition-colors hover:bg-neutral-800 dark:bg-brand dark:text-brand-ink dark:hover:bg-brand/90"
+              >
+                View All Adventures
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
             </div>
           </>
         )}
