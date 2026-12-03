@@ -55,6 +55,8 @@ export async function POST(
     });
 
     revalidatePath(`/admin/ventures/${variant.ventureId}`);
+    revalidatePath(`/experiences/${variant.ventureId}`);
+    revalidatePath('/experiences');
     revalidatePath('/');
 
     return NextResponse.json({ success: true, data: slot, error: null }, { status: 201 });

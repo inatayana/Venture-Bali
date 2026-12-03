@@ -141,6 +141,7 @@ function toPrismaShape(venture: VentureSeed): VentureWithRelations {
     rating: venture.rating,
     createdAt: MOCK_NOW,
     updatedAt: MOCK_NOW,
+    isAvailable: true,
     location: location
       ? {
           id: location.id,

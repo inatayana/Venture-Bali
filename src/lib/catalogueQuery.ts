@@ -65,7 +65,7 @@ function normalizeCategory(value?: string | null): string | null {
 }
 
 function buildWhere(category?: string | null, query?: string | null): Prisma.VentureWhereInput {
-  const where: Prisma.VentureWhereInput = {};
+  const where: Prisma.VentureWhereInput = { isAvailable: true };
   if (category) where.category = category;
   if (query) {
     where.OR = [

@@ -157,6 +157,9 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
 
     revalidatePath(`/admin/ventures/${variant.ventureId}`);
     revalidatePath('/admin/ventures');
+    revalidatePath(`/experiences/${variant.ventureId}`);
+    revalidatePath('/experiences');
+    revalidatePath('/');
 
     return NextResponse.json({ success: true, data: { id } });
   } catch (error) {
@@ -207,6 +210,9 @@ export async function DELETE(_request: NextRequest, { params }: RouteParams) {
 
     revalidatePath(`/admin/ventures/${variant.ventureId}`);
     revalidatePath('/admin/ventures');
+    revalidatePath(`/experiences/${variant.ventureId}`);
+    revalidatePath('/experiences');
+    revalidatePath('/');
 
     return NextResponse.json({ success: true, data: { id } });
   } catch (error) {

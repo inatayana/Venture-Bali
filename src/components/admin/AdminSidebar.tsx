@@ -199,7 +199,7 @@ function AdminBrand({ role, email }: { role: AdminRole; email?: string }) {
           Operator console
         </span>
       </div>
-      <BrandWordmark className="mt-2 text-xl" />
+      <BrandWordmark className="mt-2 text-xl" inverse />
       <RoleBadge role={role} />
       {email ? <p className="mt-2 truncate text-xs text-white/50">{email}</p> : null}
     </div>
