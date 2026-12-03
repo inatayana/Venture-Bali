@@ -5,6 +5,7 @@
  */
 export const BRAND_NAME = 'BaliWild';
 export const BRAND_LEGAL_NAME = 'BaliWild Adventures';
+export const BRAND_PROVIDER_NAME = 'PT Natayana Bali Tours';
 export const BRAND_DOMAIN = 'baliwild.com';
 export const BRAND_TAGLINE = 'Own the wild.';
 export const BRAND_TITLE = 'BaliWild Adventures - Own the wild';

@@ -6,6 +6,7 @@ import {
   BRAND_DESCRIPTION,
   BRAND_EDITORIAL_AUTHOR,
   BRAND_NAME,
+  BRAND_PROVIDER_NAME,
   BRAND_SOCIALS,
 } from './brand';
 import { resolveCategory } from './taxonomy';
@@ -148,6 +149,14 @@ export function generateVentureStructuredData(params: GenerateVentureParams): Re
     brand: {
       '@type': 'Brand',
       name: BRAND_NAME,
+    },
+    provider: {
+      '@type': 'Organization',
+      name: BRAND_PROVIDER_NAME,
+    },
+    areaServed: {
+      '@type': 'Place',
+      name: 'Bali, Indonesia',
     },
     offers: {
       '@type': 'Offer',
