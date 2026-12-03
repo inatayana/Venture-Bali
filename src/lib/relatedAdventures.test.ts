@@ -69,7 +69,7 @@ describe('rankRelatedAdventures', () => {
     ]);
   });
 
-  it('returns at most ten distinct active adventures', () => {
+  it('returns at most six distinct active adventures', () => {
     const candidates = Array.from({ length: 12 }, (_, index) =>
       makeVenture({
         id: `v-${index}`,
@@ -80,8 +80,8 @@ describe('rankRelatedAdventures', () => {
     );
 
     const result = rankRelatedAdventures(current, candidates);
-    expect(result).toHaveLength(10);
-    expect(new Set(result.map((item) => item.id)).size).toBe(10);
+    expect(result).toHaveLength(6);
+    expect(new Set(result.map((item) => item.id)).size).toBe(6);
     expect(result.every((item) => item.isAvailable && item.id !== current.id)).toBe(true);
   });
 });
@@ -100,7 +100,7 @@ describe('getRelatedAdventures', () => {
 
     expect(findMany).not.toHaveBeenCalled();
     expect(result.length).toBeGreaterThan(0);
-    expect(result.length).toBeLessThanOrEqual(10);
+    expect(result.length).toBeLessThanOrEqual(6);
     expect(result.every((item) => item.id !== current.id)).toBe(true);
     jest.dontMock('@/lib/prisma');
   });
@@ -118,7 +118,7 @@ describe('getRelatedAdventures', () => {
     const result = await fetchRelated(current);
 
     expect(result.length).toBeGreaterThan(0);
-    expect(result.length).toBeLessThanOrEqual(10);
+    expect(result.length).toBeLessThanOrEqual(6);
     expect(result.every((item) => item.id !== current.id)).toBe(true);
     errorSpy.mockRestore();
     jest.dontMock('@/lib/prisma');
