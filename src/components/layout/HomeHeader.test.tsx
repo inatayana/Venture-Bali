@@ -20,62 +20,41 @@ function Providers({ children }: { children: React.ReactNode }) {
   );
 }
 
-function setScrollY(value: number) {
+async function scrollTo(value: number) {
   Object.defineProperty(window, 'scrollY', {
     value,
     writable: true,
     configurable: true,
   });
-}
-
-/** Dispatches a scroll event and waits for the requestAnimationFrame handler. */
-async function scrollTo(value: number) {
   await act(async () => {
-    setScrollY(value);
     window.dispatchEvent(new Event('scroll'));
     await new Promise((resolve) => setTimeout(resolve, 50));
   });
 }
 
-describe('HomeHeader hide-on-scroll', () => {
-  beforeEach(() => {
-    setScrollY(0);
+/**
+ * The shared desktop header is intentionally pinned to the top of the viewport:
+ * hide-on-scroll was removed because its transform detached `top-0` and let the
+ * header overlap lower sections (notably the /why-book-direct FAQ).
+ */
+describe('HomeHeader (pinned shared header)', () => {
+  it('is sticky at the top with no scroll transform', () => {
+    render(<HomeHeader />, { wrapper: Providers });
+    const header = screen.getByRole('banner');
+    expect(header).toHaveClass('sticky', 'top-0', 'z-50');
+    expect(header.className).not.toMatch(/translate-y-/);
   });
 
-  it('starts visible', () => {
+  it('stays pinned when scrolling down', async () => {
     render(<HomeHeader />, { wrapper: Providers });
-    expect(screen.getByRole('banner')).toHaveClass('translate-y-0');
-  });
-
-  it('hides when scrolling down past 80px', async () => {
-    render(<HomeHeader />, { wrapper: Providers });
-    await scrollTo(140);
-    expect(screen.getByRole('banner')).toHaveClass('-translate-y-full');
+    await scrollTo(200);
+    const header = screen.getByRole('banner');
+    expect(header).toHaveClass('sticky', 'top-0');
+    expect(header.className).not.toMatch(/translate-y-/);
   });
 
   it('does not duplicate the mobile catalogue filter button', () => {
     render(<HomeHeader />, { wrapper: Providers });
     expect(screen.queryByRole('button', { name: /open filters/i })).not.toBeInTheDocument();
-  });
-
-  it('reveals again once scrolling stops', async () => {
-    render(<HomeHeader />, { wrapper: Providers });
-    await scrollTo(200);
-    expect(screen.getByRole('banner')).toHaveClass('-translate-y-full');
-
-    // Wait past the 150ms pause window.
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 220));
-    });
-    expect(screen.getByRole('banner')).toHaveClass('translate-y-0');
-  });
-
-  it('reveals when back at the top', async () => {
-    render(<HomeHeader />, { wrapper: Providers });
-    await scrollTo(200);
-    expect(screen.getByRole('banner')).toHaveClass('-translate-y-full');
-
-    await scrollTo(10);
-    expect(screen.getByRole('banner')).toHaveClass('translate-y-0');
   });
 });
