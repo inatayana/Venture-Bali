@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { Search, MapPin, Minus, Plus } from 'lucide-react';
 import { Calendar } from '@/components/ui';
 import { useSearch } from '@/components/search/SearchProvider';
@@ -51,6 +51,7 @@ const divider = <span aria-hidden="true" className="h-5 w-px bg-neutral-200 dark
  */
 export function HeaderSearchPill() {
   const router = useRouter();
+  const pathname = usePathname();
   const { query, date, pax, setQuery, setDate, setPax } = useSearch();
   const [openSegment, setOpenSegment] = useState<Segment | null>(null);
   const [adults, setAdults] = useState(() => Math.max(pax, 1));
@@ -76,14 +77,24 @@ export function HeaderSearchPill() {
     setOpenSegment((current) => (current === segment ? null : segment));
 
   const executeSearch = () => {
-    const params = new URLSearchParams();
+    // Start from the current URL so category/sort survive a header search.
+    const params = new URLSearchParams(window.location.search);
     if (query.trim()) params.set('q', query.trim());
+    else params.delete('q');
     if (date) params.set('date', date);
+    else params.delete('date');
     const total = Math.max(1, adults + children);
     if (total > 1) params.set('pax', String(total));
+    else params.delete('pax');
     setPax(total);
     setOpenSegment(null);
-    router.push(`/explore?${params.toString()}`);
+    // One search per viewport: on /experiences the header pill owns the query;
+    // the inline field is hidden on desktop and shares the same URL state.
+    const target = (pathname ?? window.location.pathname).startsWith('/experiences')
+      ? '/experiences'
+      : '/explore';
+    const search = params.toString();
+    router.push(search ? `${target}?${search}` : target);
   };
 
   const whoLabel = pax > 1 ? `${pax} guests` : 'Add guests';

@@ -23,6 +23,12 @@ describe('parseExploreFilters', () => {
     expect(parseExploreFilters('?category=hotels').selectedCategory).toBeNull();
   });
 
+  it('reads difficulty as a product attribute', () => {
+    expect(parseExploreFilters('?difficulty=moderate').difficulty).toBe('MODERATE');
+    expect(parseExploreFilters('?difficulty=CHALLENGING').difficulty).toBe('CHALLENGING');
+    expect(parseExploreFilters('?difficulty=hotels').difficulty).toBe('any');
+  });
+
   it('keeps only known sort values', () => {
     for (const value of EXPLORE_SORT_VALUES) {
       expect(parseExploreFilters(`?sort=${value}`).sortBy).toBe(value);
@@ -98,6 +104,7 @@ describe('applyExploreFilters', () => {
       bestSellerOnly: true,
       freeCancellationOnly: true,
       durationBucket: 'half' as const,
+      difficulty: 'CHALLENGING' as const,
       maxPriceIdr: 400_000,
       minRating: 4.5,
     };

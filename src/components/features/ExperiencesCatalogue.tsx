@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Search } from 'lucide-react';
+import { useEffect } from 'react';
+import Link from 'next/link';
+import { Search, SearchX, X } from 'lucide-react';
 import { VentureCard } from '@/components/ui';
 import { filterCatalogue } from '@/lib/filterCatalogue';
 import { EXPLORE_SORT_OPTIONS } from '@/lib/exploreFiltersUrl';
 import { CatalogueSortMenu } from '@/components/features/CatalogueSortMenu';
 import { CatalogueFilterSheet } from '@/components/features/CatalogueFilterSheet';
-import { countActiveFilters } from '@/components/features/ExploreFilterPills';
+import { countActiveFilters, FiltersTriggerButton } from '@/components/features/ExploreFilterPills';
 import { useExploreFilters } from '@/components/features/ExploreFiltersProvider';
 import { cn } from '@/utils/cn';
 import type { VentureItem } from '@/types/venture';
@@ -23,22 +24,21 @@ interface ExperiencesCatalogueProps {
   sortUrls: Record<string, string>;
   /** Active category slug, preserved when the inline search is submitted. */
   category: string | null;
+  /** Popular starting points shown when a filter combination returns nothing. */
+  popularCategoryLinks: readonly { label: string; href: string }[];
 }
 
 const pillBase =
   'inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2';
-const pillIdle =
-  'border-neutral-200 bg-white text-neutral-700 hover:border-brand-ink/50 hover:bg-brand/5 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-brand-ink/50';
-const pillActive = 'border-brand-ink bg-brand-ink text-brand shadow-sm';
 
 /**
  * The single control system for /experiences.
  *
  * Search + category + sort are URL-driven (the server component re-queries the
- * database). The four quick pills and the full filter sheet are client-side
- * refinements over the current page, shared with the home catalogue through
- * ExploreFiltersProvider. There is exactly one search input, one filter entry
- * point and one sort control — no stacked duplicates.
+ * database). Logistics/difficulty/price refinements are client-side over the
+ * current page and share state with the rest of the catalogue. Every active
+ * refinement is visible and individually removable above the grid — no hidden
+ * filters, no three buttons opening the same modal.
  */
 export function ExperiencesCatalogue({
   ventures,
@@ -46,8 +46,8 @@ export function ExperiencesCatalogue({
   sort,
   sortUrls,
   category,
+  popularCategoryLinks,
 }: ExperiencesCatalogueProps) {
-  const [filterOpen, setFilterOpen] = useState(false);
   const filters = useExploreFilters();
   const { setResultCount } = filters;
 
@@ -63,6 +63,7 @@ export function ExperiencesCatalogue({
     freeCancellationOnly: filters.freeCancellationOnly,
     instantConfirmationOnly: filters.instantConfirmationOnly,
     durationBucket: filters.durationBucket,
+    difficulty: filters.difficulty,
     maxPriceIdr: filters.maxPriceIdr,
     minRating: filters.minRating,
     selectedCategory: null,
@@ -81,16 +82,85 @@ export function ExperiencesCatalogue({
     freeCancellationOnly: filters.freeCancellationOnly,
     instantConfirmationOnly: filters.instantConfirmationOnly,
     durationBucket: filters.durationBucket,
+    difficulty: filters.difficulty,
     maxPriceIdr: filters.maxPriceIdr,
     minRating: filters.minRating,
   });
 
+  const activeChips: Array<{ key: string; label: string; remove: () => void }> = [];
+  if (filters.maxPriceIdr !== null)
+    activeChips.push({
+      key: 'price',
+      label: `≤ Rp${filters.maxPriceIdr.toLocaleString('id-ID')}`,
+      remove: () => filters.setMaxPriceIdr(null),
+    });
+  if (filters.durationBucket !== 'any')
+    activeChips.push({
+      key: 'duration',
+      label: `Duration: ${filters.durationBucket}`,
+      remove: () => filters.setDurationBucket('any'),
+    });
+  if (filters.difficulty !== 'any')
+    activeChips.push({
+      key: 'difficulty',
+      label: `${filters.difficulty.charAt(0)}${filters.difficulty.slice(1).toLowerCase()} difficulty`,
+      remove: () => filters.setDifficulty('any'),
+    });
+  if (filters.minRating !== null)
+    activeChips.push({
+      key: 'rating',
+      label: `${filters.minRating}+ stars`,
+      remove: () => filters.setMinRating(null),
+    });
+  if (filters.transferIncluded)
+    activeChips.push({
+      key: 'pickup',
+      label: 'Pickup included',
+      remove: () => filters.setTransferIncluded(false),
+    });
+  if (filters.selfDriveOnly)
+    activeChips.push({
+      key: 'self-drive',
+      label: 'Self-drive',
+      remove: () => filters.setSelfDriveOnly(false),
+    });
+  if (filters.bestSellerOnly)
+    activeChips.push({
+      key: 'best-seller',
+      label: 'Best seller',
+      remove: () => filters.setBestSellerOnly(false),
+    });
+  if (filters.freeCancellationOnly)
+    activeChips.push({
+      key: 'refund',
+      label: '80% refund ≥24h',
+      remove: () => filters.setFreeCancellationOnly(false),
+    });
+  if (filters.instantConfirmationOnly)
+    activeChips.push({
+      key: 'instant',
+      label: 'Instant confirmation',
+      remove: () => filters.setInstantConfirmationOnly(false),
+    });
+
+  const clearAll = () => {
+    filters.setTransferIncluded(false);
+    filters.setSelfDriveOnly(false);
+    filters.setBestSellerOnly(false);
+    filters.setFreeCancellationOnly(false);
+    filters.setInstantConfirmationOnly(false);
+    filters.setDurationBucket('any');
+    filters.setDifficulty('any');
+    filters.setMaxPriceIdr(null);
+    filters.setMinRating(null);
+  };
+
   return (
     <>
-      {/* Row 2 — one horizontal utility bar: search + quick pills | count + sort */}
+      {/* One utility bar: one search entry (mobile), one filter entry, one sort. */}
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-1 flex-wrap items-center gap-2 md:min-w-0">
-          <form action="/experiences" method="get" role="search" className="relative w-full sm:w-auto sm:min-w-[220px] sm:flex-1 sm:max-w-xs">
+          <form action="/experiences" method="get" role="search" className="relative w-full md:hidden">
             <label htmlFor="experiences-search" className="sr-only">
               Search adventures
             </label>
@@ -110,48 +180,25 @@ export function ExperiencesCatalogue({
             />
           </form>
 
-          <button
-            type="button"
-            onClick={() => setFilterOpen(true)}
-            className={cn(pillBase, pillIdle)}
-            aria-haspopup="dialog"
-          >
-            Price
-            {filters.maxPriceIdr !== null && (
-              <span className="rounded-full bg-brand px-1.5 text-[11px] font-bold text-brand-ink">1</span>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterOpen(true)}
-            className={cn(pillBase, pillIdle)}
-            aria-haspopup="dialog"
-          >
-            Duration
-            {filters.durationBucket !== 'any' && (
-              <span className="rounded-full bg-brand px-1.5 text-[11px] font-bold text-brand-ink">1</span>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterOpen(true)}
-            className={cn(pillBase, pillIdle)}
-            aria-haspopup="dialog"
-          >
-            Difficulty
-            {filters.minRating !== null && (
-              <span className="rounded-full bg-brand px-1.5 text-[11px] font-bold text-brand-ink">1</span>
-            )}
-          </button>
+          <FiltersTriggerButton
+            activeCount={activeCount}
+            open={filters.filterSheetOpen}
+            onClick={() => filters.setFilterSheetOpen(true)}
+            className="hidden md:inline-flex"
+          />
           <button
             type="button"
             aria-pressed={filters.transferIncluded}
             onClick={() => filters.setTransferIncluded(!filters.transferIncluded)}
-            className={cn(pillBase, filters.transferIncluded ? pillActive : pillIdle)}
+            className={cn(
+              pillBase,
+              filters.transferIncluded
+                ? 'border-brand bg-brand text-brand-ink shadow-sm'
+                : 'border-neutral-200 bg-white text-neutral-700 hover:border-brand-ink/50 hover:bg-brand/5 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300'
+            )}
           >
             Pickup Included
           </button>
-          <span className="sr-only">{activeCount} advanced filters active</span>
         </div>
 
         <div className="flex shrink-0 items-center justify-between gap-3 md:justify-end">
@@ -166,25 +213,58 @@ export function ExperiencesCatalogue({
         </div>
       </div>
 
+      {/* Every active refinement is visible and removable. */}
+      {activeChips.length > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Active filters">
+          {activeChips.map((chip) => (
+            <button
+              key={chip.key}
+              type="button"
+              onClick={chip.remove}
+              aria-label={`Remove ${chip.label} filter`}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 px-3 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand/20 dark:text-brand"
+            >
+              {chip.label}
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={clearAll}
+            className="min-h-[36px] px-2 text-xs font-semibold text-brand-ink underline underline-offset-2 dark:text-brand"
+          >
+            Clear all
+          </button>
+        </div>
+      )}
+
       {/* Product grid — immediately below the single filter bar */}
       {filtered.length === 0 ? (
         <div className="py-16 text-center">
-          <p className="mb-4 text-neutral-600 dark:text-neutral-400">No adventures found.</p>
+          <SearchX className="mx-auto mb-4 h-10 w-10 text-neutral-300" aria-hidden="true" />
+          <h3 className="font-heading text-lg font-bold text-neutral-900 dark:text-white">
+            No adventures match those filters
+          </h3>
+          <p className="mx-auto mt-1 max-w-md text-sm text-neutral-500 dark:text-neutral-400">
+            Try a different price, duration or difficulty — or start from a popular category.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
+            {popularCategoryLinks.map((link) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                className="inline-flex min-h-[40px] items-center rounded-full border border-neutral-200 bg-white px-4 text-sm font-semibold text-neutral-800 transition-colors hover:border-brand-ink hover:bg-brand/5 dark:border-white/10 dark:bg-neutral-900 dark:text-white"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
           <button
             type="button"
-            onClick={() => {
-              filters.setTransferIncluded(false);
-              filters.setSelfDriveOnly(false);
-              filters.setBestSellerOnly(false);
-              filters.setFreeCancellationOnly(false);
-              filters.setInstantConfirmationOnly(false);
-              filters.setDurationBucket('any');
-              filters.setMaxPriceIdr(null);
-              filters.setMinRating(null);
-            }}
-            className="inline-flex min-h-[44px] items-center rounded-full bg-brand-ink px-6 text-sm font-semibold text-white hover:bg-neutral-900"
+            onClick={clearAll}
+            className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-brand-ink px-6 text-sm font-semibold text-white hover:bg-neutral-900 dark:bg-brand dark:text-brand-ink"
           >
-            Clear filters
+            Clear all filters
           </button>
         </div>
       ) : (
@@ -200,8 +280,8 @@ export function ExperiencesCatalogue({
       )}
 
       <CatalogueFilterSheet
-        open={filterOpen}
-        onClose={() => setFilterOpen(false)}
+        open={filters.filterSheetOpen}
+        onClose={() => filters.setFilterSheetOpen(false)}
         resultCount={filtered.length}
       />
     </>

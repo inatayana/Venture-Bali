@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, Zap, RefreshCw } from 'lucide-react';
 import { GlobalDesktopHeader } from '@/components/layout/GlobalDesktopHeader';
 import { DesktopBreadcrumb } from '@/components/layout/DesktopBreadcrumb';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ExploreFiltersProvider } from '@/components/features/ExploreFiltersProvider';
 import { ExperiencesCatalogue } from '@/components/features/ExperiencesCatalogue';
 import { ExperiencesCategoryTabs } from '@/components/features/ExperiencesCategoryTabs';
+import { ExperiencesMobileTopBar } from '@/components/features/ExperiencesMobileTopBar';
 import { CategoryMomentBanner } from '@/components/features/CategoryMomentBanner';
 import { generateExperiencesMetadata } from '@/lib/seo';
 import { CATEGORY_REGISTRY, resolveCategory, type MegaCategorySlug } from '@/lib/taxonomy';
@@ -83,12 +84,18 @@ export default async function ExperiencesPage({ searchParams }: ExperiencesPageP
   }));
 
   const selectedCategory = resolveCategory(category ?? '');
+  const popularCategoryLinks = CATEGORY_REGISTRY.slice(0, 3).map((entry) => ({
+    label: entry.short,
+    href: buildUrl({ category: entry.slug, page: 1 }),
+  }));
 
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50 dark:bg-neutral-950">
       <GlobalDesktopHeader />
 
       <main className="flex-1">
+        <ExploreFiltersProvider>
+        <ExperiencesMobileTopBar />
         <DesktopBreadcrumb label="Experiences" />
 
         {/* Compact catalog header — no hero banner, no duplicate burger menu. */}
@@ -97,8 +104,27 @@ export default async function ExperiencesPage({ searchParams }: ExperiencesPageP
             All Bali Adventures
           </h1>
           <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-            Curated adventures operated directly by BaliWild — instant confirmation &amp; 24h free cancellation.
+            Curated adventures operated directly by BaliWild — instant confirmation &amp; 80% refund when you cancel 24h before.
           </p>
+        </section>
+
+        {/* Three proof points directly under the H1, before the first decision. */}
+        <section
+          aria-label="Booking assurances"
+          className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-3 text-xs font-medium text-neutral-600 sm:px-6 md:pt-4 lg:px-10 dark:text-neutral-400"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Zap className="h-4 w-4 text-brand-ink dark:text-brand" aria-hidden="true" />
+            Instant confirmation
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <RefreshCw className="h-4 w-4 text-brand-ink dark:text-brand" aria-hidden="true" />
+            80% refund ≥24h
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="h-4 w-4 text-brand-ink dark:text-brand" aria-hidden="true" />
+            100% Bali-owned &amp; operated
+          </span>
         </section>
 
         {/* Row 1 — horizontal, scrollable category strip with line icons. */}
@@ -108,15 +134,14 @@ export default async function ExperiencesPage({ searchParams }: ExperiencesPageP
 
         {/* Row 2 + product grid — one control system, then the full catalogue. */}
         <section className="mx-auto max-w-[1440px] px-4 pt-3 pb-10 sm:px-6 lg:px-10 md:pb-14">
-          <ExploreFiltersProvider>
-            <ExperiencesCatalogue
-              ventures={ventureItems}
-              query={query}
-              sort={sort}
-              sortUrls={sortUrls}
-              category={category}
-            />
-          </ExploreFiltersProvider>
+          <ExperiencesCatalogue
+            ventures={ventureItems}
+            query={query}
+            sort={sort}
+            sortUrls={sortUrls}
+            category={category}
+            popularCategoryLinks={popularCategoryLinks}
+          />
 
           {totalPages > 1 && (
             <nav className="mt-10 flex items-center justify-center gap-2" aria-label="Pagination">
@@ -153,6 +178,7 @@ export default async function ExperiencesPage({ searchParams }: ExperiencesPageP
             </p>
           </div>
         </section>
+        </ExploreFiltersProvider>
       </main>
 
       <SiteFooter />

@@ -13,8 +13,8 @@ import { useExploreFilters } from '@/components/features/ExploreFiltersProvider'
 export function ExploreControlBar({ showBack = true }: { showBack?: boolean }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
-  const { selectedCategory, setSelectedCategory, transferIncluded, setTransferIncluded, selfDriveOnly, setSelfDriveOnly, bestSellerOnly } = useExploreFilters();
-  const activeFilterCount = countActiveFilters({ transferIncluded, selfDriveOnly, bestSeller: bestSellerOnly, selectedCategory });
+  const { selectedCategory, setSelectedCategory, transferIncluded, setTransferIncluded, selfDriveOnly, setSelfDriveOnly, bestSellerOnly, difficulty } = useExploreFilters();
+  const activeFilterCount = countActiveFilters({ transferIncluded, selfDriveOnly, bestSeller: bestSellerOnly, selectedCategory, difficulty });
   const selectedSlug: MegaCategorySlug | null =
     CATEGORY_REGISTRY.find((c) => c.short === selectedCategory)?.slug ?? null;
 

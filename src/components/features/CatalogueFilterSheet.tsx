@@ -37,6 +37,8 @@ export function CatalogueFilterSheet({ open, onClose, resultCount }: CatalogueFi
     setInstantConfirmationOnly,
     durationBucket,
     setDurationBucket,
+    difficulty,
+    setDifficulty,
     maxPriceIdr,
     setMaxPriceIdr,
     minRating,
@@ -63,6 +65,8 @@ export function CatalogueFilterSheet({ open, onClose, resultCount }: CatalogueFi
       onInstantConfirmationChange={setInstantConfirmationOnly}
       durationBucket={durationBucket}
       onDurationBucketChange={setDurationBucket}
+      difficulty={difficulty}
+      onDifficultyChange={setDifficulty}
       maxPriceIdr={maxPriceIdr}
       onMaxPriceChange={setMaxPriceIdr}
       minRating={minRating}
@@ -77,6 +81,7 @@ export function CatalogueFilterSheet({ open, onClose, resultCount }: CatalogueFi
         setFreeCancellationOnly(false);
         setInstantConfirmationOnly(false);
         setDurationBucket('any');
+        setDifficulty('any');
         setMaxPriceIdr(null);
         setMinRating(null);
         setSelectedCategory(null);

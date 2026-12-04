@@ -1,4 +1,4 @@
-import type { VentureItem } from '@/types/venture';
+import type { Difficulty, VentureItem } from '@/types/venture';
 import { isDateAvailable, isSlotBookable } from '@/lib/pricing';
 
 /**
@@ -8,6 +8,7 @@ import { isDateAvailable, isSlotBookable } from '@/lib/pricing';
  */
 
 export type DurationBucket = 'any' | 'short' | 'half' | 'full';
+export type DifficultyFilter = Difficulty | 'any';
 
 export interface CatalogueFilters {
   search: string;
@@ -19,6 +20,7 @@ export interface CatalogueFilters {
   freeCancellationOnly: boolean;
   instantConfirmationOnly: boolean;
   durationBucket: DurationBucket;
+  difficulty: DifficultyFilter;
   maxPriceIdr: number | null;
   minRating: number | null;
   selectedCategory: string | null;
@@ -35,6 +37,7 @@ export const DEFAULT_CATALOGUE_FILTERS: CatalogueFilters = {
   freeCancellationOnly: false,
   instantConfirmationOnly: false,
   durationBucket: 'any',
+  difficulty: 'any',
   maxPriceIdr: null,
   minRating: null,
   selectedCategory: null,
@@ -51,6 +54,7 @@ export function filterCatalogue(ventures: VentureItem[], filters: CatalogueFilte
     bestSellerOnly,
     instantConfirmationOnly,
     durationBucket,
+    difficulty,
     maxPriceIdr,
     minRating,
     selectedCategory,
@@ -88,6 +92,9 @@ export function filterCatalogue(ventures: VentureItem[], filters: CatalogueFilte
   if (durationBucket === 'short') result = result.filter((v) => v.durationHours <= 2);
   if (durationBucket === 'half') result = result.filter((v) => v.durationHours <= 5);
   if (durationBucket === 'full') result = result.filter((v) => v.durationHours > 5);
+
+  // Difficulty is a real product attribute, not a proxy for the rating filter.
+  if (difficulty !== 'any') result = result.filter((v) => v.difficulty === difficulty);
 
   if (maxPriceIdr !== null) {
     result = result.filter((v) => v.priceIdr <= maxPriceIdr);

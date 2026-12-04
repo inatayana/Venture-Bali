@@ -7,6 +7,7 @@ import {
   parseExploreFilters,
   type ExploreUrlFilterState,
 } from '@/lib/exploreFiltersUrl';
+import type { DifficultyFilter } from '@/lib/filterCatalogue';
 
 export interface ExploreFiltersValue {
   transferIncluded: boolean;
@@ -21,6 +22,8 @@ export interface ExploreFiltersValue {
   setInstantConfirmationOnly: (value: boolean) => void;
   durationBucket: 'any' | 'short' | 'half' | 'full';
   setDurationBucket: (value: 'any' | 'short' | 'half' | 'full') => void;
+  difficulty: DifficultyFilter;
+  setDifficulty: (value: DifficultyFilter) => void;
   maxPriceIdr: number | null;
   setMaxPriceIdr: (value: number | null) => void;
   minRating: number | null;
@@ -29,6 +32,9 @@ export interface ExploreFiltersValue {
   setSelectedCategory: (value: string | null) => void;
   sortBy: string;
   setSortBy: (value: string) => void;
+  /** Shared filter-sheet state: one sheet per viewport, any trigger can open it. */
+  filterSheetOpen: boolean;
+  setFilterSheetOpen: (value: boolean) => void;
   /** Live count of filtered results — published by VentureExplorer. */
   resultCount: number;
   setResultCount: (value: number) => void;
@@ -48,6 +54,8 @@ const defaultValue: ExploreFiltersValue = {
   setInstantConfirmationOnly: noop,
   durationBucket: 'any',
   setDurationBucket: noop,
+  difficulty: 'any',
+  setDifficulty: noop,
   maxPriceIdr: null,
   setMaxPriceIdr: noop,
   minRating: null,
@@ -56,6 +64,8 @@ const defaultValue: ExploreFiltersValue = {
   setSelectedCategory: noop,
   sortBy: 'recommended',
   setSortBy: noop,
+  filterSheetOpen: false,
+  setFilterSheetOpen: noop,
   resultCount: 0,
   setResultCount: noop,
 };
@@ -88,11 +98,13 @@ export function ExploreFiltersProvider({ children, syncUrl = false }: ExploreFil
   const [freeCancellationOnly, setFreeCancellationOnly] = useState(false);
   const [instantConfirmationOnly, setInstantConfirmationOnly] = useState(false);
   const [durationBucket, setDurationBucket] = useState<'any' | 'short' | 'half' | 'full'>('any');
+  const [difficulty, setDifficulty] = useState<DifficultyFilter>('any');
   const [maxPriceIdr, setMaxPriceIdr] = useState<number | null>(null);
   const [minRating, setMinRating] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [sortBy, setSortBy] = useState('recommended');
   const [resultCount, setResultCount] = useState(0);
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   const applyState = (state: ExploreUrlFilterState) => {
@@ -104,6 +116,7 @@ export function ExploreFiltersProvider({ children, syncUrl = false }: ExploreFil
     setFreeCancellationOnly(state.freeCancellationOnly);
     setInstantConfirmationOnly(state.instantConfirmationOnly);
     setDurationBucket(state.durationBucket);
+    setDifficulty(state.difficulty);
     setMaxPriceIdr(state.maxPriceIdr);
     setMinRating(state.minRating);
   };
@@ -140,6 +153,7 @@ export function ExploreFiltersProvider({ children, syncUrl = false }: ExploreFil
       freeCancellationOnly,
       instantConfirmationOnly,
       durationBucket,
+      difficulty,
       maxPriceIdr,
       minRating,
     });
@@ -159,6 +173,7 @@ export function ExploreFiltersProvider({ children, syncUrl = false }: ExploreFil
     freeCancellationOnly,
     instantConfirmationOnly,
     durationBucket,
+    difficulty,
     maxPriceIdr,
     minRating,
     selectedCategory,
@@ -179,6 +194,8 @@ export function ExploreFiltersProvider({ children, syncUrl = false }: ExploreFil
       setInstantConfirmationOnly,
       durationBucket,
       setDurationBucket,
+      difficulty,
+      setDifficulty,
       maxPriceIdr,
       setMaxPriceIdr,
       minRating,
@@ -187,6 +204,8 @@ export function ExploreFiltersProvider({ children, syncUrl = false }: ExploreFil
       setSelectedCategory,
       sortBy,
       setSortBy,
+      filterSheetOpen,
+      setFilterSheetOpen,
       resultCount,
       setResultCount,
     }),
@@ -197,10 +216,12 @@ export function ExploreFiltersProvider({ children, syncUrl = false }: ExploreFil
       freeCancellationOnly,
       instantConfirmationOnly,
       durationBucket,
+      difficulty,
       maxPriceIdr,
       minRating,
       selectedCategory,
       sortBy,
+      filterSheetOpen,
       resultCount,
     ]
   );

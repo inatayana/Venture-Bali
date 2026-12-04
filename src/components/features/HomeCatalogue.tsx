@@ -36,6 +36,7 @@ export function HomeCatalogue({
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const { query, date, pax, setQuery, setDate, setPax } = useSearch();
   const {
+    difficulty,
     transferIncluded,
     selfDriveOnly,
     bestSellerOnly,
@@ -52,6 +53,12 @@ export function HomeCatalogue({
     setTransferIncluded,
     setSelfDriveOnly,
     setBestSellerOnly,
+    setFreeCancellationOnly,
+    setInstantConfirmationOnly,
+    setDurationBucket,
+    setDifficulty,
+    setMaxPriceIdr,
+    setMinRating,
   } = useExploreFilters();
 
   const filtered = useMemo(
@@ -66,6 +73,7 @@ export function HomeCatalogue({
         freeCancellationOnly,
         instantConfirmationOnly,
         durationBucket,
+        difficulty,
         maxPriceIdr,
         minRating,
         selectedCategory,
@@ -82,6 +90,7 @@ export function HomeCatalogue({
       freeCancellationOnly,
       instantConfirmationOnly,
       durationBucket,
+      difficulty,
       maxPriceIdr,
       minRating,
       selectedCategory,
@@ -103,6 +112,7 @@ export function HomeCatalogue({
     freeCancellationOnly ||
     instantConfirmationOnly ||
     durationBucket !== 'any' ||
+    difficulty !== 'any' ||
     maxPriceIdr !== null ||
     minRating !== null ||
     selectedCategory !== null ||
@@ -115,6 +125,7 @@ export function HomeCatalogue({
     freeCancellationOnly,
     instantConfirmationOnly,
     durationBucket,
+    difficulty,
     maxPriceIdr,
     minRating,
     selectedCategory,
@@ -241,6 +252,12 @@ export function HomeCatalogue({
               setTransferIncluded(false);
               setSelfDriveOnly(false);
               setBestSellerOnly(false);
+              setFreeCancellationOnly(false);
+              setInstantConfirmationOnly(false);
+              setDurationBucket('any');
+              setDifficulty('any');
+              setMaxPriceIdr(null);
+              setMinRating(null);
               setSelectedCategory(null);
               setSortBy('recommended');
             }}

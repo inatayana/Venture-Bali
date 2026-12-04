@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { X, Car, KeyRound, Award, Check, ShieldCheck, Zap, Clock, Star } from 'lucide-react';
 import { FilterTogglePill } from '@/components/features/ExploreFilterPills';
 import { CATEGORY_REGISTRY } from '@/lib/taxonomy';
+import type { DifficultyFilter } from '@/lib/filterCatalogue';
 import { cn } from '@/utils/cn';
 
 export interface ExploreFilterModalProps {
@@ -21,6 +22,8 @@ export interface ExploreFilterModalProps {
   onInstantConfirmationChange: (value: boolean) => void;
   durationBucket: 'any' | 'short' | 'half' | 'full';
   onDurationBucketChange: (value: 'any' | 'short' | 'half' | 'full') => void;
+  difficulty: DifficultyFilter;
+  onDifficultyChange: (value: DifficultyFilter) => void;
   maxPriceIdr: number | null;
   onMaxPriceChange: (value: number | null) => void;
   minRating: number | null;
@@ -55,6 +58,8 @@ export function ExploreFilterModal({
   onInstantConfirmationChange,
   durationBucket,
   onDurationBucketChange,
+  difficulty,
+  onDifficultyChange,
   maxPriceIdr,
   onMaxPriceChange,
   minRating,
@@ -86,6 +91,12 @@ export function ExploreFilterModal({
     activeChips.push({ key: 'instant', label: 'Instant Confirmation', remove: () => onInstantConfirmationChange(false) });
   if (durationBucket !== 'any')
     activeChips.push({ key: 'duration', label: `Duration: ${durationBucket}`, remove: () => onDurationBucketChange('any') });
+  if (difficulty !== 'any')
+    activeChips.push({
+      key: 'difficulty',
+      label: `${difficulty.charAt(0)}${difficulty.slice(1).toLowerCase()} difficulty`,
+      remove: () => onDifficultyChange('any'),
+    });
   if (maxPriceIdr !== null)
     activeChips.push({ key: 'price', label: `≤ Rp ${maxPriceIdr.toLocaleString('id-ID')}`, remove: () => onMaxPriceChange(null) });
   if (minRating !== null)
@@ -193,6 +204,35 @@ export function ExploreFilterModal({
                   >
                     <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                     {bucket.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+
+            {/* Difficulty reads the product's own `difficulty` field. */}
+            <section aria-labelledby="filter-difficulty">
+              <h3
+                id="filter-difficulty"
+                className="mb-2 text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400"
+              >
+                Difficulty
+              </h3>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Difficulty">
+                {(['any', 'EASY', 'MODERATE', 'CHALLENGING'] as const).map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    role="radio"
+                    aria-checked={difficulty === level}
+                    onClick={() => onDifficultyChange(level)}
+                    className={cn(
+                      'inline-flex min-h-[40px] items-center rounded-full border px-3 text-xs font-semibold transition-colors',
+                      difficulty === level
+                        ? 'border-brand-ink bg-brand-ink text-brand'
+                        : 'border-neutral-300 text-neutral-700 hover:border-brand-ink dark:border-white/20 dark:text-neutral-200'
+                    )}
+                  >
+                    {level === 'any' ? 'Any level' : `${level.charAt(0)}${level.slice(1).toLowerCase()}`}
                   </button>
                 ))}
               </div>

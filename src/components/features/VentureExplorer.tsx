@@ -62,6 +62,8 @@ export function VentureExplorer({ ventures, mode = 'default' }: VentureExplorerP
     setInstantConfirmationOnly,
     durationBucket,
     setDurationBucket,
+    difficulty,
+    setDifficulty,
     maxPriceIdr,
     setMaxPriceIdr,
     minRating,
@@ -91,6 +93,7 @@ export function VentureExplorer({ ventures, mode = 'default' }: VentureExplorerP
         freeCancellationOnly,
         instantConfirmationOnly,
         durationBucket,
+        difficulty,
         maxPriceIdr,
         minRating,
         selectedCategory,
@@ -109,6 +112,7 @@ export function VentureExplorer({ ventures, mode = 'default' }: VentureExplorerP
       freeCancellationOnly,
       instantConfirmationOnly,
       durationBucket,
+      difficulty,
       maxPriceIdr,
       minRating,
     ]
@@ -135,6 +139,7 @@ export function VentureExplorer({ ventures, mode = 'default' }: VentureExplorerP
     freeCancellationOnly,
     instantConfirmationOnly,
     durationBucket,
+    difficulty,
     maxPriceIdr,
     minRating,
   ]);
@@ -151,6 +156,7 @@ export function VentureExplorer({ ventures, mode = 'default' }: VentureExplorerP
     setFreeCancellationOnly(false);
     setInstantConfirmationOnly(false);
     setDurationBucket('any');
+    setDifficulty('any');
     setMaxPriceIdr(null);
     setMinRating(null);
   };
@@ -171,6 +177,7 @@ export function VentureExplorer({ ventures, mode = 'default' }: VentureExplorerP
     !freeCancellationOnly &&
     !instantConfirmationOnly &&
     durationBucket === 'any' &&
+    difficulty === 'any' &&
     maxPriceIdr === null &&
     minRating === null &&
     sortBy === 'recommended';

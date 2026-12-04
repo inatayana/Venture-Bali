@@ -85,6 +85,25 @@ describe('filterCatalogue extended filters', () => {
     expect(filterCatalogue(ALL, { ...DEFAULT_CATALOGUE_FILTERS, minRating: 4.8 })).toHaveLength(1);
   });
 
+  it('filters by the product difficulty field, independent of rating', () => {
+    const challenging = venture({
+      id: 'challenging-trek',
+      slug: 'challenging-trek',
+      difficulty: 'CHALLENGING',
+      rating: 3.9,
+    });
+    const pool = [...ALL, challenging];
+
+    expect(
+      filterCatalogue(pool, { ...DEFAULT_CATALOGUE_FILTERS, difficulty: 'CHALLENGING' }).map(
+        (v) => v.id
+      )
+    ).toEqual(['challenging-trek']);
+    expect(
+      filterCatalogue(pool, { ...DEFAULT_CATALOGUE_FILTERS, difficulty: 'EASY' })
+    ).toHaveLength(2);
+  });
+
   it('combines filters without mutating the source array', () => {
     const result = filterCatalogue(ALL, {
       ...DEFAULT_CATALOGUE_FILTERS,

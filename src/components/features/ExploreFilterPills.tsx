@@ -3,6 +3,7 @@
 import { Car, KeyRound, SlidersHorizontal, ChevronDown } from 'lucide-react';
 import { CategoryChips } from '@/components/features/CategoryChips';
 import { CATEGORY_REGISTRY, type MegaCategorySlug } from '@/lib/taxonomy';
+import type { DifficultyFilter } from '@/lib/filterCatalogue';
 import { cn } from '@/utils/cn';
 
 export interface ExploreFilterPillsProps {
@@ -50,6 +51,7 @@ export function countActiveFilters({
   freeCancellationOnly = false,
   instantConfirmationOnly = false,
   durationBucket = 'any',
+  difficulty = 'any',
   maxPriceIdr = null,
   minRating = null,
 }: {
@@ -60,6 +62,7 @@ export function countActiveFilters({
   freeCancellationOnly?: boolean;
   instantConfirmationOnly?: boolean;
   durationBucket?: 'any' | 'short' | 'half' | 'full';
+  difficulty?: DifficultyFilter;
   maxPriceIdr?: number | null;
   minRating?: number | null;
 }): number {
@@ -70,6 +73,7 @@ export function countActiveFilters({
     (freeCancellationOnly ? 1 : 0) +
     (instantConfirmationOnly ? 1 : 0) +
     (durationBucket !== 'any' ? 1 : 0) +
+    (difficulty !== 'any' ? 1 : 0) +
     (maxPriceIdr !== null ? 1 : 0) +
     (minRating !== null ? 1 : 0) +
     (selectedCategory !== null ? 1 : 0)
