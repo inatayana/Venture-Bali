@@ -31,9 +31,10 @@ Product titles, meta titles and slugs must never contain “BaliWild” (enforce
 must stay black-on-yellow or yellow-on-black; do not outline it, gradient it or
 put it on a photo without the scrim.
 
-Theme rule (v3.6.4):
-- **Light theme:** `BALI` black, `WILD` white on the yellow block.
-- **Dark theme:** `BALI` white, `WILD` black on the yellow block.
+Theme rule (locked, v3.7.0): the wordmark is **identical in Light and Dark**
+— a solid `#FACC15` block with centered `#111827` text. Do not invert it per
+theme, do not outline it, and do not change the ink to white. Use
+`<BrandWordmark solid />` whenever a full yellow block is required.
 
 - Component: `src/components/layout/BrandWordmark.tsx`
 - Minimum size: 18px. Keep clear space equal to the height of “W” around it.
@@ -44,27 +45,33 @@ Theme rule (v3.6.4):
 
 | Token | Value | Use |
 |---|---|---|
-| `brand-ink` | `#000000` | Primary text, buttons, dark surfaces |
-| `brand` | `#FFEE00` | Stars, active states, CTA fills, the “WILD” block |
+| `brand-ink` | `#111827` | Primary text, buttons, dark surfaces |
+| `brand` | `#FACC15` | Stars, active states, CTA fills, the solid wordmark block |
 | White | `#FFFFFF` | Text on ink |
 | Neutral greys | Tailwind `neutral-*` | Borders, secondary text, backgrounds |
+
+These are the calibrated values implemented in `src/styles/globals.css` (RGB
+channel tokens `--brand: 250 204 21`, `--brand-ink: 17 24 39`). They are the
+single source of truth — do not substitute `#FFEE00` or `#000000`.
 
 Accent rules:
 
 - Yellow is a **signal**, not a background for long text. Yellow surfaces always
   carry black text.
-- Never hardcode `#FFEE00` in a component — use `bg-brand`, `text-brand`,
+- Never hardcode `#FACC15` in a component — use `bg-brand`, `text-brand`,
   `fill-brand`, or the CSS variables in `src/styles/globals.css`.
-- The accepted brand is black + yellow; blue/navy is not part of the palette.
+- The accepted brand is ink + yellow; blue/navy is not part of the palette.
 
-Theme surfaces (v3.6.5):
+Theme surfaces (locked to `src/styles/globals.css`, v3.7.0):
 
 | Theme | Page | Header | Cards | Text |
 |---|---|---|---|---|
-| Light | `#FAFAFA` | `#FFFFFF` | `#FFFFFF` | black |
-| Dark | `#525252` | `#191919` | `#191919` | white |
+| Light | `#FFFFFF` | `#FFFFFF` | `#FFFFFF` | `#111827` |
+| Dark | `#0F1115` | `#181B20` | `#181B20` | `#F9FAFB` |
 
-> Koreksi (2026-11-19): halaman dark adalah `#525252` (`globals.css`), bukan `#212121`. Header/cards tetap `#191919`.
+Supporting tokens: Light `--muted: #F7F7F7`, `--muted-foreground: #4B5563`;
+Dark `--muted: #22262E`, `--muted-foreground: #9CA3AF`, `--popover: #1F232A`.
+Do not revert the dark canvas to `#525252` or the brand yellow to `#FFEE00`.
 
 Brand surfaces (hero, footer, yellow CTA) keep their own contrast and are not
 flattened by the theme toggle.
