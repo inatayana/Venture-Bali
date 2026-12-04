@@ -6,10 +6,11 @@ import { DesktopBreadcrumb } from '@/components/layout/DesktopBreadcrumb';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ExploreFiltersProvider } from '@/components/features/ExploreFiltersProvider';
 import { ExperiencesCatalogue } from '@/components/features/ExperiencesCatalogue';
+import { ExperiencesCategoryTabs } from '@/components/features/ExperiencesCategoryTabs';
+import { CategoryMomentBanner } from '@/components/features/CategoryMomentBanner';
 import { generateExperiencesMetadata } from '@/lib/seo';
-import { CATEGORY_REGISTRY } from '@/lib/taxonomy';
+import { CATEGORY_REGISTRY, resolveCategory, type MegaCategorySlug } from '@/lib/taxonomy';
 import { getCataloguePage } from '@/lib/catalogueQuery';
-import { cn } from '@/utils/cn';
 
 export const metadata: Metadata = generateExperiencesMetadata();
 
@@ -30,9 +31,6 @@ const SORT_OPTIONS = [
   { value: 'price-asc', label: 'Price: Low to High' },
   { value: 'price-desc', label: 'Price: High to Low' },
 ] as const;
-
-const hideScrollbar =
-  '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';
 
 export default async function ExperiencesPage({ searchParams }: ExperiencesPageProps) {
   const params = await searchParams;
@@ -74,7 +72,17 @@ export default async function ExperiencesPage({ searchParams }: ExperiencesPageP
     SORT_OPTIONS.map((option) => [option.value, buildUrl({ sort: option.value, page: 1 })])
   );
 
-  const categoryTabs = [{ slug: '', short: 'All', emoji: '✨' }, ...CATEGORY_REGISTRY];
+  const categoryTabs = [
+    { slug: '' as MegaCategorySlug | '', short: 'All' },
+    ...CATEGORY_REGISTRY.map((entry) => ({ slug: entry.slug, short: entry.short })),
+  ].map((tab) => ({
+    slug: tab.slug,
+    short: tab.short,
+    href: buildUrl({ category: tab.slug || null, page: 1 }),
+    active: (category ?? '') === tab.slug,
+  }));
+
+  const selectedCategory = resolveCategory(category ?? '');
 
   return (
     <div className="flex min-h-screen flex-col bg-neutral-50 dark:bg-neutral-950">
@@ -93,35 +101,10 @@ export default async function ExperiencesPage({ searchParams }: ExperiencesPageP
           </p>
         </section>
 
-        {/* Row 1 — horizontal, scrollable category strip with icon tabs. */}
-        <nav
-          aria-label="Browse adventures by category"
-          className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6 md:pt-5 lg:px-10"
-        >
-          <div className={cn('flex items-center gap-2 overflow-x-auto pb-2', hideScrollbar)}>
-            {categoryTabs.map((tab) => {
-              const active = (category ?? '') === tab.slug;
-              return (
-                <Link
-                  key={tab.slug || 'all'}
-                  href={buildUrl({ category: tab.slug || null, page: 1 })}
-                  aria-current={active ? 'page' : undefined}
-                  className={cn(
-                    'inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2',
-                    active
-                      ? 'border-brand-ink bg-brand-ink text-brand shadow-sm'
-                      : 'border-neutral-200 bg-white text-neutral-700 hover:border-brand-ink/50 hover:bg-brand/5 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-brand-ink/50'
-                  )}
-                >
-                  <span className="text-base leading-none" aria-hidden="true">
-                    {tab.emoji}
-                  </span>
-                  <span>{tab.short}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
+        {/* Row 1 — horizontal, scrollable category strip with line icons. */}
+        <ExperiencesCategoryTabs tabs={categoryTabs} />
+
+        {selectedCategory && <CategoryMomentBanner slug={selectedCategory.slug} />}
 
         {/* Row 2 + product grid — one control system, then the full catalogue. */}
         <section className="mx-auto max-w-[1440px] px-4 pt-3 pb-10 sm:px-6 lg:px-10 md:pb-14">
