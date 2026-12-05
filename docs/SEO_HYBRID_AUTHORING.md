@@ -52,11 +52,19 @@ plus field-level critical/warning/info messages.
 
 | Phase | Deliverable | DoD |
 |---|---|---|
-| 0 (this) | Data model + validator + status workflow + docs | lint/typecheck/test green; migration additive; owner runs migrate+seed+smoke |
-| 1 | Manual create + full editor + live validation + SERP preview | create/edit/publish without AI |
+| 0 (done) | Data model + validator + status workflow + docs | lint/typecheck/test green; migration additive; owner runs migrate+seed+smoke |
+| 1 (done) | Manual create + full editor + live validation + SERP preview | create/edit/publish without AI |
 | 2 | AI-assisted wizard (brief→outline→draft→SEO→preview) | AI draft lands as DRAFT, never auto-publish |
 | 3 | Technical SEO (hreflang id/en, per-article OG, FAQ/HowTo schema, accurate lastmod, IndexNow) | Rich Results Test passes |
 | 4 | Measurement (GSC/GA4 import, decay score, refresh queue, orphan/cannibalization) | SENSE→VERIFY loop runs |
+
+### Fase 1 — manual authoring (shipped)
+- `POST /api/admin/articles` (create) + `GET` (list) and `GET/PATCH/DELETE /api/admin/articles/[id]`.
+- Create/edit run the shared `validateSeoContent`; critical errors block (422), warnings allowed.
+- Status transitions are role-gated via `canTransition` (EDITOR draft/review, ADMIN publish/archive/schedule).
+- UI: `/admin/content` → **Content Studio** with Manual | AI tabs. Manual tab = list + 4-step wizard
+  (Brief → Content → SEO fields → Preview & save) with a live SEO score and Google/social preview.
+- The AI tab keeps the existing `AiContentWizard` unchanged.
 
 ## 6. Migration & release (RUNBOOK §3 answers)
 
