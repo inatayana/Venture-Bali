@@ -837,6 +837,44 @@ model ContentBrief {
   @@index([articleId])
 }
 
+/// Raw search-performance rows imported from Google Search Console / GA4.
+/// One row per URL per day per source; never fabricated by the app.
+model SearchMetric {
+  id          String   @id @default(cuid())
+  url         String
+  date        DateTime @db.Date
+  source      String
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  ctr         Float    @default(0)
+  position    Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([url, date, source])
+  @@index([url])
+  @@index([date])
+  @@index([source])
+}
+
+/// Derived content health: decay score, refresh due date and link authority.
+model ContentHealth {
+  id             String    @id @default(cuid())
+  url            String    @unique
+  contentType    String
+  decayScore     Int       @default(0)
+  nextRefreshAt  DateTime?
+  lastReviewedAt DateTime?
+  inboundLinks   Int       @default(0)
+  status         String    @default("OK")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status])
+  @@index([nextRefreshAt])
+  @@index([decayScore])
+}
+
 model Review {
   id            String        @id @default(cuid())
   ventureId     String

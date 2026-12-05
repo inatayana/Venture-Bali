@@ -56,7 +56,15 @@ plus field-level critical/warning/info messages.
 | 1 (done) | Manual create + full editor + live validation + SERP preview | create/edit/publish without AI |
 | 2 (done) | AI-assisted wizard (brief→outline→draft→SEO→preview) | AI draft lands as DRAFT, never auto-publish |
 | 3 (done) | Technical SEO (hreflang id/en, per-article OG, FAQ/HowTo schema, accurate lastmod, IndexNow) | Rich Results Test passes |
-| 4 | Measurement (GSC/GA4 import, decay score, refresh queue, orphan/cannibalization) | SENSE→VERIFY loop runs |
+| 4 (done) | Measurement (GSC/GA4 import, decay score, refresh queue, orphan/cannibalization) | SENSE→VERIFY loop runs |
+
+### Fase 4 — measurement & content health (shipped)
+- `SearchMetric` (GSC/GA4 rows, unique by url+date+source) + `ContentHealth` (decay, refresh, links, status).
+- `POST /api/admin/growth/import` — validated JSON import (EDITOR, rate-limited), upsert per row; no estimation.
+- Pure libs: `contentDecay.ts` (playbook §3.1 formula + intervals), `refreshQueue.ts`, `contentAudit.ts`
+  (orphans + cannibalization), `searchMetrics.ts` (totals/CTR/position/top pages).
+- `getGrowthOverview()` + `/admin/growth` now shows search summary, refresh queue, orphans, cannibalization,
+  and an import panel. GSC/GA4 stay `unknown` until real rows are imported (never guessed).
 
 ### Fase 3 — technical SEO (shipped)
 - Per-article OG/Twitter image (`Article.ogImage`) + canonical override (`Article.canonicalUrl`).
