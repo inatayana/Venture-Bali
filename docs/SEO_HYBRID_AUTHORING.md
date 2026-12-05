@@ -1,0 +1,68 @@
+# BaliWild — Hybrid SEO Authoring (Foundation)
+
+> **Version:** 1.0.0 (Fase 0 — foundation)
+> **Status:** Data model + shared validator + status workflow implemented.
+> **Scope:** manual create + AI-assisted create, one data contract, one validator.
+> **Guardrails:** `AGENTS.md` §9 — 9 mega categories, Product Title Constitution,
+> no invented reviews/urgency, no vendor/OTA commission, IDR pricing, no brand in titles/slugs.
+
+## 1. Why hybrid
+
+`/admin/seo` today is read-only AI output (audit, keywords, backlinks, indexing stub)
+and `/admin/content` is AI-generate only. Neither supports **manual authoring**,
+**editing**, or an **AI draft → human review** round-trip. The hybrid model fixes that:
+AI is an *assist step*, the human owns the final draft, and both paths write the same
+`Article` row through the same validator.
+
+## 2. Data contract (Fase 0)
+
+### Article (extended, additive)
+`primaryKeyword`, `excerpt`, `ogImage`, `canonicalUrl`, `readingTime`,
+`status (ArticleStatus?)`, `scheduledFor`, `sourceUrls Json[]`, `sectionOutline Json[]`,
+`faq Json[]`, `seoScore`, `lastReviewedAt`, `authorRef`, `lang`.
+Legacy rows keep working: `status = null` derives from `publishedAt` / `scheduledFor`.
+
+### ArticleVenture (join)
+Many-to-many between an article and the products it mentions (replaces the single `ventureId`).
+
+### Keyword
+`term (unique)`, `intent`, `difficulty`, `volumeSource`, `targetArticleId?`, `status`.
+Persists AI keyword research and maps it to a target article.
+
+### ContentBrief
+`primaryKeyword`, `category`, `destination`, `intent`, `audience`, `angle`, `cta`,
+`suggestedLinks Json[]`, `wordCount`, `createdBy`, `articleId?`.
+Drives both the manual and AI-assisted wizards.
+
+## 3. Shared validator
+
+`src/lib/seoValidate.ts` — one pure function `validateSeoContent(input)` used by the
+manual wizard, the AI wizard and the audit. Checks: title constitution, title length,
+meta length (120–155), slug, category guard, keyword-in-first-25, word count (≥300),
+no emoji, no brand name, excerpt length, source-URL validity. Returns a 0–100 score
+plus field-level critical/warning/info messages.
+
+## 4. Status workflow
+
+`src/lib/articleStatus.ts` — `DRAFT → IN_REVIEW → PUBLISHED`, plus `SCHEDULED` and
+`ARCHIVED`. EDITOR may draft and request review; PUBLISH/ARCHIVE require ADMIN.
+`effectiveStatus()` derives legacy rows from `publishedAt` / `scheduledFor`.
+
+## 5. Roadmap
+
+| Phase | Deliverable | DoD |
+|---|---|---|
+| 0 (this) | Data model + validator + status workflow + docs | lint/typecheck/test green; migration additive; owner runs migrate+seed+smoke |
+| 1 | Manual create + full editor + live validation + SERP preview | create/edit/publish without AI |
+| 2 | AI-assisted wizard (brief→outline→draft→SEO→preview) | AI draft lands as DRAFT, never auto-publish |
+| 3 | Technical SEO (hreflang id/en, per-article OG, FAQ/HowTo schema, accurate lastmod, IndexNow) | Rich Results Test passes |
+| 4 | Measurement (GSC/GA4 import, decay score, refresh queue, orphan/cannibalization) | SENSE→VERIFY loop runs |
+
+## 6. Migration & release (RUNBOOK §3 answers)
+
+- **Existing rows:** unaffected — all new Article columns are nullable or defaulted;
+  `publishedAt` remains the legacy published signal.
+- **Seed on empty DB:** unaffected (seed does not create articles; new columns default).
+- **Schema match:** `prisma validate` passes; run `prisma generate` with node stopped,
+  then `prisma migrate deploy` (backup first — local DB is production per RUNBOOK §1).
+- **NOT NULL without default:** none added.
