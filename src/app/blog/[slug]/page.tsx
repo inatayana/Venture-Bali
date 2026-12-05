@@ -20,6 +20,12 @@ interface Article {
   createdAt: Date;
   updatedAt: Date;
   ventureId: string | null;
+  ogImage: string | null;
+  canonicalUrl: string | null;
+  lang: string;
+  readingTime: number | null;
+  authorRef: string | null;
+  faq: { question: string; answer: string }[];
   venture?: { id: string; slug: string; title: string } | null;
 }
 
@@ -27,6 +33,18 @@ function readText(value: { en?: string; id?: string } | string | null | undefine
   if (!value) return '';
   if (typeof value === 'string') return value;
   return value.en ?? value.id ?? '';
+}
+
+/** True when the JSON field carries both an English and an Indonesian value. */
+function isBilingual(value: { en?: string; id?: string } | string | null | undefined): boolean {
+  return Boolean(
+    value &&
+      typeof value === 'object' &&
+      typeof value.en === 'string' &&
+      value.en.trim() &&
+      typeof value.id === 'string' &&
+      value.id.trim()
+  );
 }
 
 async function getArticle(slug: string): Promise<Article | null> {
@@ -60,26 +78,43 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const metaTitle = title.length + suffix.length <= 60 ? `${title}${suffix}` : title;
   const metaDescription =
     description.length > 155 ? `${description.slice(0, 152).trimEnd()}...` : description;
+  const canonical = article.canonicalUrl || `${baseUrl}/blog/${article.slug}`;
+  const ogImage = article.ogImage
+    ? article.ogImage.startsWith('http')
+      ? article.ogImage
+      : `${baseUrl}${article.ogImage}`
+    : undefined;
+
+  // hreflang is only emitted when a genuine bilingual variant exists; a single
+  // self-referential URL must not claim two languages.
+  const languages =
+    isBilingual(article.title) && isBilingual(article.metaDesc)
+      ? { en: canonical, id: canonical }
+      : undefined;
 
   return {
     title: metaTitle,
     description: metaDescription,
     alternates: {
-      canonical: `${baseUrl}/blog/${article.slug}`,
+      canonical,
+      ...(languages ? { languages } : {}),
     },
     openGraph: {
       title,
       description: metaDescription,
-      url: `${baseUrl}/blog/${article.slug}`,
+      url: canonical,
       siteName: 'BaliWild',
       type: 'article',
       publishedTime: article.publishedAt.toISOString(),
+      modifiedTime: article.updatedAt.toISOString(),
       tags: article.tags,
+      ...(ogImage ? { images: [{ url: ogImage, width: 1200, height: 630, alt: title }] } : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description: metaDescription,
+      ...(ogImage ? { images: [ogImage] } : {}),
     },
     robots: {
       index: true,
@@ -117,6 +152,10 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
       updatedAt: article.updatedAt,
       keywords: article.keywords,
       tags: article.tags,
+      image: article.ogImage ?? undefined,
+      lang: article.lang,
+      faq: article.faq,
+      authorRef: article.authorRef ?? undefined,
     },
     getBaseUrl()
   );
@@ -165,6 +204,9 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                 })}
               </time>
             )}
+            {article.readingTime ? (
+              <span aria-hidden="true">· {article.readingTime} min read</span>
+            ) : null}
           </div>
         </div>
       </header>

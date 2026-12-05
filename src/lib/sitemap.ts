@@ -98,7 +98,7 @@ async function getArticles(baseUrl: string): Promise<SitemapEntry[]> {
   try {
     const articles = await prisma.article.findMany({
       where: { publishedAt: { not: null } },
-      select: { slug: true, publishedAt: true },
+      select: { slug: true, publishedAt: true, updatedAt: true },
     });
 
     return articles.flatMap((article) =>
@@ -106,7 +106,8 @@ async function getArticles(baseUrl: string): Promise<SitemapEntry[]> {
         ? [
             {
               url: `${baseUrl}/blog/${article.slug}`,
-              lastModified: article.publishedAt,
+              // Accurate lastmod: the last content edit, not the first publish.
+              lastModified: article.updatedAt ?? article.publishedAt,
               changeFrequency: 'monthly' as const,
               priority: 0.7,
             },

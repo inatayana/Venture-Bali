@@ -6,6 +6,8 @@ import { guardAdminRoute } from '@/lib/adminGuard';
 import type { AdminRole } from '@/lib/adminSession';
 import { validateSeoContent, readingTimeMinutes } from '@/lib/seoValidate';
 import { canTransition, effectiveStatus, type ArticleStatus } from '@/lib/articleStatus';
+import { getBaseUrl } from '@/lib/seo';
+import { isIndexNowConfigured, submitIndexNow } from '@/lib/indexNow';
 
 export const dynamic = 'force-dynamic';
 
@@ -252,6 +254,12 @@ export async function PATCH(request: Request, context: RouteContext) {
     revalidatePath('/blog');
     if (existing.slug !== updated.slug) revalidatePath(`/blog/${existing.slug}`);
     revalidatePath(`/blog/${updated.slug}`);
+
+    // Push the live URL to IndexNow on publish (or content edit of a live post).
+    const targetStatus = (data.status as ArticleStatus | undefined) ?? currentStatus;
+    if (isIndexNowConfigured() && targetStatus === 'PUBLISHED') {
+      void submitIndexNow([`${getBaseUrl()}/blog/${updated.slug}`]).catch(() => undefined);
+    }
 
     return NextResponse.json({ success: true, data: updated, error: null });
   } catch (error) {

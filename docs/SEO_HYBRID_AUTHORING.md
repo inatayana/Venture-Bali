@@ -55,8 +55,19 @@ plus field-level critical/warning/info messages.
 | 0 (done) | Data model + validator + status workflow + docs | lint/typecheck/test green; migration additive; owner runs migrate+seed+smoke |
 | 1 (done) | Manual create + full editor + live validation + SERP preview | create/edit/publish without AI |
 | 2 (done) | AI-assisted wizard (brief→outline→draft→SEO→preview) | AI draft lands as DRAFT, never auto-publish |
-| 3 | Technical SEO (hreflang id/en, per-article OG, FAQ/HowTo schema, accurate lastmod, IndexNow) | Rich Results Test passes |
+| 3 (done) | Technical SEO (hreflang id/en, per-article OG, FAQ/HowTo schema, accurate lastmod, IndexNow) | Rich Results Test passes |
 | 4 | Measurement (GSC/GA4 import, decay score, refresh queue, orphan/cannibalization) | SENSE→VERIFY loop runs |
+
+### Fase 3 — technical SEO (shipped)
+- Per-article OG/Twitter image (`Article.ogImage`) + canonical override (`Article.canonicalUrl`).
+- `BlogPosting` JSON-LD now carries `image`, `inLanguage` (from `Article.lang`), `dateModified`
+  (from `updatedAt`), and a `FAQPage` node when `Article.faq` is present.
+- hreflang `en`/`id` emitted only for genuinely bilingual articles (both `en` and `id` present);
+  single-language URLs stay self-referential (no fake alternates).
+- Sitemap blog `lastmod` now uses `updatedAt` (last edit), not `publishedAt`.
+- `src/lib/indexNow.ts` + the `PATCH /api/admin/articles/[id]` publish path push the live URL to
+  IndexNow (Bing/Yandex/Seznam/Naver) when `INDEXNOW_KEY` is set; honest `not_configured` otherwise.
+  Google relies on the sitemap + crawling (no IndexNow). Env: `INDEXNOW_KEY`, `INDEXNOW_KEY_LOCATION`.
 
 ### Fase 2 — AI-assisted authoring (shipped)
 - `src/lib/aiArticle.ts` — `generateArticleOutline()` + `generateArticleDraft()`; Gemini-only, no DB writes,

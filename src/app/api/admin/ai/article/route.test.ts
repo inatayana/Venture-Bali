@@ -27,7 +27,7 @@ function request(body: unknown) {
 beforeEach(() => {
   jest.clearAllMocks();
   mockGuard.mockResolvedValue({ ok: true, session });
-  mockLimit.mockResolvedValue({ allowed: true, retryAfterSeconds: 0 });
+  mockLimit.mockResolvedValue({ allowed: true, retryAfterSeconds: 0, remaining: 5 });
 });
 
 describe('POST /api/admin/ai/article', () => {
@@ -37,7 +37,7 @@ describe('POST /api/admin/ai/article', () => {
   });
 
   it('returns 429 when the shared quota is hit', async () => {
-    mockLimit.mockResolvedValue({ allowed: false, retryAfterSeconds: 120 });
+    mockLimit.mockResolvedValue({ allowed: false, retryAfterSeconds: 120, remaining: 0 });
     const response = await POST(
       request({ action: 'outline', title: 'Ubud ATV Ride through Rice Terraces', primaryKeyword: 'Ubud ATV', category: 'ATV' })
     );
