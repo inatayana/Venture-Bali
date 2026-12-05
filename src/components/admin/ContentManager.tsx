@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ExternalLink, Pencil, Plus, Sparkles } from 'lucide-react';
-import { AiContentWizard } from '@/components/admin/AiContentWizard';
+import { AiArticleWizard } from '@/components/admin/AiArticleWizard';
 import { ArticleEditor } from '@/components/admin/ArticleEditor';
 import { effectiveStatus } from '@/lib/articleStatus';
 
@@ -100,7 +100,7 @@ export function ContentManager() {
       </header>
 
       {mode === 'ai' ? (
-        <AiContentWizard />
+        <AiArticleWizard />
       ) : creating || editingId ? (
         <ArticleEditor
           articleId={editingId ?? undefined}

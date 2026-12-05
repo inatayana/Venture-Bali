@@ -10,6 +10,10 @@ import { cn } from '@/utils/cn';
 export interface ArticleEditorProps {
   /** Existing article id → edit mode; omit for create. */
   articleId?: string;
+  /** Prefill the form (used by the AI-assisted wizard). */
+  initialForm?: Partial<FormState>;
+  /** Step to open on (used by the AI-assisted wizard). */
+  initialStep?: number;
   onSaved?: (result: { id: string; slug: string; status: string }) => void;
   onCancelEdit?: () => void;
 }
@@ -83,9 +87,9 @@ function FieldError({ message }: { message?: string }) {
   );
 }
 
-export function ArticleEditor({ articleId, onSaved, onCancelEdit }: ArticleEditorProps) {
-  const [form, setForm] = useState<FormState>(EMPTY);
-  const [step, setStep] = useState(0);
+export function ArticleEditor({ articleId, initialForm, initialStep, onSaved, onCancelEdit }: ArticleEditorProps) {
+  const [form, setForm] = useState<FormState>(() => ({ ...EMPTY, ...initialForm }));
+  const [step, setStep] = useState(initialStep ?? 0);
   const [ventures, setVentures] = useState<VentureOption[]>([]);
   const [isLoading, setIsLoading] = useState(Boolean(articleId));
   const [isSaving, setIsSaving] = useState(false);
@@ -107,8 +111,11 @@ export function ArticleEditor({ articleId, onSaved, onCancelEdit }: ArticleEdito
 
   useEffect(() => {
     if (!articleId) {
-      setForm(EMPTY);
-      setStep(0);
+      // AI wizard prefills via initialForm (component is remounted with a key).
+      if (!initialForm) {
+        setForm(EMPTY);
+        setStep(0);
+      }
       return;
     }
     setIsLoading(true);
@@ -152,7 +159,7 @@ export function ArticleEditor({ articleId, onSaved, onCancelEdit }: ArticleEdito
       })
       .catch((cause) => setError(cause instanceof Error ? cause.message : 'Could not load the article.'))
       .finally(() => setIsLoading(false));
-  }, [articleId]);
+  }, [articleId, initialForm]);
 
   const validation = useMemo(
     () =>
