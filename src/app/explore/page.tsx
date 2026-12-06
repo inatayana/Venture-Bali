@@ -7,6 +7,8 @@ import { GlobalDesktopHeader } from '@/components/layout/GlobalDesktopHeader';
 import { DesktopBreadcrumb } from '@/components/layout/DesktopBreadcrumb';
 import { ExploreSpecControls } from '@/components/features/ExploreSpecControls';
 import { ExploreControlBar } from '@/components/features/ExploreControlBar';
+import { ExploreIntentBar } from '@/components/features/ExploreIntentBar';
+import { RecentlyViewedBar } from '@/components/features/RecentlyViewedBar';
 import { VentureExplorer } from '@/components/features/VentureExplorer';
 import { ExploreFiltersProvider } from '@/components/features/ExploreFiltersProvider';
 import { CATEGORY_REGISTRY } from '@/lib/taxonomy';
@@ -55,7 +57,7 @@ export default async function ExplorePage() {
   const categories = CATEGORY_REGISTRY;
 
   return (
-    <main className="min-h-screen bg-white pb-24 dark:bg-neutral-950">
+    <main className="min-h-screen overflow-x-hidden bg-white pb-24 dark:bg-neutral-950">
       <GlobalDesktopHeader />
       <DesktopBreadcrumb label="Explore" />
 
@@ -73,6 +75,9 @@ export default async function ExplorePage() {
             Not sure where to start? Browse by area and mood, then filter the full catalogue below.
           </p>
         </section>
+
+        {/* Quick intent + staying-area shortcuts */}
+        <ExploreIntentBar />
 
         {/* 2. Explore by Bali Region — horizontal slider on mobile, 4-grid on desktop */}
         <section
@@ -117,6 +122,19 @@ export default async function ExplorePage() {
           </div>
         </section>
 
+        {/* Smart combo callout */}
+        <section className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-10">
+          <Link
+            href="/experiences?category=Combo"
+            className="flex items-center justify-between gap-3 rounded-xl border border-brand/40 bg-brand/10 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-brand"
+          >
+            <span className="line-clamp-2">
+              Only have 1 full day in Ubud? Combine ATV + Rafting with single hotel pickup.
+            </span>
+            <span className="shrink-0 whitespace-nowrap text-brand">See combos →</span>
+          </Link>
+        </section>
+
         {/* 3. Book Today, Go Today carousel + quick-filter discovery grid */}
         <section className="container mx-auto px-4 pb-12 pt-4">
           <h2 className="sr-only">All adventures</h2>
@@ -143,6 +161,9 @@ export default async function ExplorePage() {
             </>
           )}
         </section>
+
+        {/* Continue exploring (recently viewed) */}
+        <RecentlyViewedBar />
       </ExploreFiltersProvider>
     </main>
   );
