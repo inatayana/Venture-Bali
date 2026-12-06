@@ -162,12 +162,12 @@
   /* Operational trust badges: soft mint in light, muted emerald in dark —
      never neon glare, never washed-out pale green. WCAG AA in both themes. */
   .status-badge {
-    @apply inline-flex items-center gap-1 rounded-md border bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/30;
+    @apply inline-flex items-center gap-1 rounded-md border bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 border-emerald-200 dark:bg-emerald-500/10 dark:text-[#34D399] dark:border-emerald-400/30;
   }
 
-  /* Mid-page trust banner: lifted above the dark canvas by a brand hairline. */
+  /* Mid-page trust banner: crisp white card in light, obsidian card in dark. */
   .trust-banner {
-    @apply flex items-center justify-center gap-3 rounded-2xl bg-[#111827] px-6 py-4 text-center text-white dark:bg-[#1C2026] dark:border dark:border-brand/35;
+    @apply flex items-center justify-center gap-3 rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] px-6 py-4 text-center text-[#111827] dark:border-[#2E3440] dark:bg-[#181B20] dark:text-[#F9FAFB];
   }
 }
 
@@ -255,7 +255,7 @@ html.dark {
   --popover: 31 35 42;             /* #1F232A */
   --popover-foreground: 249 250 251;
   --muted: 34 38 46;               /* #22262E */
-  --muted-foreground: 156 163 175; /* #9CA3AF */
+  --muted-foreground: 209 213 219; /* #D1D5DB */
   --accent: 34 38 46;
   --accent-foreground: 249 250 251;
   --border: 46 52 64;              /* #2E3440 */

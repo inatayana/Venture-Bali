@@ -178,7 +178,7 @@ export function HomeCatalogue({
           <ShieldCheck className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
           <p className="text-sm font-semibold sm:text-base">
             100% Locally Owned &amp; Operated in Bali
-            <span className="text-white/60">
+            <span className="text-neutral-600 dark:text-[#D1D5DB]">
               {' '}— Empowering Local Guides · Safety-Checked Equipment · 24/7 Personal Concierge
             </span>
             {' '}

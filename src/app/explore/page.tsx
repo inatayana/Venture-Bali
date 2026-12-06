@@ -126,7 +126,7 @@ export default async function ExplorePage() {
         <section className="mx-auto max-w-[1440px] px-4 pt-3 sm:px-6 lg:px-10">
           <Link
             href="/experiences?category=Combo"
-            className="flex items-center justify-between gap-3 rounded-xl border border-brand/40 bg-brand/10 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-brand"
+            className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm font-semibold text-[#111827] transition-colors hover:border-brand dark:border-[#FACC15]/30 dark:bg-[#181B20] dark:text-[#F9FAFB]"
           >
             <span className="min-w-0 flex-1">
               1 full day in Ubud? Combine ATV + Rafting with single pickup.
