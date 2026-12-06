@@ -26,7 +26,6 @@ export const HIDDEN_ROUTES: BottomNavRouteRule[] = [
 
   // Auth & Admin
   { pattern: /^\/admin\//, type: 'HIDDEN', description: 'Admin Area' },
-  { pattern: /^\/login/, type: 'HIDDEN', description: 'Login Pages' },
   { pattern: /^\/register/, type: 'HIDDEN', description: 'Register Pages' },
   { pattern: /^\/forgot-password/, type: 'HIDDEN', description: 'Password Reset' },
 
