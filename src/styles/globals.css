@@ -162,7 +162,7 @@
   /* Operational trust badges: soft mint in light, muted emerald in dark —
      never neon glare, never washed-out pale green. WCAG AA in both themes. */
   .status-badge {
-    @apply inline-flex items-center gap-1 rounded-md border bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-medium text-[#065F46] border-[#A7F3D0] dark:bg-[#132A24] dark:text-[#6EE7B7] dark:border-[#1F443A];
+    @apply inline-flex items-center gap-1 rounded-md border bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/30;
   }
 
   /* Mid-page trust banner: lifted above the dark canvas by a brand hairline. */

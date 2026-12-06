@@ -16,7 +16,7 @@ export default async function Home() {
   const { ventures, source } = await loadVentures();
 
   return (
-    <main className="min-h-screen bg-neutral-50">
+    <main className="min-h-screen bg-neutral-50 pb-28 md:pb-0">
       <JsonLd data={generateWebsiteStructuredData(getBaseUrl())} />
       <ExploreFiltersProvider>
         <HomeHeader />

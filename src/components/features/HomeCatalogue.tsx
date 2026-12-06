@@ -184,7 +184,7 @@ export function HomeCatalogue({
             {' '}
             <Link
               href="/about"
-              className="text-brand-ink/95 font-semibold underline underline-offset-2 transition-colors hover:text-brand-ink"
+              className="font-semibold text-[#111827] underline underline-offset-2 dark:text-[#FACC15] dark:no-underline dark:hover:text-[#EAB308]"
             >
               Learn about our local impact →
             </Link>
@@ -201,7 +201,7 @@ export function HomeCatalogue({
               Guided local trips · Safety-checked gear · Transparent pricing
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto sm:justify-end">
             <FiltersTriggerButton
               activeCount={activeAdvancedFilters}
               open={filterModalOpen}
@@ -287,14 +287,14 @@ export function HomeCatalogue({
               ))}
             </div>
 
-            {/* Mobile: horizontal split cards */}
+            {/* Mobile: full-width cards (same as /experiences) */}
             <div className="flex flex-col gap-4 md:hidden">
               {visibleVentures.map((venture) => (
                 <VentureCard
                   key={venture.id}
                   venture={venture}
                   href={`/experiences/${venture.id}/${venture.slug}`}
-                  variant="horizontal"
+                  variant="vertical"
                 />
               ))}
             </div>
