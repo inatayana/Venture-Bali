@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ShieldCheck, ChevronRight, SearchX, ArrowRight } from 'lucide-react';
 import { useSearch } from '@/components/search/SearchProvider';
@@ -138,6 +138,20 @@ export function HomeCatalogue({
   // Two full rows of four on desktop — never an orphan card on row three.
   const visibleVentures = filtered.slice(0, 8);
 
+  // On Home, a category tap (in the sticky header) should reveal the results.
+  // Scroll to the results anchor with a sticky-header offset whenever the
+  // selected category changes (skip the initial mount).
+  const prevCategory = useRef(selectedCategory);
+  useEffect(() => {
+    if (prevCategory.current === selectedCategory) return;
+    prevCategory.current = selectedCategory;
+    const anchor = document.getElementById('explore-guided-adventures');
+    if (!anchor) return;
+    const offset = window.innerWidth >= 1024 ? 96 : 128;
+    const top = anchor.getBoundingClientRect().top + window.scrollY - offset;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }, [selectedCategory]);
+
   return (
     // Anchor target for the hero CTA and SearchProvider.submit(). Keep in sync
     // with VentureExplorer's `id="results"` on /explore and /experiences.
@@ -192,14 +206,30 @@ export function HomeCatalogue({
         </div>
 
         {/* Section title + filter / sort / view all */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div
+          id="explore-guided-adventures"
+          className="flex scroll-mt-[128px] flex-col gap-2 sm:flex-row sm:items-center sm:justify-between lg:scroll-mt-[96px]"
+        >
           <div>
             <h2 className="font-heading text-2xl font-bold text-neutral-900 dark:text-white">
-              Explore All Guided Adventures
+              {selectedCategory ? `Explore ${selectedCategory} Adventures` : 'Explore All Guided Adventures'}
             </h2>
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              Guided local trips · Safety-checked gear · Transparent pricing
-            </p>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+              <p className="text-xs text-muted-foreground">
+                {selectedCategory
+                  ? `Showing ${filtered.length} ${selectedCategory} ${filtered.length === 1 ? 'adventure' : 'adventures'}`
+                  : 'Guided local trips · Safety-checked gear · Transparent pricing'}
+              </p>
+              {selectedCategory && (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory(null)}
+                  className="rounded-full border border-brand/40 bg-brand/10 px-2.5 py-0.5 text-[11px] font-semibold text-brand-ink transition-colors hover:bg-brand/20 dark:text-brand"
+                >
+                  Reset to All
+                </button>
+              )}
+            </div>
           </div>
           <div className="no-scrollbar flex items-center gap-2 overflow-x-auto sm:justify-end">
             <FiltersTriggerButton
