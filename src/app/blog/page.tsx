@@ -1,8 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
+import { ArrowRight } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
-import { BrandWordmark } from '@/components/layout/BrandWordmark';
+import { GlobalDesktopHeader } from '@/components/layout/GlobalDesktopHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { categoryFromArticle, coverForCategory } from '@/lib/blogProducts';
 
 export const metadata: Metadata = {
   title: 'Adventure Blog | BaliWild',
@@ -53,85 +56,111 @@ export default async function BlogPage() {
   const articles = await getArticles();
 
   return (
-    <main className="min-h-screen bg-neutral-50">
-      <header className="bg-brand-ink text-white">
-        <div className="container mx-auto flex items-center justify-between px-4 py-4">
-          <Link href="/" aria-label="BaliWild home">
-            <BrandWordmark className="text-2xl" />
-          </Link>
-          <Link
-            href="/"
-            className="text-sm font-semibold text-brand transition-colors hover:text-white"
-          >
-            Explore adventures →
-          </Link>
-        </div>
+    <main className="min-h-screen bg-background text-foreground">
+      <GlobalDesktopHeader />
 
-        <div className="container mx-auto px-4 pb-12 pt-6">
-          <p className="font-heading text-xs font-bold uppercase tracking-[0.22em] text-brand">
+      {/* Compact editorial header */}
+      <section className="border-b border-border/60 bg-card">
+        <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10">
+          <p className="font-heading text-xs font-bold uppercase tracking-[0.22em] text-amber-700 dark:text-[#FACC15]">
             Field notes
           </p>
-          <h1 className="mt-3 font-heading text-4xl font-bold uppercase tracking-wide sm:text-5xl">
+          <h1 className="mt-3 font-heading text-3xl font-bold tracking-tight sm:text-4xl">
             Adventure Blog
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/60">
-            Guides, tips and stories for people who would rather be outside. Own the wild.
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
+            Guides, tips, and stories for people who would rather be outside. Own the wild.
           </p>
         </div>
-      </header>
+      </section>
 
-      <section className="container mx-auto px-4 py-10">
+      <section className="mx-auto max-w-[1440px] px-4 py-10 sm:px-6 lg:px-10">
         {articles.length === 0 ? (
           <div className="py-16 text-center">
-            <p className="font-heading text-xl font-bold uppercase tracking-wide text-neutral-900">
-              No field notes yet
-            </p>
-            <p className="mt-2 text-sm text-neutral-500">
-              New Bali adventure guides are on the way.
-            </p>
+            <p className="font-heading text-xl font-bold text-foreground">No field notes yet</p>
+            <p className="mt-2 text-sm text-muted-foreground">New Bali adventure guides are on the way.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {articles.map((article) => (
-              <article
-                key={article.id}
-                className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-xl"
-              >
-                <Link href={`/blog/${article.slug}`} className="block p-6">
-                  <h2 className="mb-2 line-clamp-2 font-heading text-xl font-bold text-neutral-900 group-hover:underline group-hover:decoration-brand group-hover:decoration-2 group-hover:underline-offset-4">
-                    {readText(article.title)}
-                  </h2>
-                  <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-neutral-600">
-                    {readText(article.metaDesc)}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {article.tags.slice(0, 3).map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full bg-brand/30 px-2 py-1 text-xs font-semibold text-neutral-900"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-neutral-100 pt-3">
-                    <p className="text-xs text-neutral-600">
-                      {article.publishedAt &&
-                        new Date(article.publishedAt).toLocaleDateString('en-GB', {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                        })}
+            {articles.map((article) => {
+              const category = categoryFromArticle({ slug: article.slug, tags: article.tags });
+              return (
+                <article
+                  key={article.id}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-border/60 bg-card shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-xl"
+                >
+                  <Link href={`/blog/${article.slug}`} className="relative block aspect-[4/3]">
+                    <Image
+                      src={coverForCategory(category)}
+                      alt={readText(article.title)}
+                      fill
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </Link>
+                  <div className="flex flex-1 flex-col p-5">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#FACC15]">
+                      {category ?? 'Field Notes'}
                     </p>
-                    <span className="text-xs font-bold uppercase tracking-wider text-neutral-900">
-                      Read guide →
-                    </span>
+                    <h2 className="mt-1 line-clamp-2 font-heading text-lg font-bold text-foreground group-hover:underline group-hover:decoration-brand group-hover:decoration-2 group-hover:underline-offset-4">
+                      {readText(article.title)}
+                    </h2>
+                    <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                      {readText(article.metaDesc)}
+                    </p>
+                    <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/60 pt-3 text-xs">
+                      <span className="text-muted-foreground">
+                        {article.publishedAt &&
+                          new Date(article.publishedAt).toLocaleDateString('en-GB', {
+                            year: 'numeric',
+                            month: 'short',
+                            day: 'numeric',
+                          })}
+                      </span>
+                      <span className="flex items-center gap-3">
+                        {category && (
+                          <Link
+                            href={`/experiences?q=${encodeURIComponent(category)}`}
+                            className="font-semibold text-muted-foreground hover:text-brand"
+                          >
+                            Explore {category} →
+                          </Link>
+                        )}
+                        <Link
+                          href={`/blog/${article.slug}`}
+                          className="font-bold uppercase tracking-wider text-brand"
+                        >
+                          Read Guide →
+                        </Link>
+                      </span>
+                    </div>
                   </div>
-                </Link>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
+      </section>
+
+      {/* Closing CTA banner (clean, above footer) */}
+      <section className="mx-auto max-w-[1440px] px-4 pb-16 sm:px-6 lg:px-10">
+        <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-border/60 bg-card p-6 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="font-heading text-xl font-bold text-foreground">
+              Ready to turn these field notes into your real Bali adventure?
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Licensed local guides · Instant confirmation · Free reschedule ≥24h
+            </p>
+          </div>
+          <Link
+            href="/experiences"
+            className="inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-xl bg-[#FACC15] px-5 text-sm font-bold text-[#111827] transition-colors hover:bg-[#EAB308]"
+          >
+            Explore All Guided Adventures
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
       </section>
 
       <SiteFooter />
