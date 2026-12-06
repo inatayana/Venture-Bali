@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { BrandWordmark } from '@/components/layout/BrandWordmark';
+import { GlobalDesktopHeader } from '@/components/layout/GlobalDesktopHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { ExploreControlBar } from '@/components/features/ExploreControlBar';
+import { ExploreFiltersProvider } from '@/components/features/ExploreFiltersProvider';
 import { getPublishedAdventurePages } from '@/lib/adventurePages';
 import type { PublishedAdventurePage } from '@/lib/adventurePages';
 import { getBaseUrl } from '@/lib/seo';
@@ -27,19 +29,13 @@ export default async function AdventuresIndexPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-neutral-50">
-      <header className="bg-brand-ink text-white">
-        <div className="mx-auto flex max-w-[1440px] items-center justify-between px-4 py-4 sm:px-6 lg:px-10">
-          <Link href="/" aria-label="BaliWild home">
-            <BrandWordmark className="text-2xl" />
-          </Link>
-          <Link href="/experiences" className="text-sm font-semibold text-brand hover:text-white">
-            All adventures
-          </Link>
-        </div>
-      </header>
+    <div className="flex min-h-screen flex-col bg-background">
+      <GlobalDesktopHeader />
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-10 sm:px-6 lg:px-10">
+      <ExploreFiltersProvider>
+        <ExploreControlBar showBack={false} />
+
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-10 sm:px-6 lg:px-10">
         <p className="text-xs font-bold uppercase tracking-[0.14em] text-brand-ink dark:text-brand">
           Activity × destination
         </p>
@@ -94,7 +90,8 @@ export default async function AdventuresIndexPage() {
             Our local story
           </Link>
         </div>
-      </main>
+        </main>
+      </ExploreFiltersProvider>
 
       <SiteFooter />
     </div>
