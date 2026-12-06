@@ -7,7 +7,7 @@ import { SiteFooter } from '@/components/layout/SiteFooter';
 import { ExploreFiltersProvider } from '@/components/features/ExploreFiltersProvider';
 import { ExperiencesCatalogue } from '@/components/features/ExperiencesCatalogue';
 import { ExperiencesCategoryTabs } from '@/components/features/ExperiencesCategoryTabs';
-import { ExperiencesMobileTopBar } from '@/components/features/ExperiencesMobileTopBar';
+import { ExploreControlBar } from '@/components/features/ExploreControlBar';
 import { CategoryMomentBanner } from '@/components/features/CategoryMomentBanner';
 import { generateExperiencesMetadata } from '@/lib/seo';
 import { CATEGORY_REGISTRY, resolveCategory, type MegaCategorySlug } from '@/lib/taxonomy';
@@ -95,7 +95,7 @@ export default async function ExperiencesPage({ searchParams }: ExperiencesPageP
 
       <main className="flex-1 pb-28 md:pb-0">
         <ExploreFiltersProvider>
-        <ExperiencesMobileTopBar />
+        <ExploreControlBar showBack tabs={categoryTabs} />
         <DesktopBreadcrumb label="Experiences" />
 
         {/* Compact catalog header — no hero banner, no duplicate burger menu. */}
@@ -127,8 +127,10 @@ export default async function ExperiencesPage({ searchParams }: ExperiencesPageP
           </span>
         </section>
 
-        {/* Row 1 — horizontal, scrollable category strip with line icons. */}
-        <ExperiencesCategoryTabs tabs={categoryTabs} />
+        {/* Row 1 — horizontal, scrollable category strip with line icons (desktop; mobile has it inside the sticky header). */}
+        <div className="hidden md:block">
+          <ExperiencesCategoryTabs tabs={categoryTabs} />
+        </div>
 
         {selectedCategory && <CategoryMomentBanner slug={selectedCategory.slug} />}
 

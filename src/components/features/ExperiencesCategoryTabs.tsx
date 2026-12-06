@@ -16,7 +16,7 @@ import type { MegaCategorySlug } from '@/lib/taxonomy';
 import { cn } from '@/utils/cn';
 
 /** Monochrome line icon per category — no OS-dependent emoji in the catalogue. */
-const CATEGORY_ICONS: Readonly<Record<MegaCategorySlug | 'all', LucideIcon>> = {
+export const CATEGORY_ICONS: Readonly<Record<MegaCategorySlug | 'all', LucideIcon>> = {
   all: Compass,
   atv: Route,
   rafting: Waves,

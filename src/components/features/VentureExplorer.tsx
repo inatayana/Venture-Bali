@@ -343,11 +343,9 @@ export function VentureExplorer({
                 key={venture.id}
                 className={cn(!expanded && index >= MOBILE_INITIAL_CARDS && 'hidden md:block', 'min-w-0')}
               >
-                <VentureListCard venture={venture} className="md:hidden" />
                 <VentureCard
                   venture={venture}
                   href={`/experiences/${venture.id}/${venture.slug}`}
-                  className="hidden md:block"
                 />
               </li>
             ))}

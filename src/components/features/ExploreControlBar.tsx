@@ -9,9 +9,17 @@ import { CATEGORY_REGISTRY, type MegaCategorySlug } from '@/lib/taxonomy';
 import { ExploreSearchOverlay } from '@/components/features/ExploreSearchOverlay';
 import { CatalogueFilterSheet } from '@/components/features/CatalogueFilterSheet';
 import { useExploreFilters } from '@/components/features/ExploreFiltersProvider';
+import { CATEGORY_ICONS, type ExperienceCategoryTab } from '@/components/features/ExperiencesCategoryTabs';
 import { cn } from '@/utils/cn';
 
-export function ExploreControlBar({ showBack = true }: { showBack?: boolean }) {
+export function ExploreControlBar({
+  showBack = true,
+  tabs,
+}: {
+  showBack?: boolean;
+  /** URL-driven category tabs (e.g. /experiences). Omit for client-side chips. */
+  tabs?: readonly ExperienceCategoryTab[];
+}) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const { selectedCategory, setSelectedCategory, transferIncluded, setTransferIncluded, selfDriveOnly, setSelfDriveOnly, bestSellerOnly, difficulty } = useExploreFilters();
@@ -22,7 +30,7 @@ export function ExploreControlBar({ showBack = true }: { showBack?: boolean }) {
   return (
     <>
       {/* Mobile sticky bar — full width, sits at top, no dark wrapper */}
-      <div className="sticky top-0 z-30 w-full border-b border-neutral-200/80 bg-white/95 backdrop-blur-md transition-transform duration-300 ease-out md:hidden dark:border-white/10 dark:bg-neutral-950/95">
+      <div className="sticky top-0 z-50 w-full border-b border-border bg-background/95 backdrop-blur-md transition-transform duration-300 ease-out md:hidden">
         <div className="w-full transition-transform duration-300 ease-out">
           {/* Baris 1 */}
           <div className="flex items-center gap-2.5 px-4 pt-3 pb-2">
@@ -54,36 +62,60 @@ export function ExploreControlBar({ showBack = true }: { showBack?: boolean }) {
               )}
             </button>
           </div>
-          {/* Baris 2 — compact category pill strip (All first, monochrome, no emoji) */}
-          <div className="flex items-center gap-2 pb-2 -mb-2 pr-2">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory(null)}
-              aria-pressed={selectedCategory === null}
-              className={cn(
-                'shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors',
-                selectedCategory === null
-                  ? 'border-brand-ink bg-brand-ink text-brand'
-                  : 'border-neutral-200 bg-white text-neutral-700 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-300'
-              )}
-            >
-              All
-            </button>
-            <CategoryChips
-              selected={selectedSlug ? [selectedSlug] : []}
-              onChange={(slugs) => {
-                const slug = slugs[slugs.length - 1] ?? null;
-                const short = CATEGORY_REGISTRY.find((c) => c.slug === slug)?.short ?? null;
-                setSelectedCategory(short);
-              }}
-              multiSelect={false}
-              variant="chips"
-              showEmoji={false}
-              maxVisible={5}
-              ariaLabel="Filter adventures"
-              className="min-w-0 flex-1 gap-2 pb-0 -mb-0 pr-0"
-            />
-          </div>
+          {/* Baris 2 — category strip (URL tabs when provided, else client chips; All first) */}
+          {tabs && tabs.length > 0 ? (
+            <div className="no-scrollbar flex items-center gap-2 overflow-x-auto border-t border-border/60 px-4 py-2">
+              {tabs.map((tab) => {
+                const Icon = CATEGORY_ICONS[tab.slug || 'all'];
+                return (
+                  <Link
+                    key={tab.slug || 'all'}
+                    href={tab.href}
+                    aria-current={tab.active ? 'page' : undefined}
+                    className={cn(
+                      'inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm transition-colors',
+                      tab.active
+                        ? 'bg-[#111827] font-bold text-[#FACC15] dark:bg-[#FACC15] dark:text-[#111827]'
+                        : 'font-medium text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                    <span>{tab.short}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 pb-2 -mb-2 pr-2">
+              <button
+                type="button"
+                onClick={() => setSelectedCategory(null)}
+                aria-pressed={selectedCategory === null}
+                className={cn(
+                  'shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors',
+                  selectedCategory === null
+                    ? 'border-brand-ink bg-brand-ink text-brand'
+                    : 'border-neutral-200 bg-white text-neutral-700 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-300'
+                )}
+              >
+                All
+              </button>
+              <CategoryChips
+                selected={selectedSlug ? [selectedSlug] : []}
+                onChange={(slugs) => {
+                  const slug = slugs[slugs.length - 1] ?? null;
+                  const short = CATEGORY_REGISTRY.find((c) => c.slug === slug)?.short ?? null;
+                  setSelectedCategory(short);
+                }}
+                multiSelect={false}
+                variant="chips"
+                showEmoji={false}
+                maxVisible={5}
+                ariaLabel="Filter adventures"
+                className="min-w-0 flex-1 gap-2 pb-0 -mb-0 pr-0"
+              />
+            </div>
+          )}
           {/* Desktop pills (hidden on mobile, use the baris 2 strip above) */}
           <div className="hidden md:flex px-4 pb-2">
             <ExploreFilterPills
