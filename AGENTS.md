@@ -19,6 +19,16 @@
 
 Do not start work before reading the section relevant to your task.
 
+## 1b. Master Blueprints & Long-Term Vision (MUST READ)
+
+Before starting **any** work, read the relevant blueprint(s) below. These are the canonical, locked architectural documents for BaliWild's evolution:
+
+1. `docs/BALIWILD_LONG_TERM_VISION.md` — **Long-term vision, 5 growth engines, release gate discipline.** Read first for overall context.
+2. `docs/V1_2_EXPANSION_BLUEPRINT.md` — **Pillars A/B/C:** Multi-Pax Digital Waiver, WhatsApp Live Field Dispatch, Zero-Commission Field Ambassador QR. Read before any V1.2.0 work.
+3. `docs/ITINERARY_BUILDER_BLUEPRINT.md` — **3-pillar product architecture + Smart 5-Corridor Itinerary Builder** (`/itineraries`, all-inclusive door-to-door transport). Read before any Pillar 2/3 onboarding or itinerary work.
+
+**⛔ Gate discipline:** No new Prisma schema migrations (`BookingParticipant`, `FieldNote`, `Ambassador`, itinerary models) are permitted before V1.0 is live on `main`. See `docs/BALIWILD_LONG_TERM_VISION.md §3`.
+
 ## 2. Mandatory Workflow (every task, no exceptions)
 
 1. Work on a branch, never directly on `main` (see §5).
