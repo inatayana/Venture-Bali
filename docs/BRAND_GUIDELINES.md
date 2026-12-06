@@ -25,20 +25,27 @@ Official social handles:
 Product titles, meta titles and slugs must never contain “BaliWild” (enforced by
 `src/lib/titleValidator.ts`). The brand lives on the site, not in the product.
 
-## 2. Wordmark
+## 2. Wordmark — `<BaliWildLogo />` (locked single source of truth)
 
-`BALI` + `WILD` in a solid accent block. The block is the signature element and
-must stay black-on-yellow or yellow-on-black; do not outline it, gradient it or
-put it on a photo without the scrim.
+The wordmark is a two-part horizontal lockup: `BALI` (no box) + `WILD` inside a
+solid Brand-Yellow (`#FACC15`) badge. It is rendered by the ONE locked component
+`src/components/brand/BaliWildLogo.tsx` — never hardcode `BALI`/`WILD` text or an
+SVG logo anywhere else. (`BrandWordmark` remains only as a deprecated alias.)
 
-Theme rule (locked, v3.7.0): the wordmark is **identical in Light and Dark**
-— a solid `#FACC15` block with centered `#111827` text. Do not invert it per
-theme, do not outline it, and do not change the ink to white. Use
-`<BrandWordmark solid />` whenever a full yellow block is required.
+Theme-adaptive colour rules (do not edit):
 
-- Component: `src/components/layout/BrandWordmark.tsx`
-- Minimum size: 18px. Keep clear space equal to the height of “W” around it.
-- Use on: header, footer, admin/login, offline page, PWA icons.
+| Surface | `BALI` text | `WILD` badge bg | `WILD` text |
+|---|---|---|---|
+| Light mode (`:root`) | `#111827` | `#FACC15` | `#FFFFFF` |
+| Dark mode (`.dark`) / `forceDark` | `#FFFFFF` | `#FACC15` | `#0F1115` |
+
+- Props: `size?: "sm" | "md" | "lg"`, `forceDark?: boolean` (use on always-dark
+  surfaces such as the global footer), `className?`.
+- `WILD` is always dead-centre (`inline-flex items-center justify-center leading-none`)
+  with symmetric padding inside the yellow block.
+- Use on: header, mobile top bar, mobile drawer, footer, checkout/voucher, and
+  every route (`/`, `/experiences`, `/explore`, `/about`, `/blog`, `/why-book-direct`).
+- Minimum size 18px; keep clear space equal to the height of “W” around it.
 - Do not use the wordmark as a repeating pattern or rotate it.
 
 ## 3. Colour

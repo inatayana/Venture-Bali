@@ -1,24 +1,21 @@
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { BrandWordmark } from './BrandWordmark';
 
-describe('BrandWordmark', () => {
-  it('keeps BALI dark-on-white by default', () => {
-    const { container } = render(<BrandWordmark />);
-    const root = container.firstElementChild as HTMLElement;
+// BrandWordmark is a deprecated alias for the locked <BaliWildLogo />.
+describe('BrandWordmark (deprecated alias)', () => {
+  it('renders the locked BaliWildLogo lockup', () => {
+    render(<BrandWordmark className="text-2xl" />);
 
-    expect(root.className).toContain('text-brand-ink');
-    expect(root.className).toContain('dark:text-white');
-    expect(root.className).not.toContain('text-white ');
+    const bali = screen.getByText(/^BALI$/);
+    const wild = screen.getByText(/^WILD$/);
+
+    expect(bali.className).toContain('text-[#111827]');
+    expect(wild.className).toContain('bg-[#FACC15]');
+    expect(wild.className).toContain('justify-center');
   });
 
-  it('forces BALI white on a dark hero regardless of theme via inverse', () => {
-    const { container } = render(<BrandWordmark inverse />);
-    const root = container.firstElementChild as HTMLElement;
-
-    expect(root.className).toContain('text-white');
-    expect(root.className).not.toContain('dark:text-white');
-    // WILD keeps the yellow block with ink text per BRAND_GUIDELINES §2.
-    expect(root.lastElementChild?.className).toContain('bg-brand');
-    expect(root.lastElementChild?.className).toContain('text-brand-ink');
+  it('maps inverse to forceDark (BALI white)', () => {
+    render(<BrandWordmark inverse />);
+    expect(screen.getByText(/^BALI$/).className).toContain('text-[#FFFFFF]');
   });
 });
