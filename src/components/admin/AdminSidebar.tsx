@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Sparkles,
   BarChart3,
+  Wallet,
   MessageSquareQuote,
   Ticket,
   Globe,
@@ -73,6 +74,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: '/admin/zones', label: 'Pickup Zones', icon: MapPin, group: 'Setup', minRole: 'EDITOR' },
 
   { href: '/admin/reports', label: 'Revenue', icon: BarChart3, group: 'Marketing & reporting', minRole: 'EDITOR' },
+  { href: '/admin/finance', label: 'Owner Finance', icon: Wallet, group: 'Marketing & reporting', minRole: 'ADMIN' },
   { href: '/admin/growth', label: 'Growth', icon: TrendingUp, group: 'Marketing & reporting', minRole: 'EDITOR' },
   { href: '/admin/content', label: 'AI Content', icon: Sparkles, group: 'Marketing & reporting', minRole: 'EDITOR' },
   { href: '/admin/seo', label: 'Expert SEO', icon: Globe, group: 'Marketing & reporting', minRole: 'EDITOR' },

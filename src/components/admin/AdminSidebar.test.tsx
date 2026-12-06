@@ -45,10 +45,11 @@ describe('AdminSidebar', () => {
     const mobileSheet = screen.getByTestId('mobile-sheet');
     const mobileNav = within(mobileSheet).getByRole('navigation');
 
-    expect(within(desktopNav).getAllByRole('link')).toHaveLength(13);
-    expect(within(mobileNav).getAllByRole('link')).toHaveLength(13);
+    expect(within(desktopNav).getAllByRole('link')).toHaveLength(14);
+    expect(within(mobileNav).getAllByRole('link')).toHaveLength(14);
     expect(within(desktopNav).getByText('Growth')).toBeTruthy();
     expect(within(mobileNav).getByText('Growth')).toBeTruthy();
+    expect(within(desktopNav).getByText('Owner Finance')).toBeTruthy();
   });
 
   it('uses a full-screen drawer on mobile and groups its links', () => {
