@@ -59,7 +59,8 @@ interface ExperienceDetailClientProps {
 
 const PAYMENT_LOGOS = ['VISA', 'Mastercard', 'GoPay', 'QRIS'];
 const PROMO_CODE = 'TRYBALI2026';
-const PROMO_DISCOUNT_PERCENT = 40;
+const PROMO_DISCOUNT_PERCENT = 20;
+const PROMO_VALID_LABEL = '6–31 Dec 2026';
 const PROMO_STORAGE_KEY = 'baliwild_promo_dismissed';
 const CANCELLATION = REFUND_WINDOWS[0];
 
@@ -479,7 +480,7 @@ export function ExperienceDetailClient({
           {/* Promo banner at top of content */}
           {promoVisible && (
             <div className="mb-4">
-              <PromoBanner code={PROMO_CODE} label={`Launch offer — ${PROMO_DISCOUNT_PERCENT}% off with code`} onDismiss={dismissPromo} />
+              <PromoBanner code={PROMO_CODE} label={`Launch offer — ${PROMO_DISCOUNT_PERCENT}% off with code · ${PROMO_VALID_LABEL}`} onDismiss={dismissPromo} />
             </div>
           )}
 

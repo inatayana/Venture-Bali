@@ -33,7 +33,7 @@ const promoVariant: Variant = {
   priceTiers: [{ minPax: 1, maxPax: 10, pricePerPax: 850000 }],
 };
 
-const promo = { code: 'TRYBALI2026', percent: 40 };
+const promo = { code: 'TRYBALI2026', percent: 20 };
 
 function renderModal(overrides: Partial<React.ComponentProps<typeof VariantDetailModal>> = {}) {
   const props = {
@@ -71,7 +71,7 @@ describe('VariantDetailModal', () => {
   it('advertises the launch coupon for packages sold at list price', () => {
     renderModal();
 
-    expect(screen.getByText(/Get 40% OFF with code/)).toBeInTheDocument();
+    expect(screen.getByText(/Get 20% OFF with code/)).toBeInTheDocument();
     expect(screen.getByText('TRYBALI2026')).toBeInTheDocument();
     expect(screen.queryByText(/Promo price applied/i)).not.toBeInTheDocument();
   });
@@ -81,7 +81,7 @@ describe('VariantDetailModal', () => {
 
     expect(screen.getByText('Most Popular')).toBeInTheDocument();
     expect(screen.getByText(/Promo price applied/i)).toBeInTheDocument();
-    expect(screen.queryByText(/Get 40% OFF with code/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Get 20% OFF with code/)).not.toBeInTheDocument();
     expect(screen.getByText(/Rp\s?1,200,000 to book/)).toBeInTheDocument();
     expect(screen.getAllByText(/Rp\s?600,000/).length).toBeGreaterThan(1);
   });

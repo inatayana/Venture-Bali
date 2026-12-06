@@ -457,7 +457,7 @@ describe('Promo, coupon & night surcharge engine', () => {
   };
   const tiers = [{ minPax: 1, maxPax: 10, pricePerPax: 470000 }];
   const coupon: CouponRule = {
-    code: 'TRYBALI2026', discountPercent: 40, minPax: 1, isActive: true, usedCount: 0,
+    code: 'TRYBALI2026', discountPercent: 20, minPax: 1, isActive: true, usedCount: 0,
   };
 
   it('renders the list price as the strikethrough anchor when a promo is active', () => {
@@ -478,8 +478,8 @@ describe('Promo, coupon & night surcharge engine', () => {
   it('applies a valid coupon to list-price bookings', () => {
     const quote = computeQuote({ priceTiers: tiers, paxCount: 2, fulfillmentMode: 'SELF_DRIVE', coupon });
     expect(quote.couponCode).toBe('TRYBALI2026');
-    expect(quote.discountIdr).toBe(376000); // 40% of 940.000
-    expect(quote.totalPriceIdr).toBe(564000);
+    expect(quote.discountIdr).toBe(188000); // 20% of 940.000
+    expect(quote.totalPriceIdr).toBe(752000);
   });
 
   it('never stacks a coupon on top of an active promo', () => {
