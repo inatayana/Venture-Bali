@@ -1,6 +1,6 @@
 # Itinerary Builder Blueprint — Smart 5-Corridor Geo-Routed Planner
 
-> **Version:** 1.0.0
+> **Version:** 1.1.0
 > **Status:** LOCKED — CTO Official Decision (2026-12-06)
 > **Audience:** All AI agents and human developers working on BaliWild
 > **Authority:** Single source of truth for the 3-pillar product architecture and the `/itineraries` Smart 5-Corridor Geo-Routed Itinerary Builder. If any other doc conflicts with the locked decisions here for itinerary scope, this document wins.
@@ -117,14 +117,56 @@ For each day of the itinerary:
 3. **Pair** morning adventures with en-route cultural/lunch stops (Pillar 2) on the same corridor.
 4. **Append** afternoon in-villa wellness/recovery (Pillar 3) at the guest's stay zone.
 5. **Respect** per-product `minAge`/`maxAge`, group profile, and preferred pace.
-6. **Emit** a day loop with: timeline, transport legs (with travel-time estimates), activity cards, and a single "Add all to cart" action.
+6. **Attach** the unified All-Inclusive Private Corridor Transport leg (see §2.7) covering door-to-door pickup, all en-route transfers, and final drop-off.
+7. **Emit** a day loop with: timeline, unified transport leg, activity cards, and a single "Add all to cart" action.
 
 ### 2.6 Smart Bundle Pricing
 
-- Each itinerary day is a bundle of 2–4 items (adventure + cultural/culinary + wellness).
-- Pricing uses the existing server-authoritative `computeQuote` (`src/lib/pricing.ts`) per item; the bundle total is the sum of item quotes.
+- Each itinerary day is a bundle of 2–4 items (adventure + cultural/culinary + wellness) **plus 1 unified corridor transport leg**.
+- Pricing uses the existing server-authoritative `computeQuote` (`src/lib/pricing.ts`) per item; the bundle total is the sum of item quotes **plus the single corridor transport quote** (see §2.7).
 - **Zero-commission model** (per `TEAM_WORKING_AGREEMENT.md §4.11`): no referral/affiliate fees; margin is operational only.
 - Promo/coupon stacking rules unchanged (promo + coupon never stack).
+
+### 2.7 All-Inclusive Door-to-Door Corridor Transport (Mandatory)
+
+**Every One-Click Corridor Bundle automatically includes private door-to-door transport — guests never arrange separate transport outside BaliWild.**
+
+#### 2.7.1 Seamless Door-to-Door Rule
+
+- **Pickup:** Private hotel/villa pickup at the guest's stay origin.
+- **En-route transfers:** All transfers between bundled stops within the day loop.
+- **Drop-off:** Final return to the guest's stay origin.
+- **Zero external transport needed:** The bundle is fully self-contained; no separate taxi, ride-hailing, or rental car required.
+
+#### 2.7.2 Single-Loop Corridor Efficiency
+
+- Instead of charging duplicate round-trip transfers per activity, the bundle engine prices **1 unified corridor vehicle + licensed local driver** for the day's entire sequence.
+- The route follows a **nearest-to-farthest loop** within the selected Bali corridor, returning smoothly along the same corridor to the guest's stay zone (no mid-loop return to origin).
+- This eliminates redundant transfer legs and reduces both cost and travel fatigue.
+
+#### 2.7.3 Pax-Aware Vehicle Sizing
+
+The bundled transport leg is automatically sized by total party size (`adults + children`):
+
+| Party Size | Vehicle Allocation | Example Class |
+|---|---|---|
+| 1–5 guests | 1 Private MPV | Toyota Xenia / Avanza class |
+| 6–12 guests | 1 Private Mini-Bus | Toyota HiAce class |
+| 13+ guests | Multi-Vehicle Fleet Allocation | Multiple MPVs / Mini-Buses |
+
+#### 2.7.4 Origin-Zone Distance Tier Pricing
+
+Pickup/drop-off distance tiers are computed from the guest's **Stay Origin Zone** (South / Central / East / North / West) to the target corridor:
+
+- Each corridor pair has a defined distance tier (e.g., South→Central, South→East).
+- The transport quote = base vehicle rate (by vehicle class) + distance tier surcharge (by origin→corridor pair).
+- Pricing is 100% transparent at checkout — no hidden surcharges.
+
+#### 2.7.5 Vendor Masking
+
+- All vehicles and drivers are presented seamlessly as **BaliWild Private Chauffeur & Transport** under PT Natayana Bali Tours.
+- **Never expose** subcontractor/partner identities on: itinerary pages, transport cards, checkout, confirmations, or driver manifests shown to the guest.
+- Internal driver manifests use BaliWild branding; partners receive only date/slot/pax/meeting point/notes.
 
 ---
 
@@ -189,14 +231,17 @@ The following are **planned** schema additions for Gate 2. They MUST NOT be crea
 |---|---|---|
 | `Corridor` | The 5 geographic corridors | `id`, `name`, `slug`, `zones` (Json) |
 | `CorridorTravelTime` | Travel-time matrix | `fromCorridorId`, `toCorridorId`, `vehicleClass`, `minutes` |
+| `CorridorDistanceTier` | Origin-zone to corridor pricing | `fromCorridorId`, `toCorridorId`, `tier`, `surchargeIdr` |
 | `Itinerary` | A generated plan | `id`, `stayCorridorId`, `durationDays`, `groupProfile` (Json), `pace`, `interests` (Json), `status` |
-| `ItineraryDay` | One day loop | `itineraryId`, `dayIndex`, `corridorId`, `items` (Json), `travelMinutes` |
+| `ItineraryDay` | One day loop | `itineraryId`, `dayIndex`, `corridorId`, `items` (Json), `travelMinutes`, `transportVehicleClass`, `transportQuoteIdr` |
 | `ItineraryItem` | One item in a day | `dayId`, `itemType` (ADVENTURE/EXPERIENCE/WELLNESS/TRANSPORT), `ventureId`, `variantId`, `travelMinutesFromPrev` |
 
 **Rules:**
 - Additive, idempotent migrations only.
 - `Venture.corridor` field added in Gate 1 (taggable, nullable for pre-Gate-1 listings).
 - No itinerary model references vendor identity in any public-facing field.
+- `ItineraryDay.transportVehicleClass` is derived from party size (`MPV` / `MINI_BUS` / `MULTI_VEHICLE`) per §2.7.3.
+- `ItineraryDay.transportQuoteIdr` is computed server-side via `computeQuote` + `CorridorDistanceTier` per §2.7.4.
 
 ---
 
@@ -223,9 +268,12 @@ This blueprint is docs-only. For the future Gate 2 implementation, DoD includes:
 - [ ] `npm run lint`, `npm run typecheck`, `npm test` all pass
 - [ ] Corridor travel-time matrix validated against real drive times
 - [ ] Anti-zigzag: no day loop returns to stay zone mid-loop
+- [ ] All-inclusive transport: every bundle includes door-to-door pickup, en-route transfers, and drop-off
+- [ ] Pax-aware vehicle sizing: 1–5 MPV, 6–12 Mini-Bus, 13+ Multi-Vehicle
+- [ ] Origin-zone distance tier pricing: transparent, no hidden surcharges
 - [ ] Age rules enforced (`6–65` default, per-product override)
 - [ ] Multi-pax waiver enforced before first activity
-- [ ] Vendor masking audit: zero subcontractor names in any itinerary surface
+- [ ] Vendor masking audit: zero subcontractor names in any itinerary or transport surface
 - [ ] Zero-commission: no commission/payout fields
 - [ ] Mobile-first at 390px
 - [ ] Itinerary pages noindex until public launch
@@ -257,3 +305,4 @@ This blueprint is docs-only. For the future Gate 2 implementation, DoD includes:
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-12-06 | Initial locked blueprint — CTO official decision |
+| 1.1.0 | 2026-12-06 | Added mandatory All-Inclusive Door-to-Door Corridor Transport (§2.7): single-loop efficiency, pax-aware vehicle sizing, origin-zone distance tier pricing, vendor-masked BaliWild Private Chauffeur & Transport |
