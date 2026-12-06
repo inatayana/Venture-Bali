@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Car, Clock, MessageCircle, Search, SearchX, Users, X } from 'lucide-react';
+import { Car, Clock, MessageCircle, SearchX, Users, X } from 'lucide-react';
 import { VentureCard } from '@/components/ui';
 import { brandWhatsappUrl } from '@/lib/brand';
 import { filterCatalogue } from '@/lib/filterCatalogue';
@@ -43,10 +43,8 @@ const pillBase =
  */
 export function ExperiencesCatalogue({
   ventures,
-  query,
   sort,
   sortUrls,
-  category,
   popularCategoryLinks,
 }: ExperiencesCatalogueProps) {
   const filters = useExploreFilters();
@@ -161,30 +159,10 @@ export function ExperiencesCatalogue({
   return (
     <>
       {/* Controls keep a generous gap before the grid so cards never crowd them. */}
-      <div className="mb-6 md:mb-8">
+      <div className="mb-4 md:mb-6">
         {/* One utility bar: one search entry (mobile), one filter entry, one sort. */}
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-1 flex-wrap items-center gap-2 md:min-w-0">
-            <form action="/experiences" method="get" role="search" className="relative w-full md:hidden">
-              <label htmlFor="experiences-search" className="sr-only">
-                Search adventures
-              </label>
-              {category && <input type="hidden" name="category" value={category} />}
-              {sort !== 'popular' && <input type="hidden" name="sort" value={sort} />}
-              <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400"
-                aria-hidden="true"
-              />
-              <input
-                id="experiences-search"
-                name="q"
-                type="search"
-                defaultValue={query}
-                placeholder="Search ATV, rafting, tubing..."
-                className="h-10 w-full rounded-full border border-neutral-200 bg-white pl-9 pr-4 text-sm text-neutral-900 placeholder-neutral-400 focus:border-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-ink/20 dark:border-white/10 dark:bg-neutral-900 dark:text-white"
-              />
-            </form>
-
+          <div className="no-scrollbar flex flex-1 flex-nowrap items-center gap-2 overflow-x-auto md:min-w-0 md:flex-wrap md:overflow-visible">
             <FiltersTriggerButton
               activeCount={activeCount}
               open={filters.filterSheetOpen}

@@ -20,7 +20,7 @@ function makeVentures(n: number): VentureItem[] {
       promoPriceIdr: null,
       isAvailable: true,
       imageUrl: '/images/atv-ubud.svg',
-    } as VentureItem)
+    } as unknown as VentureItem)
   );
 }
 
