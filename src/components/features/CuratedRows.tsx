@@ -7,9 +7,9 @@ import { isSlotBookable } from '@/lib/pricing';
 import { cn } from '@/utils/cn';
 import type { VentureItem } from '@/types/venture';
 
-/** Card width per breakpoint: mobile peek (~2 full + 1 peek) up to 6-up on xl. */
+/** Card width per breakpoint: mobile peek up to 4-up on desktop (never 5–6). */
 const CARD_WIDTH =
-  'w-[44vw] sm:w-[calc((100%-1rem)/2)] md:w-[calc((100%-3rem)/4)] lg:w-[calc((100%-4rem)/5)] xl:w-[calc((100%-5rem)/6)]';
+  'w-[44vw] sm:w-[calc((100%-1rem)/2)] md:w-[calc((100%-3rem)/4)] lg:w-[calc((100%-3rem)/4)] xl:w-[calc((100%-3rem)/4)]';
 
 const scrollbarHidden =
   '[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden';

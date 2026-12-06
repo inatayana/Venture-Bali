@@ -6,17 +6,20 @@ import { prisma } from '@/lib/prisma';
 import { GlobalDesktopHeader } from '@/components/layout/GlobalDesktopHeader';
 import { DesktopBreadcrumb } from '@/components/layout/DesktopBreadcrumb';
 import { ExploreSpecControls } from '@/components/features/ExploreSpecControls';
+import { ExploreControlBar } from '@/components/features/ExploreControlBar';
 import { VentureExplorer } from '@/components/features/VentureExplorer';
 import { ExploreFiltersProvider } from '@/components/features/ExploreFiltersProvider';
 import { CATEGORY_REGISTRY } from '@/lib/taxonomy';
+import { coverForCategory } from '@/lib/coverImage';
 import { toVentureItem, ventureWithRelations } from '@/lib/ventureMapper';
 import type { VentureItem } from '@/types/venture';
 
 /**
- * Explore — the App Shell's discovery destination. Curated discovery by area &
- * mood: a compact header, four visual region cards, then the quick-filterable
- * 4-column catalogue. Deliberately kept out of the index because /experiences is
- * the canonical SEO catalogue.
+ * Explore — curated discovery by area & mood. Strict mobile hierarchy:
+ *   1. sticky search + category header (top-0)
+ *   2. horizontal region slider (4-grid on desktop)
+ *   3. "Book Today, Go Today" carousel + quick-filter grid
+ * Kept out of the index because /experiences is the canonical SEO catalogue.
  */
 export const metadata: Metadata = {
   title: 'Explore Bali Adventures | BaliWild',
@@ -27,10 +30,10 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 const REGIONS = [
-  { name: 'Ubud & Gianyar', query: 'Ubud', image: '/images/bali-wild-jambe2.jpg' },
-  { name: 'Mount Batur & Kintamani', query: 'Batur', image: '/images/hero-bali.jpg' },
-  { name: 'Nusa Penida & Lembongan', query: 'Nusa Penida', image: '/images/bali-wild-adv-tubing-1.jpg' },
-  { name: 'Nusa Dua & South Bali', query: 'Nusa Dua', image: '/images/bali-wild-adv-tubing-3.jpg' },
+  { name: 'Ubud & Gianyar', query: 'Ubud', category: 'ATV' },
+  { name: 'Mount Batur & Kintamani', query: 'Batur', category: 'Trekking' },
+  { name: 'Nusa Penida & Lembongan', query: 'Nusa Penida', category: 'Snorkeling' },
+  { name: 'Nusa Dua & South Bali', query: 'Nusa Dua', category: 'Water Sports' },
 ] as const;
 
 export default async function ExplorePage() {
@@ -56,53 +59,60 @@ export default async function ExplorePage() {
       <GlobalDesktopHeader />
       <DesktopBreadcrumb label="Explore" />
 
-      {/* Compact editorial header */}
-      <section className="mx-auto max-w-[1440px] px-4 pb-2 pt-4 sm:px-6 md:pt-6 lg:px-10">
-        <h1 className="font-heading text-2xl font-bold tracking-tight text-neutral-900 dark:text-white md:text-3xl">
-          Explore Bali Adventures
-        </h1>
-        <p className="mt-1 max-w-2xl text-sm text-neutral-600 dark:text-neutral-400">
-          Not sure where to start? Browse by area and mood, then filter the full catalogue below.
-        </p>
-      </section>
-
-      {/* Browse by Bali region — 4 visual cards */}
-      <section
-        aria-label="Browse by region"
-        className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-10"
-      >
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {REGIONS.map((region) => (
-            <Link
-              key={region.name}
-              href={`/experiences?q=${encodeURIComponent(region.query)}`}
-              className="group relative block aspect-[4/3] overflow-hidden rounded-2xl border border-border/60"
-            >
-              <Image
-                src={region.image}
-                alt={region.name}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent"
-              />
-              <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 p-4 text-sm font-bold text-white">
-                <MapPin className="h-4 w-4 text-brand" aria-hidden="true" />
-                {region.name}
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <ExploreFiltersProvider syncUrl>
+        {/* 1. Sticky header — mobile search/category bar + desktop category bar */}
+        <ExploreControlBar showBack />
         <ExploreSpecControls />
 
-        {/* Quick-filterable discovery grid */}
-        <section className="container mx-auto px-4 pb-12">
+        {/* Compact page header (desktop; mobile chrome already shows the search bar) */}
+        <section className="mx-auto hidden max-w-[1440px] px-4 pt-6 sm:px-6 md:block lg:px-10">
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-neutral-900 dark:text-white md:text-3xl">
+            Explore Bali Adventures
+          </h1>
+          <p className="mt-1 max-w-2xl text-sm text-neutral-600 dark:text-neutral-400">
+            Not sure where to start? Browse by area and mood, then filter the full catalogue below.
+          </p>
+        </section>
+
+        {/* 2. Explore by Bali Region — horizontal slider on mobile, 4-grid on desktop */}
+        <section
+          aria-label="Explore by Bali Region"
+          className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-10"
+        >
+          <h2 className="mb-3 font-heading text-lg font-bold text-neutral-900 dark:text-white">
+            Explore by Bali Region
+          </h2>
+          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0">
+            {REGIONS.map((region) => (
+              <Link
+                key={region.name}
+                href={`/experiences?q=${encodeURIComponent(region.query)}`}
+                className="group relative block w-[240px] shrink-0 snap-start overflow-hidden rounded-xl border border-border/60 lg:w-auto"
+              >
+                <div className="relative aspect-[16/10] lg:aspect-[4/3]">
+                  <Image
+                    src={coverForCategory(region.category)}
+                    alt={region.name}
+                    fill
+                    sizes="(max-width: 1024px) 240px, 25vw"
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 p-3 text-sm font-bold text-white">
+                    <MapPin className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                    <span className="line-clamp-1">{region.name}</span>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* 3. Book Today, Go Today carousel + quick-filter discovery grid */}
+        <section className="container mx-auto px-4 pb-12 pt-4">
           <h2 className="sr-only">All adventures</h2>
           {source === 'fallback' ? (
             <p className="py-8 text-center text-sm text-neutral-600" role="status">
@@ -123,7 +133,7 @@ export default async function ExplorePage() {
               <p className="mb-4 hidden text-sm text-neutral-600 md:block">
                 {ventures.length} curated adventures across {categories.length} categories.
               </p>
-              <VentureExplorer ventures={ventures} mode="explore" />
+              <VentureExplorer ventures={ventures} mode="explore" hideControlBar />
             </>
           )}
         </section>

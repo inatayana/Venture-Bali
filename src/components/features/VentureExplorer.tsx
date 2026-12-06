@@ -31,13 +31,15 @@ export interface VentureExplorerProps {
    * results to a mobile split-card list (State 4).
    */
   mode?: 'default' | 'explore';
+  /** Skip the internal mobile control bar (the page renders its own sticky header). */
+  hideControlBar?: boolean;
 }
 
 /**
  * Catalogue browser â€” search, category filter and sorting.
  * Receives already-loaded ventures so the page itself stays a server component.
  */
-export function VentureExplorer({ ventures, mode = 'default' }: VentureExplorerProps) {
+export function VentureExplorer({ ventures, mode = 'default', hideControlBar = false }: VentureExplorerProps) {
   // Search filters are shared with the hero search via context; the curated
   // catalogue filters (category, sort, logistics toggles) are shared with the
   // mobile header chrome via ExploreFiltersContext.
@@ -191,7 +193,7 @@ export function VentureExplorer({ ventures, mode = 'default' }: VentureExplorerP
       )}
     >
       {/* Unified control bar (shared with the homepage mobile chrome) */}
-      <ExploreControlBar showBack={mode === 'explore'} />
+      {!hideControlBar && <ExploreControlBar showBack={mode === 'explore'} />}
 
       {/* Homepage curated catalogue: rows → guarantee banner → section 5 heading */}
       {mode === 'default' && isDefaultExploreView && (

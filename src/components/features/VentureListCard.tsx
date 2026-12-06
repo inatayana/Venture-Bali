@@ -7,6 +7,7 @@ import { cn } from '@/utils/cn';
 import { formatPrice } from '@/lib/i18n';
 import { useWishlist, toWishlistDraft } from '@/store/wishlistStore';
 import { friendlyBadge } from '@/components/ui/VentureCard';
+import { resolveCover } from '@/lib/coverImage';
 
 export interface VentureListCardProps {
   venture: VentureItem;
@@ -43,7 +44,7 @@ export function VentureListCard({ venture, href, className }: VentureListCardPro
         >
           <div className="relative aspect-square w-full">
             <Image
-              src={venture.imageUrl}
+              src={resolveCover(venture.imageUrl, venture.category)}
               alt={venture.title}
               fill
               sizes="120px"

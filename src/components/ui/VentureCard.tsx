@@ -1,29 +1,22 @@
 'use client';
 
-import { Star, Clock, CheckCircle, RefreshCw, Heart, Mountain } from 'lucide-react';
+import { Star, Clock, CheckCircle, RefreshCw, Heart } from 'lucide-react';
 import Image from 'next/image';
 import type { VentureItem } from '@/types/venture';
 import { cn } from '@/utils/cn';
 import { formatPrice } from '@/lib/i18n';
+import { resolveCover } from '@/lib/coverImage';
 import { PriceApprox } from '@/components/currency/PriceApprox';
 import { useWishlist, toWishlistDraft } from '@/store/wishlistStore';
 import { useState } from 'react';
 
-/** Local SVG covers are already vector — serve them directly instead of through
- *  the image optimiser, which avoids optimiser failures on illustration assets. */
-function isLocalSvg(url: string): boolean {
-  return url.startsWith('/') && url.toLowerCase().endsWith('.svg');
-}
-
-/** Clean, on-brand fallback when a product cover cannot be loaded. */
-function CoverFallback({ category, compact = false }: { category: string; compact?: boolean }) {
+/** Neutral surface shown only if a real cover photo fails to load. */
+function CoverFallback({ compact = false }: { category?: string; compact?: boolean }) {
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-amber-700 via-amber-600 to-[#7C2D12] text-white">
-      <Mountain className={compact ? 'h-7 w-7 text-white/80' : 'h-10 w-10 text-white/80'} aria-hidden="true" />
-      <span className={`font-semibold uppercase tracking-wider text-white/90 ${compact ? 'text-[10px]' : 'text-[11px]'}`}>
-        {category || 'Bali Adventure'}
-      </span>
-    </div>
+    <div
+      aria-hidden="true"
+      className={cn('absolute inset-0 bg-neutral-200 dark:bg-neutral-800', compact && 'rounded-2xl')}
+    />
   );
 }
 
@@ -54,6 +47,8 @@ export function VentureCard({
   const originalPrice = hasPromo ? venture.listPriceIdr : venture.priceIdr;
   // TypeScript narrowing: when hasPromo is true, promoPriceIdr is number (not null)
   const salePrice: number = hasPromo ? (venture.promoPriceIdr as number) : venture.priceIdr;
+  // Real operator photo → category photo → default (never an SVG demo cover).
+  const cover = resolveCover(venture.imageUrl, venture.category);
 
   const handleWishlist = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -128,12 +123,11 @@ export function VentureCard({
         <div className="overflow-hidden rounded-2xl bg-gray-200">
           <div className="relative aspect-square w-full h-full">
             <Image
-              src={venture.imageUrl}
+              src={cover}
               alt={venture.title}
               fill
               sizes="124px"
               loading={eager ? 'eager' : 'lazy'}
-              unoptimized={isLocalSvg(venture.imageUrl)}
               className="object-cover"
               onError={() => setImageError(true)}
             />
@@ -178,12 +172,11 @@ export function VentureCard({
     <>
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-200">
         <Image
-          src={venture.imageUrl}
+          src={cover}
           alt={venture.title}
           fill
           sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
           loading={eager ? 'eager' : 'lazy'}
-          unoptimized={isLocalSvg(venture.imageUrl)}
           className="object-cover transition-transform duration-300 group-hover:scale-105"
           onError={() => setImageError(true)}
         />
