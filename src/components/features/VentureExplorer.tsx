@@ -33,13 +33,20 @@ export interface VentureExplorerProps {
   mode?: 'default' | 'explore';
   /** Skip the internal mobile control bar (the page renders its own sticky header). */
   hideControlBar?: boolean;
+  /** Show the curated "Book Today" rows in the default view (home keeps them). */
+  showCurated?: boolean;
 }
 
 /**
  * Catalogue browser â€” search, category filter and sorting.
  * Receives already-loaded ventures so the page itself stays a server component.
  */
-export function VentureExplorer({ ventures, mode = 'default', hideControlBar = false }: VentureExplorerProps) {
+export function VentureExplorer({
+  ventures,
+  mode = 'default',
+  hideControlBar = false,
+  showCurated = true,
+}: VentureExplorerProps) {
   // Search filters are shared with the hero search via context; the curated
   // catalogue filters (category, sort, logistics toggles) are shared with the
   // mobile header chrome via ExploreFiltersContext.
@@ -275,7 +282,7 @@ export function VentureExplorer({ ventures, mode = 'default', hideControlBar = f
       </div>
 
       {/* Results */}
-      {mode === 'explore' && isDefaultExploreView ? (
+      {mode === 'explore' && isDefaultExploreView && showCurated ? (
         <>
           {/* Mobile: vertical list of split cards (default browse) */}
           <div className="flex flex-col gap-4 pb-2 pt-1 md:hidden">

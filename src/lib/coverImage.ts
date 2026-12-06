@@ -13,11 +13,11 @@ export const CATEGORY_COVERS: Record<string, string> = {
   Rafting: '/images/bali-wild-adv-tubing-1.jpg',
   Tubing: '/images/bali-wild-adv-tubing-2.jpg',
   Cycling: '/images/bali-wild-jambe5.jpg',
-  Trekking: '/images/bali-wild-jambe4.jpg',
+  Trekking: '/images/hero-bali.jpg',
   'Water Sports': '/images/bali-wild-adv-tubing-3.jpg',
-  Snorkeling: '/images/hero-bali.jpg',
+  Snorkeling: '/images/bali-wild-adv-tubing-4.jpg',
   Canyoning: '/images/bali-wild-jambe3.jpg',
-  Combo: '/images/bali-wild-adv-tubing-4.jpg',
+  Combo: '/images/bali-wild-adv-tubing-5.jpg',
 };
 
 export const DEFAULT_COVER = '/images/hero-bali.jpg';

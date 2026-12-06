@@ -54,10 +54,6 @@ export function VentureListCard({ venture, href, className }: VentureListCardPro
               <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-red-600 shadow-sm backdrop-blur">
                 Sold Out
               </span>
-            ) : venture.badge ? (
-              <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2.5 py-1 text-xs font-semibold text-neutral-800 shadow-sm backdrop-blur">
-                {friendlyBadge(venture.badge)}
-              </span>
             ) : null}
           </div>
         </a>
@@ -77,6 +73,13 @@ export function VentureListCard({ venture, href, className }: VentureListCardPro
 
       {/* Content — flex column (spec) */}
       <a href={destination} className="flex flex-col flex-1 min-w-0 gap-4 py-1">
+        {/* Highlight eyebrow (moved off the thumbnail so it never hits the heart) */}
+        {venture.badge ? (
+          <p className="text-[11px] font-bold uppercase tracking-wider text-brand">
+            {friendlyBadge(venture.badge)}
+          </p>
+        ) : null}
+
         {/* Row 1 — title */}
         <h3 className="line-clamp-2 text-[15px] font-semibold leading-snug text-neutral-900 dark:text-white">
           {venture.title}
@@ -87,19 +90,15 @@ export function VentureListCard({ venture, href, className }: VentureListCardPro
           {venture.category} · {venture.durationHours} hours
         </p>
 
-        {/* Row 3 — rating */}
-        <p className="text-xs font-medium text-neutral-800 dark:text-neutral-200 mt-0.5 flex items-center gap-1">
-          <Star className="h-3 w-3 fill-brand text-brand-ink dark:text-brand" aria-hidden="true" />
-          {venture.reviewCount > 0 ? (
-            <>
-              <span>{venture.rating.toFixed(1)}</span>
-              <span aria-hidden="true">·</span>
-              <span>{venture.reviewCount} reviews</span>
-            </>
-          ) : (
-            <span>★ New</span>
-          )}
-        </p>
+        {/* Row 3 — rating (only when real verified reviews exist) */}
+        {venture.reviewCount > 0 && (
+          <p className="text-xs font-medium text-neutral-800 dark:text-neutral-200 mt-0.5 flex items-center gap-1">
+            <Star className="h-3 w-3 fill-brand text-brand-ink dark:text-brand" aria-hidden="true" />
+            <span>{venture.rating.toFixed(1)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{venture.reviewCount} reviews</span>
+          </p>
+        )}
 
         {/* Row 4 — price */}
         <p className="text-xs text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed">

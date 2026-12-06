@@ -31,8 +31,7 @@ export function BottomNavigation() {
       className={cn(
         'fixed inset-x-0 bottom-0 z-[45] md:hidden',
         'flex h-16 items-center justify-around',
-        'bg-white/95 backdrop-blur-sm border-t border-neutral-200',
-        'dark:bg-neutral-950/95 dark:border-white/10',
+        'bg-background border-t border-border',
         'pb-safe',
         'transition-transform duration-300 ease-out',
         'transform translate-y-0'

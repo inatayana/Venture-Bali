@@ -235,7 +235,7 @@ export function VentureCard({
         )}
 
         {/* One price line: IDR is authoritative, USD is display-only. */}
-        <div className="mt-auto flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 pt-3">
+        <div className="mt-auto flex min-h-[1.25rem] flex-nowrap items-baseline gap-x-1.5 overflow-hidden pt-3 whitespace-nowrap">
           <span className="text-xs text-muted-foreground">From</span>
           {hasPromo && (
             <span className="text-xs font-medium tabular-nums text-red-500 line-through dark:text-red-400">

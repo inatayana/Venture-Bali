@@ -83,31 +83,37 @@ export default async function ExplorePage() {
             Explore by Bali Region
           </h2>
           <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:px-0">
-            {REGIONS.map((region) => (
-              <Link
-                key={region.name}
-                href={`/experiences?q=${encodeURIComponent(region.query)}`}
-                className="group relative block w-[240px] shrink-0 snap-start overflow-hidden rounded-xl border border-border/60 lg:w-auto"
-              >
-                <div className="relative aspect-[16/10] lg:aspect-[4/3]">
-                  <Image
-                    src={coverForCategory(region.category)}
-                    alt={region.name}
-                    fill
-                    sizes="(max-width: 1024px) 240px, 25vw"
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 p-3 text-sm font-bold text-white">
-                    <MapPin className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
-                    <span className="line-clamp-1">{region.name}</span>
+            {REGIONS.map((region) => {
+              const count = ventures.filter((v) => v.category === region.category).length;
+              return (
+                <Link
+                  key={region.name}
+                  href={`/experiences?q=${encodeURIComponent(region.query)}`}
+                  className="group relative block w-[240px] shrink-0 snap-start overflow-hidden rounded-xl border border-border/60 ring-1 ring-transparent transition-shadow hover:ring-brand/60 active:ring-2 active:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:w-auto"
+                >
+                  <div className="relative aspect-[16/10] lg:aspect-[4/3]">
+                    <Image
+                      src={coverForCategory(region.category)}
+                      alt={region.name}
+                      fill
+                      sizes="(max-width: 1024px) 240px, 25vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent"
+                    />
+                    <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-0.5 text-[11px] font-bold text-neutral-800 shadow-sm backdrop-blur">
+                      {count} {count === 1 ? 'adventure' : 'adventures'}
+                    </span>
+                    <div className="absolute inset-x-0 bottom-0 flex items-center gap-1.5 p-3 text-sm font-bold text-white">
+                      <MapPin className="h-4 w-4 shrink-0 text-brand" aria-hidden="true" />
+                      <span className="line-clamp-1">{region.name}</span>
+                    </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         </section>
 
@@ -133,7 +139,7 @@ export default async function ExplorePage() {
               <p className="mb-4 hidden text-sm text-neutral-600 md:block">
                 {ventures.length} curated adventures across {categories.length} categories.
               </p>
-              <VentureExplorer ventures={ventures} mode="explore" hideControlBar />
+              <VentureExplorer ventures={ventures} mode="explore" hideControlBar showCurated={false} />
             </>
           )}
         </section>

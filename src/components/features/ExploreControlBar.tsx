@@ -9,6 +9,7 @@ import { CATEGORY_REGISTRY, type MegaCategorySlug } from '@/lib/taxonomy';
 import { ExploreSearchOverlay } from '@/components/features/ExploreSearchOverlay';
 import { CatalogueFilterSheet } from '@/components/features/CatalogueFilterSheet';
 import { useExploreFilters } from '@/components/features/ExploreFiltersProvider';
+import { cn } from '@/utils/cn';
 
 export function ExploreControlBar({ showBack = true }: { showBack?: boolean }) {
   const [searchOpen, setSearchOpen] = useState(false);
@@ -53,20 +54,36 @@ export function ExploreControlBar({ showBack = true }: { showBack?: boolean }) {
               )}
             </button>
           </div>
-          {/* Baris 2 — compact category pill strip */}
-          <CategoryChips
-            selected={selectedSlug ? [selectedSlug] : []}
-            onChange={(slugs) => {
-              const slug = slugs[slugs.length - 1] ?? null;
-              const short = CATEGORY_REGISTRY.find((c) => c.slug === slug)?.short ?? null;
-              setSelectedCategory(short);
-            }}
-            multiSelect={false}
-            variant="chips"
-            maxVisible={5}
-            ariaLabel="Filter adventures"
-            className="gap-2 pb-2 -mb-2 pr-2 scrollbar-hide"
-          />
+          {/* Baris 2 — compact category pill strip (All first, monochrome, no emoji) */}
+          <div className="flex items-center gap-2 pb-2 -mb-2 pr-2">
+            <button
+              type="button"
+              onClick={() => setSelectedCategory(null)}
+              aria-pressed={selectedCategory === null}
+              className={cn(
+                'shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors',
+                selectedCategory === null
+                  ? 'border-brand-ink bg-brand-ink text-brand'
+                  : 'border-neutral-200 bg-white text-neutral-700 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-300'
+              )}
+            >
+              All
+            </button>
+            <CategoryChips
+              selected={selectedSlug ? [selectedSlug] : []}
+              onChange={(slugs) => {
+                const slug = slugs[slugs.length - 1] ?? null;
+                const short = CATEGORY_REGISTRY.find((c) => c.slug === slug)?.short ?? null;
+                setSelectedCategory(short);
+              }}
+              multiSelect={false}
+              variant="chips"
+              showEmoji={false}
+              maxVisible={5}
+              ariaLabel="Filter adventures"
+              className="min-w-0 flex-1 gap-2 pb-0 -mb-0 pr-0"
+            />
+          </div>
           {/* Desktop pills (hidden on mobile, use the baris 2 strip above) */}
           <div className="hidden md:flex px-4 pb-2">
             <ExploreFilterPills
