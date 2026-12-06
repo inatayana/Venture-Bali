@@ -287,14 +287,14 @@ export function HomeCatalogue({
               ))}
             </div>
 
-            {/* Mobile: full-width cards (same as /experiences) */}
+            {/* Mobile: compact horizontal split cards (fast scanning) */}
             <div className="flex flex-col gap-4 md:hidden">
               {visibleVentures.map((venture) => (
                 <VentureCard
                   key={venture.id}
                   venture={venture}
                   href={`/experiences/${venture.id}/${venture.slug}`}
-                  variant="vertical"
+                  variant="compact"
                 />
               ))}
             </div>

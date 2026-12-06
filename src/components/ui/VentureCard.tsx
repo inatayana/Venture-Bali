@@ -34,7 +34,7 @@ export interface VentureCardProps {
   onSelect?: (ventureId: string) => void;
   href?: string;
   className?: string;
-  variant?: 'vertical' | 'horizontal';
+  variant?: 'compact' | 'immersive' | 'vertical' | 'horizontal';
   /** Load this card's image immediately; otherwise Next/Image lazy-loads it. */
   eager?: boolean;
 }
@@ -44,9 +44,10 @@ export function VentureCard({
   onSelect,
   href,
   className,
-  variant = 'vertical',
+  variant = 'immersive',
   eager = false,
 }: VentureCardProps) {
+  const isCompact = variant === 'compact' || variant === 'horizontal';
   const wishlisted = useWishlist((state) => state.items.some((item) => item.id === venture.id));
   const toggleWishlist = useWishlist((state) => state.toggle);
   const [imageError, setImageError] = useState(false);
@@ -82,27 +83,32 @@ export function VentureCard({
   // Horizontal variant content (for mobile list view in Section 3) - Airbnb-style split card
   const horizontalCardBody = (
     <>
-      {/* Row 1 — title */}
-      <h3 className="line-clamp-2 min-h-[2.5rem] text-[15px] font-semibold leading-snug text-foreground">
+      {/* Highlight eyebrow (moved off the thumbnail so it never collides with the heart) */}
+      {venture.badge ? (
+        <p className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-[#FACC15]">
+          {friendlyBadge(venture.badge)}
+        </p>
+      ) : null}
+
+      {/* Title */}
+      <h3 className="line-clamp-2 text-[15px] font-bold leading-snug text-foreground">
         {venture.title}
       </h3>
 
-      {/* Row 2 — category & duration */}
-      <p className="mt-0.5 text-xs text-muted-foreground dark:text-neutral-400">
+      {/* Category & duration */}
+      <p className="mt-0.5 text-xs text-muted-foreground">
         {venture.category} · {venture.durationHours} hours
       </p>
 
-      {/* Row 3 — rating & reviews */}
-      <p className="mt-1 flex items-center gap-1 text-xs text-foreground/90 dark:text-neutral-200">
-        <Star className="h-3 w-3 fill-brand text-brand-ink dark:text-brand" aria-hidden="true" />
-        <span className="font-semibold">{venture.rating.toFixed(1)}</span>
-        <span aria-hidden="true">·</span>
-        <span>
-          {venture.reviewCount > 0
-            ? `${venture.reviewCount} reviews`
-            : '★ New'}
-        </span>
-      </p>
+      {/* Rating — ONLY when real verified reviews exist (no '★ New') */}
+      {venture.reviewCount > 0 && (
+        <p className="mt-1 flex items-center gap-1 text-xs text-foreground/90">
+          <Star className="h-3 w-3 fill-brand text-brand-ink dark:text-brand" aria-hidden="true" />
+          <span className="font-semibold">{venture.rating.toFixed(1)}</span>
+          <span aria-hidden="true">·</span>
+          <span>{venture.reviewCount} reviews</span>
+        </p>
+      )}
 
       {/* Row 4 — price (compact 1-line: From + strikethrough + sale price + /guest) */}
       <div className="mt-1 flex items-baseline gap-1 text-xs leading-4 min-h-[16px] flex-wrap">
@@ -144,10 +150,6 @@ export function VentureCard({
             {!imageError && !venture.isAvailable ? (
               <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-red-600 shadow-sm backdrop-blur">
                 Sold Out
-              </span>
-            ) : !imageError && venture.badge ? (
-              <span className="absolute left-2 top-2 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-neutral-800 shadow-sm backdrop-blur">
-                {friendlyBadge(venture.badge)}
               </span>
             ) : imageError ? (
               <CoverFallback category={venture.category} compact />
@@ -274,12 +276,12 @@ export function VentureCard({
     </>
   );
 
-  const cardContent = variant === 'horizontal' ? horizontalContent : content;
+  const cardContent = isCompact ? horizontalContent : content;
   const cardClassName = cn(
     'relative',
-    variant === 'horizontal'
-      ? 'flex gap-3.5 h-full items-stretch rounded-2xl bg-white p-2 shadow-sm ring-1 ring-neutral-100 transition-shadow hover:shadow-md dark:bg-neutral-900 dark:ring-white/10'
-      : 'group overflow-hidden rounded-2xl bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl h-full flex flex-col dark:bg-card dark:ring-1 dark:ring-border',
+    isCompact
+      ? 'flex gap-3.5 h-full items-stretch rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] p-3 transition-shadow hover:shadow-md dark:border-[#2E3440] dark:bg-[#181B20]'
+      : 'group overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#FFFFFF] h-full flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-[#2E3440] dark:bg-[#181B20]',
     className
   );
 

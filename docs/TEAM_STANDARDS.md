@@ -24,6 +24,12 @@
 - Rating row **omitted** when `reviewCount === 0` (no `☆ ★ New`). Single-baseline IDR/USD price row.
 - Mobile thumbnails: only the wishlist heart; highlight tags render as an eyebrow above the title.
 
+## 5. Unified `<VentureCard />` (2-variant lock)
+- ONE component: `src/components/ui/VentureCard.tsx` (legacy `VentureListCard` deprecated).
+- `variant="compact"` — mobile-only horizontal split (gallery `120×128` left + details right). Used on Home (`/`) under “Explore All Guided Adventures”, Wishlists, Recently Viewed. Heart-only on the thumbnail; highlight label as an eyebrow above the title; rating line only when `reviewCount > 0`.
+- `variant="immersive"` — `4:3` photo on top + full details. Used on `/experiences`, `/explore`, and every desktop grid (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6`) across `/`, `/explore`, `/experiences`, `/activities/[category]`, `/blog`.
+- Surfaces: Light `bg-[#FFFFFF] border-[#E5E7EB]`; Dark `bg-[#181B20] border-[#2E3440]`; trust chips emerald dual-theme.
+
 ## 4. Definition of Done
 - `npm run typecheck` and `npm run lint` → **0 errors**.
 - Relevant Jest suites pass.
