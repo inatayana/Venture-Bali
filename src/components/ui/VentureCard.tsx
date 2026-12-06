@@ -20,6 +20,15 @@ function CoverFallback({ compact = false }: { category?: string; compact?: boole
   );
 }
 
+/** Clean a malformed location string (e.g. "Bali & Spa & Sp...") to a short place. */
+function cleanLocation(loc?: string | null, category?: string | null): string {
+  const raw = (loc ?? '').trim();
+  if (!raw) return category?.trim() || 'Bali';
+  const first = raw.split('&')[0].trim();
+  if (first && first.length <= 40 && !/spa/i.test(first)) return first;
+  return category?.trim() || 'Bali';
+}
+
 export interface VentureCardProps {
   venture: VentureItem;
   onSelect?: (ventureId: string) => void;
@@ -49,6 +58,7 @@ export function VentureCard({
   const salePrice: number = hasPromo ? (venture.promoPriceIdr as number) : venture.priceIdr;
   // Real operator photo → category photo → default (never an SVG demo cover).
   const cover = resolveCover(venture.imageUrl, venture.category);
+  const location = cleanLocation(venture.location, venture.category);
 
   const handleWishlist = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
@@ -215,7 +225,7 @@ export function VentureCard({
         <div className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
           <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="line-clamp-1">
-            {venture.durationHours}h · {venture.location} ·{' '}
+            {venture.durationHours}h · {location} ·{' '}
             {venture.difficulty.charAt(0)}
             {venture.difficulty.slice(1).toLowerCase()}
           </span>

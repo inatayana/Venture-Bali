@@ -67,7 +67,7 @@ export function InstallPrompt() {
   };
 
   return (
-    <div className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-40 rounded-xl bg-neutral-900 p-3 text-white shadow-xl">
+    <div className="fixed inset-x-4 bottom-[72px] z-40 rounded-xl bg-neutral-900 p-3 text-white shadow-xl">
       <div className="flex items-center gap-3">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/10">
           <Download className="h-5 w-5" />

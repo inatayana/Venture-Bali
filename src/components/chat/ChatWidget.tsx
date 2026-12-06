@@ -125,7 +125,7 @@ export function ChatWidget() {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="fixed right-4 bottom-24 z-[45] flex h-11 w-11 items-center justify-center rounded-full bg-neutral-900 text-white shadow-xl transition-transform hover:scale-105 lg:bottom-6"
+          className="fixed right-4 bottom-[136px] z-40 flex h-11 w-11 items-center justify-center rounded-full bg-neutral-900 text-white shadow-xl transition-transform hover:scale-105 lg:bottom-6"
           aria-label="Open chat with the BaliWild assistant"
         >
           <MessageCircle className="h-6 w-6" />

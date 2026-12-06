@@ -57,7 +57,7 @@ export default async function ExplorePage() {
   const categories = CATEGORY_REGISTRY;
 
   return (
-    <main className="min-h-screen overflow-x-hidden bg-white pb-24 dark:bg-neutral-950">
+    <main className="min-h-screen overflow-x-hidden bg-white pb-28 dark:bg-neutral-950">
       <GlobalDesktopHeader />
       <DesktopBreadcrumb label="Explore" />
 
