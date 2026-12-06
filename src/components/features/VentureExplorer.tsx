@@ -328,7 +328,7 @@ export function VentureExplorer({ ventures, mode = 'default' }: VentureExplorerP
               Reset
             </button>
           </div>
-          <ul className="flex flex-col gap-4 md:grid md:grid-cols-3 md:gap-4 lg:grid-cols-5 min-w-0">
+          <ul className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-6 lg:grid-cols-4 min-w-0">
             {filteredVentures.map((venture, index) => (
               <li
                 key={venture.id}
@@ -358,7 +358,7 @@ export function VentureExplorer({ ventures, mode = 'default' }: VentureExplorerP
         </>
       ) : (
       <>
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5 min-w-0">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4 min-w-0">
         {filteredVentures.map((venture, index) => (
           <div key={venture.id} className={cn(!expanded && index >= MOBILE_INITIAL_CARDS && 'hidden md:block', 'min-w-0')}>
             <VentureCard
