@@ -82,7 +82,7 @@ export default async function ExplorePage() {
         {/* 2. Explore by Bali Region — horizontal slider on mobile, 4-grid on desktop */}
         <section
           aria-label="Explore by Bali Region"
-          className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-10"
+          className="mx-auto max-w-[1440px] px-4 pt-3 sm:px-6 lg:px-10"
         >
           <h2 className="mb-3 font-heading text-lg font-bold text-neutral-900 dark:text-white">
             Explore by Bali Region
@@ -94,9 +94,9 @@ export default async function ExplorePage() {
                 <Link
                   key={region.name}
                   href={`/experiences?q=${encodeURIComponent(region.query)}`}
-                  className="group relative block w-[240px] shrink-0 snap-start overflow-hidden rounded-xl border border-border/60 ring-1 ring-transparent transition-shadow hover:ring-brand/60 active:ring-2 active:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:w-auto"
+                  className="group relative block w-[210px] shrink-0 snap-start overflow-hidden rounded-xl border border-border/60 ring-1 ring-transparent transition-shadow hover:ring-brand/60 active:ring-2 active:ring-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand lg:w-auto"
                 >
-                  <div className="relative aspect-[16/10] lg:aspect-[4/3]">
+                  <div className="relative h-[118px] lg:h-auto lg:aspect-[4/3]">
                     <Image
                       src={coverForCategory(region.category)}
                       alt={region.name}
@@ -123,20 +123,22 @@ export default async function ExplorePage() {
         </section>
 
         {/* Smart combo callout */}
-        <section className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-10">
+        <section className="mx-auto max-w-[1440px] px-4 pt-3 sm:px-6 lg:px-10">
           <Link
             href="/experiences?category=Combo"
             className="flex items-center justify-between gap-3 rounded-xl border border-brand/40 bg-brand/10 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:border-brand"
           >
-            <span className="line-clamp-2">
-              Only have 1 full day in Ubud? Combine ATV + Rafting with single hotel pickup.
+            <span className="min-w-0 flex-1">
+              1 full day in Ubud? Combine ATV + Rafting with single pickup.
             </span>
-            <span className="shrink-0 whitespace-nowrap text-brand">See combos →</span>
+            <span className="shrink-0 whitespace-nowrap font-bold text-[#111827] dark:text-[#FACC15]">
+              See combos →
+            </span>
           </Link>
         </section>
 
         {/* 3. Book Today, Go Today carousel + quick-filter discovery grid */}
-        <section className="container mx-auto px-4 pb-12 pt-4">
+        <section className="container mx-auto px-4 pb-12 pt-3">
           <h2 className="sr-only">All adventures</h2>
           {source === 'fallback' ? (
             <p className="py-8 text-center text-sm text-neutral-600" role="status">

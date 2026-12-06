@@ -328,14 +328,16 @@ export function VentureExplorer({
                 </>
               )}
             </h2>
-            <button
-              type="button"
-              onClick={resetAllFilters}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-brand"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-              Reset
-            </button>
+            {!isDefaultExploreView && (
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 text-sm font-semibold text-brand-ink underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-brand"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+                Reset
+              </button>
+            )}
           </div>
           <ul className="flex flex-col gap-4 md:grid md:grid-cols-2 md:gap-6 lg:grid-cols-4 min-w-0">
             {filteredVentures.map((venture, index) => (

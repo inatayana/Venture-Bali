@@ -59,7 +59,7 @@ export function ExploreIntentBar() {
   return (
     <section
       aria-label="Discovery shortcuts"
-      className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6 lg:px-10"
+      className="mx-auto max-w-[1440px] px-4 pt-3 sm:px-6 lg:px-10"
     >
       {/* Quick intent chips */}
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
