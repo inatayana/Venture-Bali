@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { PriceCalculator } from './PriceCalculator';
+import { PriceCalculator, type CalculatorActivity } from './PriceCalculator';
 import { formatCurrency } from '@/lib/fx';
 import type { PriceTier } from '@/types/venture';
 
@@ -11,18 +11,30 @@ const ATV_TIERS: readonly PriceTier[] = [
 ];
 
 describe('PriceCalculator — commission deducted from the guest price', () => {
-  it('never adds commission on top: guest pays the same everywhere, Bali keeps less via OTAs', () => {
+  it('never adds commission on top: guest pays the same everywhere, Bali keeps less via third parties', () => {
     const { container } = render(
       <PriceCalculator basePriceIdr={400000} listPriceIdr={500000} activityName="Test ATV" />
     );
 
-    // 2 travellers × Rp 400.000 — identical for every platform.
-    expect(screen.getAllByText('Rp 800.000').length).toBeGreaterThanOrEqual(5);
-    // GetYourGuide 30% → Rp 240.000 fee, Rp 560.000 stays in Bali.
+    // 2 travellers × Rp 400.000 — identical for every channel.
+    expect(screen.getAllByText('Rp 800.000').length).toBeGreaterThanOrEqual(2);
+    // Major Global OTAs 30% → Rp 240.000 fee, Rp 560.000 stays in Bali.
     expect(screen.getAllByText('Rp 560.000').length).toBeGreaterThanOrEqual(2);
     expect(container).toHaveTextContent('−Rp 240.000');
     expect(screen.getByText(/more of your payment stays in Bali/i)).toBeInTheDocument();
     expect(screen.getByText(/list price Rp 500\.000/i)).toBeInTheDocument();
+  });
+
+  it('uses industry labels instead of third-party brand names', () => {
+    render(<PriceCalculator basePriceIdr={400000} activityName="Test ATV" />);
+
+    expect(screen.getAllByText(/BaliWild \(Book Direct — 0% Middleman Fee\)/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/Major Global OTAs \(20–30% Commission\)/i).length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.getAllByText(/Third-Party Resellers & Hotel Desks \(25–35% Markup\)/i).length
+    ).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText('GetYourGuide')).not.toBeInTheDocument();
+    expect(screen.queryByText('Klook')).not.toBeInTheDocument();
   });
 
   it('uses the official FX config rate (16.000) for the USD view', () => {
@@ -30,7 +42,7 @@ describe('PriceCalculator — commission deducted from the guest price', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '≈ USD' }));
 
-    expect(screen.getAllByText('$50').length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText('$50').length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText('$35').length).toBeGreaterThanOrEqual(2);
   });
 
@@ -39,8 +51,24 @@ describe('PriceCalculator — commission deducted from the guest price', () => {
 
     fireEvent.change(screen.getByLabelText(/Travellers/i), { target: { value: '3' } });
 
-    expect(screen.getAllByText('Rp 1.200.000').length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText('Rp 1.200.000').length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText('Rp 840.000').length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('recalculates when the activity changes', () => {
+    const activities: readonly CalculatorActivity[] = [
+      { slug: 'atv', title: 'ATV Ride', priceIdr: 400000, priceTiers: [] },
+      { slug: 'rafting', title: 'Ayung Rafting', priceIdr: 500000, priceTiers: [] },
+    ];
+    render(
+      <PriceCalculator activities={activities} basePriceIdr={400000} activityName="ATV Ride" />
+    );
+
+    fireEvent.change(screen.getByLabelText(/Activity/i), { target: { value: 'rafting' } });
+
+    // 2 × Rp 500.000 = Rp 1.000.000 for every channel.
+    expect(screen.getAllByText('Rp 1.000.000').length).toBeGreaterThanOrEqual(2);
+    expect(screen.queryByText('Rp 800.000')).not.toBeInTheDocument();
   });
 
   it('renders mobile comparison cards alongside the desktop table', () => {
@@ -74,8 +102,7 @@ describe('PriceCalculator — real catalogue group-size tiers', () => {
         target: { value: String(pax) },
       });
 
-      // Total is identical on every platform; the 30% OTA fee is deducted from it.
-      expect(screen.getAllByText(formatCurrency(expectedTotal, 'IDR')).length).toBeGreaterThanOrEqual(5);
+      expect(screen.getAllByText(formatCurrency(expectedTotal, 'IDR')).length).toBeGreaterThanOrEqual(2);
       expect(screen.getAllByText(formatCurrency(expectedStaysInBali, 'IDR')).length).toBeGreaterThanOrEqual(2);
       expect(screen.getByText(/Catalogue group-size tier:/i)).toHaveTextContent(
         formatCurrency(expectedTotal / pax, 'IDR')
@@ -88,7 +115,7 @@ describe('PriceCalculator — real catalogue group-size tiers', () => {
 
     fireEvent.change(screen.getByLabelText(/Travellers/i), { target: { value: '3' } });
 
-    expect(screen.getAllByText('Rp 1.200.000').length).toBeGreaterThanOrEqual(5);
+    expect(screen.getAllByText('Rp 1.200.000').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText(/standard from-price fallback/i)).toBeInTheDocument();
   });
 });

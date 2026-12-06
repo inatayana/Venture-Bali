@@ -408,6 +408,7 @@ model Venture {
   /// and booking flows. All historical bookings, vouchers, and reviews are preserved.
   isAvailable         Boolean        @default(true)
   articles            Article[]      @relation("VentureToArticle")
+  relatedArticles     ArticleVenture[]
   mediaAssets         MediaAsset[]   @relation("VentureToMediaAsset")
   reviews             Review[]       @relation("VentureToReview")
   reviewInvites       ReviewInvite[] @relation("VentureToReviewInvite")
@@ -729,6 +730,14 @@ model BookingChange {
   @@index([bookingId, createdAt])
 }
 
+enum ArticleStatus {
+  DRAFT
+  IN_REVIEW
+  PUBLISHED
+  SCHEDULED
+  ARCHIVED
+}
+
 model Article {
   id          String    @id @default(cuid())
   slug        String    @unique
@@ -740,14 +749,134 @@ model Article {
   publishedAt DateTime?
   aiGenerated Boolean   @default(false)
   ventureId   String?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  venture     Venture?  @relation("VentureToArticle", fields: [ventureId], references: [id])
+  /// Primary keyword this article targets (first-class for the hybrid wizard).
+  primaryKeyword String?
+  /// Short summary for cards, meta and social.
+  excerpt        String?
+  /// Per-article Open Graph / Twitter image (absolute URL or /public path).
+  ogImage        String?
+  /// Optional canonical override; defaults to /blog/<slug>.
+  canonicalUrl   String?
+  /// Estimated reading time in minutes.
+  readingTime    Int?
+  /// Editorial workflow status. Null = derive from publishedAt (legacy rows).
+  status         ArticleStatus?
+  /// When a SCHEDULED article should publish.
+  scheduledFor   DateTime?
+  /// Source URLs cited by the article (citations, never invented).
+  sourceUrls     Json        @default("[]")
+  /// H2/H3 outline captured during authoring.
+  sectionOutline Json        @default("[]")
+  /// FAQ blocks eligible for FAQPage structured data.
+  faq            Json        @default("[]")
+  /// Last computed SEO score (0-100) from the shared validator.
+  seoScore       Int?
+  /// Last human editorial review.
+  lastReviewedAt DateTime?
+  /// Free-text reference to a real, consented author profile.
+  authorRef      String?
+  /// Content language (en | id).
+  lang           String      @default("en")
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  venture        Venture?    @relation("VentureToArticle", fields: [ventureId], references: [id])
+  relatedVentures ArticleVenture[]
+  keywordTargets  Keyword[]
+  briefs          ContentBrief[]
 
   @@index([slug])
   @@index([ventureId])
   @@index([publishedAt])
   @@index([aiGenerated])
+  @@index([status])
+  @@index([primaryKeyword])
+}
+
+/// Many-to-many between articles and the products they mention.
+model ArticleVenture {
+  articleId String
+  ventureId String
+  article   Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  venture   Venture @relation(fields: [ventureId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, ventureId])
+  @@index([ventureId])
+}
+
+/// Persisted keyword research, optionally mapped to a target article.
+model Keyword {
+  id              String   @id @default(cuid())
+  term            String   @unique
+  intent          String?
+  difficulty      String?
+  volumeSource    String?
+  targetArticleId String?
+  status          String   @default("NEW")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  targetArticle   Article? @relation(fields: [targetArticleId], references: [id], onDelete: SetNull)
+
+  @@index([targetArticleId])
+  @@index([status])
+}
+
+/// Authoring brief that drives both the manual and AI-assisted wizards.
+model ContentBrief {
+  id             String   @id @default(cuid())
+  articleId      String?
+  primaryKeyword String
+  category       String
+  destination    String?
+  intent         String?
+  audience       String?
+  angle          String?
+  cta            String?
+  suggestedLinks Json     @default("[]")
+  wordCount      Int?
+  createdBy      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  article        Article? @relation(fields: [articleId], references: [id], onDelete: SetNull)
+
+  @@index([articleId])
+}
+
+/// Raw search-performance rows imported from Google Search Console / GA4.
+/// One row per URL per day per source; never fabricated by the app.
+model SearchMetric {
+  id          String   @id @default(cuid())
+  url         String
+  date        DateTime @db.Date
+  source      String
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  ctr         Float    @default(0)
+  position    Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([url, date, source])
+  @@index([url])
+  @@index([date])
+  @@index([source])
+}
+
+/// Derived content health: decay score, refresh due date and link authority.
+model ContentHealth {
+  id             String    @id @default(cuid())
+  url            String    @unique
+  contentType    String
+  decayScore     Int       @default(0)
+  nextRefreshAt  DateTime?
+  lastReviewedAt DateTime?
+  inboundLinks   Int       @default(0)
+  status         String    @default("OK")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([status])
+  @@index([nextRefreshAt])
+  @@index([decayScore])
 }
 
 model Review {

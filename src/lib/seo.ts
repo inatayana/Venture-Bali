@@ -307,52 +307,74 @@ interface ArticleStructuredInput {
   updatedAt: Date;
   keywords: string[];
   tags: string[];
+  /** Per-article social image (absolute URL or /public path). */
+  image?: string;
+  /** Content language (en | id). */
+  lang?: string;
+  /** FAQ blocks eligible for FAQPage structured data. */
+  faq?: { question: string; answer: string }[];
+  /** Real, consented author reference; falls back to the editorial org. */
+  authorRef?: string;
 }
 
-/** BlogPosting + BreadcrumbList for an editorial article. */
+/** BlogPosting (+ FAQPage) + BreadcrumbList for an editorial article. */
 export function generateArticleStructuredData(
   article: ArticleStructuredInput,
   baseUrl: string = getBaseUrl()
 ): Record<string, unknown> {
   const url = `${baseUrl}/blog/${article.slug}`;
+  const image = article.image ? resolveImageUrl(baseUrl, article.image) : undefined;
+
+  const graph: Array<Record<string, unknown>> = [
+    {
+      '@type': 'BlogPosting',
+      '@id': `${url}#article`,
+      headline: article.title,
+      description: article.description,
+      url,
+      ...(image ? { image } : {}),
+      inLanguage: article.lang ?? 'en',
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': url,
+      },
+      datePublished: article.publishedAt.toISOString(),
+      dateModified: article.updatedAt.toISOString(),
+      keywords: article.keywords.join(', '),
+      ...(article.tags.length > 0 ? { articleSection: article.tags[0] } : {}),
+      author: article.authorRef
+        ? { '@type': 'Person', name: article.authorRef }
+        : { '@type': 'Organization', name: BRAND_EDITORIAL_AUTHOR },
+      publisher: {
+        '@type': 'Organization',
+        name: BRAND_NAME,
+        url: baseUrl,
+      },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl },
+        { '@type': 'ListItem', position: 2, name: 'Blog', item: `${baseUrl}/blog` },
+        { '@type': 'ListItem', position: 3, name: article.title, item: url },
+      ],
+    },
+  ];
+
+  if (article.faq && article.faq.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: article.faq.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+      })),
+    });
+  }
 
   return {
     '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'BlogPosting',
-        '@id': `${url}#article`,
-        headline: article.title,
-        description: article.description,
-        url,
-        mainEntityOfPage: {
-          '@type': 'WebPage',
-          '@id': url,
-        },
-        datePublished: article.publishedAt.toISOString(),
-        dateModified: article.updatedAt.toISOString(),
-        keywords: article.keywords.join(', '),
-        ...(article.tags.length > 0 ? { articleSection: article.tags[0] } : {}),
-        author: {
-          '@type': 'Organization',
-          name: BRAND_EDITORIAL_AUTHOR,
-        },
-        publisher: {
-          '@type': 'Organization',
-          name: BRAND_NAME,
-          url: baseUrl,
-        },
-        inLanguage: 'en',
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          { '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl },
-          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${baseUrl}/blog` },
-          { '@type': 'ListItem', position: 3, name: article.title, item: url },
-        ],
-      },
-    ],
+    '@graph': graph,
   };
 }
 

@@ -28,7 +28,7 @@ export function LocalImpactPillars({ tone = 'neutral' }: LocalImpactPillarsProps
             className={cn(
               'rounded-2xl border p-5 shadow-sm lg:p-6',
               tone === 'brand'
-                ? 'border-brand/50 bg-brand/10 dark:border-brand/40 dark:bg-brand/5'
+                ? 'border-amber-400/50 bg-card text-card-foreground shadow-sm dark:border-amber-400/40'
                 : 'border-neutral-200 bg-white dark:border-white/10 dark:bg-neutral-900'
             )}
           >
@@ -42,8 +42,15 @@ export function LocalImpactPillars({ tone = 'neutral' }: LocalImpactPillarsProps
             >
               <Icon className="h-5 w-5" aria-hidden="true" />
             </span>
-            <h3 className="mt-4 font-heading text-lg font-bold">{pillar.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+            <h3 className={cn('mt-4 font-heading text-lg font-bold', tone === 'brand' ? 'text-foreground' : undefined)}>
+              {pillar.title}
+            </h3>
+            <p
+              className={cn(
+                'mt-2 text-sm leading-relaxed',
+                tone === 'brand' ? 'text-muted-foreground' : 'text-neutral-600 dark:text-neutral-300'
+              )}
+            >
               {pillar.body}
             </p>
           </article>

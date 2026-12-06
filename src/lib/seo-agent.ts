@@ -14,6 +14,7 @@ import { prisma } from '@/lib/prisma';
 import { generateJson, isGeminiConfigured } from '@/lib/gemini';
 import { MEGA_CATEGORIES, resolveCategory } from '@/lib/taxonomy';
 import { isVentureSlugValid, validateVentureTitle } from '@/lib/titleValidator';
+import { isIndexNowConfigured, submitIndexNow } from '@/lib/indexNow';
 
 export interface SeoAuditResult {
   /** Percentage of checks that passed. 0 when there is nothing to check. */
@@ -49,7 +50,7 @@ export interface BacklinkStrategy {
 export interface IndexingResult {
   success: boolean;
   message: string;
-  status: 'not_configured' | 'invalid_url';
+  status: 'not_configured' | 'invalid_url' | 'submitted' | 'failed';
 }
 
 type AuditIssue = SeoAuditResult['issues'][number];
@@ -372,8 +373,9 @@ Return JSON only: { "targetSites": [{ "url": "https://...", "niche": "string", "
 }
 
 /**
- * Indexing requests are NOT available until a Google Indexing API credential
- * is configured. This function never reports a fabricated success.
+ * Push a URL to IndexNow when configured (Bing/Yandex/Seznam/Naver). Google does
+ * not consume IndexNow; until the Google Indexing API is provisioned, Google
+ * relies on the sitemap and normal crawling. Never reports a fabricated success.
  */
 export async function requestIndexing(url: string): Promise<IndexingResult> {
   try {
@@ -387,10 +389,15 @@ export async function requestIndexing(url: string): Promise<IndexingResult> {
     };
   }
 
+  if (isIndexNowConfigured()) {
+    const result = await submitIndexNow([url]);
+    return { success: result.success, message: result.message, status: result.status };
+  }
+
   return {
     success: false,
     message:
-      'Google Indexing API belum dikonfigurasi. Artikel tetap masuk sitemap dan akan terindeks melalui crawl normal.',
+      'IndexNow belum dikonfigurasi (set INDEXNOW_KEY). Google Indexing API juga belum tersedia; artikel tetap masuk sitemap dan terindeks via crawl normal.',
     status: 'not_configured',
   };
 }

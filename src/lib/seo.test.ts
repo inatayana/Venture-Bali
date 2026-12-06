@@ -227,6 +227,30 @@ describe('generateArticleStructuredData', () => {
     });
     expect(data['@graph'][1]['@type']).toBe('BreadcrumbList');
   });
+
+  it('adds image, inLanguage and a FAQPage when provided', () => {
+    const data = generateArticleStructuredData(
+      {
+        slug: 'ubud-atv-guide',
+        title: 'Ubud ATV Guide',
+        description: 'How the Ubud ATV ride works.',
+        publishedAt: NOW,
+        updatedAt: NOW,
+        keywords: ['ubud atv'],
+        tags: ['ATV'],
+        image: '/images/og/ubud-atv.jpg',
+        lang: 'id',
+        faq: [{ question: 'Is it safe?', answer: 'Yes, with a guide.' }],
+      },
+      'https://baliwild.com'
+    ) as { '@graph': Array<Record<string, unknown>> };
+
+    const article = data['@graph'][0];
+    expect(article.image).toBe('https://baliwild.com/images/og/ubud-atv.jpg');
+    expect(article.inLanguage).toBe('id');
+    const faq = data['@graph'].find((node) => node['@type'] === 'FAQPage');
+    expect(faq).toBeDefined();
+  });
 });
 
 describe('generateCategoryStructuredData', () => {

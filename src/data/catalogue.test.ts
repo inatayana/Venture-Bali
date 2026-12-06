@@ -155,7 +155,12 @@ describe('catalogue', () => {
   it('gives every venture a gallery and an exact meeting point', () => {
     VENTURES.forEach((venture) => {
       expect(venture.gallery.length).toBeGreaterThanOrEqual(3);
-      expect(venture.gallery.every((image) => image.endsWith('.svg'))).toBe(true);
+      // Real 4:3 field-photo crops, not demo SVG posters with baked-in text.
+      expect(
+        venture.gallery.every(
+          (image) => image.startsWith('/images/experiences/') && image.endsWith('.webp')
+        )
+      ).toBe(true);
 
       const meetingPoint = MEETING_POINTS[venture.slug];
       expect(meetingPoint).toBeDefined();

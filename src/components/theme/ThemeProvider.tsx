@@ -18,14 +18,32 @@ const ThemeContext = createContext<ThemeContextValue>({
 
 const THEME_KEY = 'baliwild_theme';
 
+/**
+ * Time-of-day default: daytime (06:00–17:59 local) → light,
+ * night (18:00–05:59 local) → dark. Pure function so it is unit-testable.
+ */
+export function resolveThemeForHour(hour: number): Theme {
+  return hour >= 6 && hour < 18 ? 'light' : 'dark';
+}
+
 /** Runs before paint; keep in sync with ThemeProvider. */
-export function createThemeInitScript(storageKey: string = THEME_KEY): string {
+export function createThemeInitScript(
+  storageKey: string = THEME_KEY,
+  autoByClock = true
+): string {
   return `
   (function () {
     try {
       var stored = localStorage.getItem('${storageKey}');
-      if (stored === 'dark') document.documentElement.classList.add('dark');
-      document.documentElement.style.colorScheme = stored === 'dark' ? 'dark' : 'light';
+      var theme;
+      if (stored === 'dark' || stored === 'light') {
+        theme = stored;
+      } else {
+        var hour = new Date().getHours();
+        theme = ${autoByClock ? "(hour >= 6 && hour < 18) ? 'light' : 'dark'" : "'light'"};
+      }
+      if (theme === 'dark') document.documentElement.classList.add('dark');
+      document.documentElement.style.colorScheme = theme;
     } catch (e) {}
   })();
 `;
@@ -41,20 +59,26 @@ function applyTheme(theme: Theme) {
 export function ThemeProvider({
   children,
   storageKey = THEME_KEY,
+  autoTheme = true,
 }: {
   children: React.ReactNode;
   storageKey?: string;
+  /** Guest pages follow the clock; the operator panel keeps an explicit light default. */
+  autoTheme?: boolean;
 }) {
-  // Light is the product default. Dark is opt-in (toggle or stored preference),
-  // matching themeInitScript which only adds `.dark` when 'dark' is stored.
   const [theme, setThemeState] = useState<Theme>('light');
 
   useEffect(() => {
     const stored = window.localStorage.getItem(storageKey);
-    const initial: Theme = stored === 'dark' ? 'dark' : 'light';
+    const initial: Theme =
+      stored === 'dark' || stored === 'light'
+        ? stored
+        : autoTheme
+          ? resolveThemeForHour(new Date().getHours())
+          : 'light';
     setThemeState(initial);
     applyTheme(initial);
-  }, [storageKey]);
+  }, [storageKey, autoTheme]);
 
   const value = useMemo(() => {
     const setTheme = (next: Theme) => {

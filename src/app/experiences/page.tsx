@@ -1,14 +1,16 @@
 import Link from 'next/link';
-import { Metadata } from 'next';
-import { ArrowRight, Clock, ShieldCheck, Star } from 'lucide-react';
-import { VentureExplorer } from '@/components/features/VentureExplorer';
-import { CategoryQuickMenu } from '@/components/features/CategoryQuickMenu';
-import { CatalogueSortMenu } from '@/components/features/CatalogueSortMenu';
+import type { Metadata } from 'next';
+import { ShieldCheck, Zap, RefreshCw } from 'lucide-react';
 import { GlobalDesktopHeader } from '@/components/layout/GlobalDesktopHeader';
 import { DesktopBreadcrumb } from '@/components/layout/DesktopBreadcrumb';
-import { DesktopNavMenu } from '@/components/layout/DesktopNavMenu';
+import { SiteFooter } from '@/components/layout/SiteFooter';
+import { ExploreFiltersProvider } from '@/components/features/ExploreFiltersProvider';
+import { ExperiencesCatalogue } from '@/components/features/ExperiencesCatalogue';
+import { ExperiencesCategoryTabs } from '@/components/features/ExperiencesCategoryTabs';
+import { ExperiencesMobileTopBar } from '@/components/features/ExperiencesMobileTopBar';
+import { CategoryMomentBanner } from '@/components/features/CategoryMomentBanner';
 import { generateExperiencesMetadata } from '@/lib/seo';
-import { CATEGORY_REGISTRY } from '@/lib/taxonomy';
+import { CATEGORY_REGISTRY, resolveCategory, type MegaCategorySlug } from '@/lib/taxonomy';
 import { getCataloguePage } from '@/lib/catalogueQuery';
 
 export const metadata: Metadata = generateExperiencesMetadata();
@@ -24,6 +26,13 @@ interface ExperiencesPageProps {
   }>;
 }
 
+const SORT_OPTIONS = [
+  { value: 'popular', label: 'Most Popular' },
+  { value: 'newest', label: 'Newest First' },
+  { value: 'price-asc', label: 'Price: Low to High' },
+  { value: 'price-desc', label: 'Price: High to Low' },
+] as const;
+
 export default async function ExperiencesPage({ searchParams }: ExperiencesPageProps) {
   const params = await searchParams;
   const category = params.category ?? null;
@@ -34,7 +43,7 @@ export default async function ExperiencesPage({ searchParams }: ExperiencesPageP
 
   // Filtering, ordering and LIMIT/OFFSET happen in the database. Only the
   // current page is hydrated with relations (see src/lib/catalogueQuery.ts).
-  const { items: ventureItems, total, totalPages } = await getCataloguePage({
+  const { items: ventureItems, totalPages } = await getCataloguePage({
     category,
     query,
     sort,
@@ -42,179 +51,138 @@ export default async function ExperiencesPage({ searchParams }: ExperiencesPageP
     pageSize,
   });
 
-  const categories = CATEGORY_REGISTRY;
-
-  // Build URL for sort links
-  const buildSortUrl = (value: string) => {
-    const url = new URL(`/experiences`, getBaseUrl());
-    if (category) url.searchParams.set('category', category);
-    if (query) url.searchParams.set('q', query);
-    url.searchParams.set('sort', value);
+  const buildUrl = (overrides: {
+    category?: string | null;
+    sort?: string;
+    q?: string;
+    page?: number;
+  }) => {
+    const url = new URL('/experiences', getBaseUrl());
+    const nextCategory = overrides.category !== undefined ? overrides.category : category;
+    const nextSort = overrides.sort ?? sort;
+    const nextQuery = overrides.q ?? query;
+    const nextPage = overrides.page ?? page;
+    if (nextCategory) url.searchParams.set('category', nextCategory);
+    if (nextQuery) url.searchParams.set('q', nextQuery);
+    if (nextSort !== 'popular') url.searchParams.set('sort', nextSort);
+    if (nextPage > 1) url.searchParams.set('page', String(nextPage));
     return url.toString();
   };
 
-  // Build URL for pagination
-  const buildPageUrl = (pageNum: number) => {
-    const url = new URL(`/experiences`, getBaseUrl());
-    if (category) url.searchParams.set('category', category);
-    if (query) url.searchParams.set('q', query);
-    if (sort !== 'popular') url.searchParams.set('sort', sort);
-    if (pageNum > 1) url.searchParams.set('page', String(pageNum));
-    return url.toString();
-  };
+  const sortUrls: Record<string, string> = Object.fromEntries(
+    SORT_OPTIONS.map((option) => [option.value, buildUrl({ sort: option.value, page: 1 })])
+  );
+
+  const categoryTabs = [
+    { slug: '' as MegaCategorySlug | '', short: 'All' },
+    ...CATEGORY_REGISTRY.map((entry) => ({ slug: entry.slug, short: entry.short })),
+  ].map((tab) => ({
+    slug: tab.slug,
+    short: tab.short,
+    href: buildUrl({ category: tab.slug || null, page: 1 }),
+    active: (category ?? '') === tab.slug,
+  }));
+
+  const selectedCategory = resolveCategory(category ?? '');
+  const popularCategoryLinks = CATEGORY_REGISTRY.slice(0, 3).map((entry) => ({
+    label: entry.short,
+    href: buildUrl({ category: entry.slug, page: 1 }),
+  }));
 
   return (
-    <main className="min-h-screen bg-neutral-50">
+    <div className="flex min-h-screen flex-col bg-neutral-50 dark:bg-neutral-950">
       <GlobalDesktopHeader />
 
-      <DesktopBreadcrumb label="All Adventures" />
+      <main className="flex-1">
+        <ExploreFiltersProvider>
+        <ExperiencesMobileTopBar />
+        <DesktopBreadcrumb label="Experiences" />
 
-      {/* Hero */}
-      <section className="relative bg-brand-ink text-white py-12 lg:py-24 overflow-hidden">
-        {/* Background image */}
-        <div
-          className="absolute inset-0 z-0"
-          style={{
-            backgroundImage:
-              'url("/images/bali-adventure-hero.jpg")',
-            backgroundSize: 'cover',
-            backgroundPosition: 'center',
-          }}
-        />
-        <div className="absolute inset-0 z-10 bg-brand-ink/70" />
-        <div className="container mx-auto px-4 relative z-20">
-          <div className="mb-6 flex items-start justify-between gap-4">
-            <DesktopNavMenu variant="dark" />
-          </div>
-          <div className="max-w-2xl">
-            <h1 className="font-heading text-3xl lg:text-5xl font-bold mb-3 leading-tight">
-              All Adventures in Bali
-            </h1>
-            <p className="text-brand/80 text-base lg:text-xl mb-8 max-w-xl">
-              Discover {total} curated activities — from sunrise ATV rides to river tubing,
-              jungle swings to sunset cruises. Book instantly with flexible cancellation — 80% refund if cancelled ≥24h.
+        {/* Compact catalog header — no hero banner, no duplicate burger menu. */}
+        <section className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6 md:pt-6 lg:px-10">
+          <h1 className="font-heading text-2xl font-bold tracking-tight text-neutral-900 dark:text-white md:text-3xl">
+            All Bali Adventures
+          </h1>
+          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+            Curated adventures operated directly by BaliWild — instant confirmation &amp; 80% refund when you cancel 24h before.
+          </p>
+        </section>
+
+        {/* Three proof points directly under the H1, before the first decision. */}
+        <section
+          aria-label="Booking assurances"
+          className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-2 px-4 pt-3 text-xs font-medium text-neutral-600 sm:px-6 md:pt-4 lg:px-10 dark:text-neutral-400"
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <Zap className="h-4 w-4 text-brand-ink dark:text-brand" aria-hidden="true" />
+            Instant confirmation
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <RefreshCw className="h-4 w-4 text-brand-ink dark:text-brand" aria-hidden="true" />
+            80% refund ≥24h
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <ShieldCheck className="h-4 w-4 text-brand-ink dark:text-brand" aria-hidden="true" />
+            100% Bali-owned &amp; operated
+          </span>
+        </section>
+
+        {/* Row 1 — horizontal, scrollable category strip with line icons. */}
+        <ExperiencesCategoryTabs tabs={categoryTabs} />
+
+        {selectedCategory && <CategoryMomentBanner slug={selectedCategory.slug} />}
+
+        {/* Row 2 + product grid — one control system, then the full catalogue. */}
+        <section className="mx-auto max-w-[1440px] px-4 pt-3 pb-10 sm:px-6 lg:px-10 md:pb-14">
+          <ExperiencesCatalogue
+            ventures={ventureItems}
+            query={query}
+            sort={sort}
+            sortUrls={sortUrls}
+            category={category}
+            popularCategoryLinks={popularCategoryLinks}
+          />
+
+          {totalPages > 1 && (
+            <nav className="mt-10 flex items-center justify-center gap-2" aria-label="Pagination">
+              {page > 1 && (
+                <Link
+                  href={buildUrl({ page: page - 1 })}
+                  className="inline-flex min-h-[44px] items-center rounded-lg border border-neutral-200 px-4 py-2 text-neutral-700 hover:bg-neutral-50 dark:border-white/10 dark:text-white"
+                >
+                  Previous
+                </Link>
+              )}
+              <span className="flex min-h-[44px] items-center px-4 text-neutral-600 dark:text-neutral-400">
+                Page {page} of {totalPages}
+              </span>
+              {page < totalPages && (
+                <Link
+                  href={buildUrl({ page: page + 1 })}
+                  className="inline-flex min-h-[44px] items-center rounded-lg border border-neutral-200 px-4 py-2 text-neutral-700 hover:bg-neutral-50 dark:border-white/10 dark:text-white"
+                >
+                  Next
+                </Link>
+              )}
+            </nav>
+          )}
+
+          {/* Trust banner — after the grid so it never splits the catalogue. */}
+          <div className="trust-banner mt-10">
+            <ShieldCheck className="h-5 w-5 shrink-0 text-brand" aria-hidden="true" />
+            <p className="text-sm font-semibold sm:text-base">
+              100% Operated by BaliWild
+              <span className="text-white/60">
+                {' '}— Certified Local Guides · Safety-Checked Equipment · 24/7 Personal Concierge
+              </span>
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-start sm:justify-center gap-4">
-              <Link
-                href="/experiences"
-                className="min-h-[48px] px-8 py-3 rounded-xl bg-brand text-brand-ink font-semibold text-lg hover:bg-brand/90 transition-colors inline-flex items-center gap-2"
-              >
-                Explore All Adventures <ArrowRight className="h-5 w-5" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/why-book-direct"
-                className="min-h-[48px] px-8 py-3 rounded-xl border-2 border-white text-white font-semibold text-lg hover:bg-white/10 transition-colors"
-              >
-                Why Book Direct
-              </Link>
-            </div>
-            <div className="mt-8 flex items-center gap-4 text-xs text-brand/60">
-              <span className="flex items-center gap-1">
-                <Star className="h-4 w-4 fill-current" aria-hidden="true" />
-                <span>4.9★ from verified reviews</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <ShieldCheck className="h-4 w-4 fill-current" aria-hidden="true" />
-                <span>Licensed local operators</span>
-              </span>
-              <span className="flex items-center gap-1">
-                <Clock className="h-4 w-4 fill-current" aria-hidden="true" />
-                <span>Instant confirmation</span>
-              </span>
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
+        </ExploreFiltersProvider>
+      </main>
 
-      {/* Category Quick Menu */}
-      <section className="container mx-auto px-4 py-6 -mt-6">
-        <CategoryQuickMenu currentCategory={category ?? 'All'} />
-      </section>
-
-      {/* Toolbar: Search + Sort + Results count */}
-      <section className="container mx-auto px-4 pb-4">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <form className="flex-1 max-w-md" role="search">
-            <label htmlFor="search" className="sr-only">Search adventures</label>
-            <div className="relative">
-              <input
-                id="search"
-                name="q"
-                type="search"
-                defaultValue={query}
-                placeholder="Search ATV, rafting, tubing..."
-                className="w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 text-neutral-900 placeholder-neutral-400 focus:border-brand-ink focus:outline-none focus:ring-2 focus:ring-brand-ink/20"
-              />
-            </div>
-          </form>
-          <div className="flex items-center gap-3">
-            <CatalogueSortMenu
-              value={sort}
-              urls={{
-                popular: buildSortUrl('popular'),
-                'price-asc': buildSortUrl('price-asc'),
-                'price-desc': buildSortUrl('price-desc'),
-                newest: buildSortUrl('newest'),
-              }}
-              options={[
-                { value: 'popular', label: 'Most popular' },
-                { value: 'price-asc', label: 'Price: low to high' },
-                { value: 'price-desc', label: 'Price: high to low' },
-                { value: 'newest', label: 'Newest first' },
-              ]}
-            />
-          </div>
-        </div>
-        <p className="mt-3 text-sm text-neutral-600">
-          Showing {((page - 1) * pageSize) + 1}–{Math.min(page * pageSize, total)} of {total} adventures
-          {category && ` in ${categories.find((c) => c.slug === category)?.canonical ?? category}`}
-          {query && ` matching "${query}"`}.
-        </p>
-      </section>
-
-      {/* Grid */}
-      <section className="container mx-auto px-4 pb-12">
-        {ventureItems.length === 0 ? (
-          <div className="text-center py-16">
-            <p className="text-neutral-600 mb-4">No adventures found.</p>
-            <Link
-              href="/experiences"
-              className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-brand-ink px-6 text-base font-semibold text-white hover:bg-neutral-900"
-            >
-              Clear filters
-            </Link>
-          </div>
-        ) : (
-          <>
-            <VentureExplorer ventures={ventureItems} />
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
-                {page > 1 && (
-                  <Link
-                    href={buildPageUrl(page - 1)}
-                    className="min-h-[44px] px-4 py-2 rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
-                  >
-                    Previous
-                  </Link>
-                )}
-                <span className="min-h-[44px] flex items-center px-4 text-neutral-600">
-                  Page {page} of {totalPages}
-                </span>
-                {page < totalPages && (
-                  <Link
-                    href={buildPageUrl(page + 1)}
-                    className="min-h-[44px] px-4 py-2 rounded-lg border border-neutral-200 text-neutral-700 hover:bg-neutral-50"
-                  >
-                    Next
-                  </Link>
-                )}
-              </nav>
-            )}
-          </>
-        )}
-      </section>
-    </main>
+      <SiteFooter />
+    </div>
   );
 }
 

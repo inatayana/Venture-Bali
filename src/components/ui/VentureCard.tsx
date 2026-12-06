@@ -1,6 +1,6 @@
 'use client';
 
-import { Star, Clock, Users, CheckCircle, RefreshCw, Heart, Image as ImageIcon } from 'lucide-react';
+import { Star, Clock, CheckCircle, RefreshCw, Heart, Mountain } from 'lucide-react';
 import Image from 'next/image';
 import type { VentureItem } from '@/types/venture';
 import { cn } from '@/utils/cn';
@@ -8,6 +8,24 @@ import { formatPrice } from '@/lib/i18n';
 import { PriceApprox } from '@/components/currency/PriceApprox';
 import { useWishlist, toWishlistDraft } from '@/store/wishlistStore';
 import { useState } from 'react';
+
+/** Local SVG covers are already vector — serve them directly instead of through
+ *  the image optimiser, which avoids optimiser failures on illustration assets. */
+function isLocalSvg(url: string): boolean {
+  return url.startsWith('/') && url.toLowerCase().endsWith('.svg');
+}
+
+/** Clean, on-brand fallback when a product cover cannot be loaded. */
+function CoverFallback({ category, compact = false }: { category: string; compact?: boolean }) {
+  return (
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-gradient-to-br from-amber-700 via-amber-600 to-[#7C2D12] text-white">
+      <Mountain className={compact ? 'h-7 w-7 text-white/80' : 'h-10 w-10 text-white/80'} aria-hidden="true" />
+      <span className={`font-semibold uppercase tracking-wider text-white/90 ${compact ? 'text-[10px]' : 'text-[11px]'}`}>
+        {category || 'Bali Adventure'}
+      </span>
+    </div>
+  );
+}
 
 export interface VentureCardProps {
   venture: VentureItem;
@@ -56,28 +74,6 @@ export function VentureCard({
     }
   };
 
-  // 2-line Price Block component (used by vertical variant)
-  const PriceBlock = () => (
-    <div className="min-h-[36px] flex flex-col justify-end">
-      {/* Line 1: From + original price (if promo) */}
-      <div className="text-xs leading-4 min-h-[16px] flex items-center gap-1.5">
-        <span className="text-muted-foreground">From</span>
-        {hasPromo && (
-          <span className="tabular-nums text-red-500 line-through dark:text-red-400 font-medium">
-            {formatPrice(originalPrice)}
-          </span>
-        )}
-      </div>
-      {/* Line 2: Sale price + / guest */}
-      <div className="text-sm leading-5 min-h-[20px] flex items-baseline gap-1 mt-0.5">
-        <span className="font-bold text-foreground dark:text-white tabular-nums">
-          {formatPrice(salePrice)}
-        </span>
-        <span className="text-xs text-muted-foreground font-normal">/ guest</span>
-      </div>
-    </div>
-  );
-
   // Horizontal variant content (for mobile list view in Section 3) - Airbnb-style split card
   const horizontalCardBody = (
     <>
@@ -118,7 +114,7 @@ export function VentureCard({
       </div>
 
       {/* Row 5 — value pill (optional) */}
-      <span className="mt-1.5 inline-flex w-fit items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+      <span className="status-badge mt-1.5 w-fit">
         <CheckCircle className="h-3 w-3" aria-hidden="true" />
         Instant Confirmation
       </span>
@@ -137,6 +133,7 @@ export function VentureCard({
               fill
               sizes="124px"
               loading={eager ? 'eager' : 'lazy'}
+              unoptimized={isLocalSvg(venture.imageUrl)}
               className="object-cover"
               onError={() => setImageError(true)}
             />
@@ -149,9 +146,7 @@ export function VentureCard({
                 {friendlyBadge(venture.badge)}
               </span>
             ) : imageError ? (
-              <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-neutral-200 to-neutral-300 dark:from-neutral-700 dark:to-neutral-800">
-                <ImageIcon className="h-8 w-8 text-neutral-400 dark:text-neutral-500" aria-hidden="true" />
-              </div>
+              <CoverFallback category={venture.category} compact />
             ) : null}
           </div>
         </div>
@@ -177,17 +172,19 @@ export function VentureCard({
     </>
   );
 
-  // Vertical variant content (default)
+  // Vertical variant — the clean OTA card: large photo, one line of meta,
+  // one price line, at most two truthful reassurance chips.
   const content = (
     <>
-      <div className="relative aspect-square w-full overflow-hidden bg-gray-200">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-gray-200">
         <Image
           src={venture.imageUrl}
           alt={venture.title}
           fill
-          sizes="(max-width: 768px) 44vw, (max-width: 1024px) 30vw, (max-width: 1536px) 20vw, 16vw"
+          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 25vw"
           loading={eager ? 'eager' : 'lazy'}
-          className="object-cover transition-transform duration-300 group-hover:scale-110"
+          unoptimized={isLocalSvg(venture.imageUrl)}
+          className="object-cover transition-transform duration-300 group-hover:scale-105"
           onError={() => setImageError(true)}
         />
         {!imageError && !venture.isAvailable ? (
@@ -199,9 +196,7 @@ export function VentureCard({
             {friendlyBadge(venture.badge)}
           </span>
         ) : imageError ? (
-          <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-neutral-200 to-neutral-300 dark:from-neutral-700 dark:to-neutral-800">
-            <ImageIcon className="h-10 w-10 text-neutral-400 dark:text-neutral-500" aria-hidden="true" />
-          </div>
+          <CoverFallback category={venture.category} />
         ) : null}
         <button
           type="button"
@@ -217,65 +212,59 @@ export function VentureCard({
         </button>
       </div>
 
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
-        {/* Line 1 — title (theme-aware so it stays visible on dark mode) */}
-        <h3 className="mb-1 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-neutral-900 dark:text-white">
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        {/* Title — max two lines */}
+        <h3 className="mb-1.5 line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug text-neutral-900 dark:text-white">
           {venture.title}
         </h3>
 
-        {/* Line 2 — category & duration */}
-        <div className="flex items-center gap-1 text-xs text-neutral-500 dark:text-neutral-400">
+        {/* One meta line: duration · location · difficulty */}
+        <div className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
           <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="line-clamp-1">
-            {venture.category} · {venture.durationHours}h
+            {venture.durationHours}h · {venture.location} ·{' '}
+            {venture.difficulty.charAt(0)}
+            {venture.difficulty.slice(1).toLowerCase()}
           </span>
         </div>
 
-        <div className="mt-2 hidden items-center gap-3 text-xs text-gray-600 sm:flex">
-          <span className="flex items-center gap-1">
-            <Users className="h-3.5 w-3.5" aria-hidden="true" />
-            up to {venture.maxParticipants}
-          </span>
-          {venture.bookedThisMonth ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-brand/30 px-2 py-0.5 font-medium text-neutral-800">
-              <Users className="h-3 w-3" aria-hidden="true" />
-              {venture.bookedThisMonth} booked this month
-            </span>
-          ) : null}
-        </div>
-
-        {/* Line 3 — Price Block (2-line fixed) + Rating */}
-        <div className="mt-2.5 min-h-[48px] flex flex-col justify-end">
-          <div className="flex flex-col min-h-[36px] justify-end">
-            <PriceBlock />
-          </div>
-          <div className="ml-auto flex items-center gap-1 mt-2">
+        {/* Rating only when there is a real, approved review count. */}
+        {venture.reviewCount > 0 && (
+          <div className="mt-2 flex items-center gap-1">
             <Star className="h-3.5 w-3.5 fill-brand text-brand-ink dark:text-brand" aria-hidden="true" />
-            {venture.reviewCount > 0 ? (
-              <>
-                <span className="text-xs font-medium text-neutral-800 dark:text-neutral-200">{venture.rating.toFixed(1)}</span>
-                <span className="text-xs text-neutral-500 dark:text-neutral-400">({venture.reviewCount})</span>
-              </>
-            ) : (
-              <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">New</span>
-            )}
+            <span className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+              {venture.rating.toFixed(1)}
+            </span>
+            <span className="text-xs text-neutral-500 dark:text-neutral-400">
+              ({venture.reviewCount})
+            </span>
           </div>
-        </div>
-        <PriceApprox amountIdr={venture.priceIdr} suffix=" / person" className="mt-0.5 block" />
+        )}
 
-        {/* Line 4 — operational reassurance tags */}
-        <div className="mt-2 hidden flex-wrap gap-1.5 sm:flex">
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-            <Users className="h-3 w-3" aria-hidden="true" />
-            Beginner Friendly
+        {/* One price line: IDR is authoritative, USD is display-only. */}
+        <div className="mt-auto flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 pt-3">
+          <span className="text-xs text-muted-foreground">From</span>
+          {hasPromo && (
+            <span className="text-xs font-medium tabular-nums text-red-500 line-through dark:text-red-400">
+              {formatPrice(originalPrice)}
+            </span>
+          )}
+          <span className="font-bold tabular-nums text-foreground dark:text-white">
+            {formatPrice(salePrice)}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="text-xs text-muted-foreground">/ guest</span>
+          <PriceApprox amountIdr={salePrice} className="text-xs text-muted-foreground" />
+        </div>
+
+        {/* At most two theme-calibrated micro-chips. */}
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <span className="status-badge">
             <CheckCircle className="h-3 w-3" aria-hidden="true" />
             Instant Confirmation
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+          <span className="status-badge">
             <RefreshCw className="h-3 w-3" aria-hidden="true" />
-            Free reschedule ≥24h
+            80% refund ≥24h
           </span>
         </div>
       </div>
@@ -287,7 +276,7 @@ export function VentureCard({
     'relative',
     variant === 'horizontal'
       ? 'flex gap-3.5 h-full items-stretch rounded-2xl bg-white p-2 shadow-sm ring-1 ring-neutral-100 transition-shadow hover:shadow-md dark:bg-neutral-900 dark:ring-white/10'
-      : 'group overflow-hidden rounded-2xl bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl h-full flex flex-col',
+      : 'group overflow-hidden rounded-2xl bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-xl h-full flex flex-col dark:bg-card dark:ring-1 dark:ring-border',
     className
   );
 

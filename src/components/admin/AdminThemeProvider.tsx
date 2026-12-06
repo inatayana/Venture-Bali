@@ -12,8 +12,8 @@ const ADMIN_THEME_KEY = 'baliwild_admin_theme';
 export function AdminThemeProvider({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: createThemeInitScript(ADMIN_THEME_KEY) }} />
-      <ThemeProvider storageKey={ADMIN_THEME_KEY}>{children}</ThemeProvider>
+      <script dangerouslySetInnerHTML={{ __html: createThemeInitScript(ADMIN_THEME_KEY, false) }} />
+      <ThemeProvider storageKey={ADMIN_THEME_KEY} autoTheme={false}>{children}</ThemeProvider>
     </>
   );
 }

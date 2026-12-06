@@ -66,6 +66,11 @@ adventure block. Category and product URLs are stable.
 
 ## 3. Phase 2 — not built yet (needs a decision)
 
+> **Update (Fase 0, 2026-12-05):** the hybrid authoring foundation is now built —
+> `Article` v2 fields, `ArticleVenture`, `Keyword`, `ContentBrief`, the shared
+> `src/lib/seoValidate.ts` validator and the `src/lib/articleStatus.ts` workflow.
+> See `docs/SEO_HYBRID_AUTHORING.md`. The manual/AI wizard UI (Fase 1–2) is next.
+
 | Module | Why it is deferred | Prerequisite |
 |---|---|---|
 | Programmatic `/[activity]-[location]` pages | Risk of thin/doorway pages; conflicts with `/experiences/[id]/[slug]` and the 9-category guardrail | Approved URL map + unique copy/data per page |

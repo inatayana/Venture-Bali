@@ -43,21 +43,32 @@ describe('WhyBookDirectPage', () => {
     await renderPage();
 
     const nav = screen.getByRole('navigation', { name: /Jump to section/i });
-    for (const label of ['Commission Split', 'Savings Calculator', 'Local Impact', 'FAQ']) {
+    for (const label of ['Price & Impact', 'Local Impact', 'FAQ']) {
       expect(within(nav).getByRole('link', { name: label })).toBeInTheDocument();
     }
   });
 
-  it('renders mobile comparison cards with BaliWild direct first', async () => {
+  it('renders ONE unified comparison module with brand-safe channel labels', async () => {
     const { container } = await renderPage();
 
     const cards = container.querySelectorAll('[aria-label="Price comparison cards"] article');
-    // One set in the commission section + one set inside the calculator.
-    expect(cards.length).toBeGreaterThanOrEqual(10);
-    expect(cards[0]).toHaveTextContent('BaliWild (Direct)');
+    // Exactly one chain of cards — no second stacked comparison table.
+    expect(cards).toHaveLength(3);
+    expect(cards[0]).toHaveTextContent(/BaliWild \(Book Direct — 0% Middleman Fee\)/i);
     expect(cards[0]).toHaveTextContent('Stays in Bali');
-    expect(screen.getAllByText('GetYourGuide').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText(/−\$30/).length).toBeGreaterThanOrEqual(2);
+
+    expect(screen.queryByText('GetYourGuide')).not.toBeInTheDocument();
+    expect(screen.queryByText('Klook')).not.toBeInTheDocument();
+    expect(screen.queryByText('Viator')).not.toBeInTheDocument();
+    expect(screen.queryByText('Airbnb Experiences')).not.toBeInTheDocument();
+  });
+
+  it('renders a single comparison table and an activity selector', async () => {
+    const { container } = await renderPage();
+
+    expect(container.querySelectorAll('table')).toHaveLength(1);
+    expect(screen.getByLabelText(/Activity/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Travellers/i)).toBeInTheDocument();
   });
 
   it('uses catalogue prices instead of the old hardcoded sample', async () => {

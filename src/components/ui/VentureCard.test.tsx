@@ -60,15 +60,15 @@ describe('VentureCard Component', () => {
     expect(screen.getByText(/Rp\s?450,000|IDR 450,000/)).toBeInTheDocument();
   });
 
-  it('displays category and duration on line 2', () => {
+  it('displays one meta line with duration, location and difficulty', () => {
     render(<VentureCard venture={mockVenture} />);
-    expect(screen.getByText(/culture · 5h/)).toBeInTheDocument();
+    expect(screen.getByText(/5h · Ubud, Gianyar · Easy/)).toBeInTheDocument();
   });
 
-  it('displays duration and max participants', () => {
+  it('uses a 4:3 photo frame', () => {
     render(<VentureCard venture={mockVenture} />);
-    expect(screen.getByText(/5h/)).toBeInTheDocument();
-    expect(screen.getByText(/up to 8/)).toBeInTheDocument();
+    const image = screen.getByAltText(mockVenture.title);
+    expect(image.closest('.aspect-\\[4\\/3\\]')).not.toBeNull();
   });
 
   it('displays rating with review count', () => {
@@ -77,11 +77,9 @@ describe('VentureCard Component', () => {
     expect(screen.getByText('(1284)')).toBeInTheDocument();
   });
 
-  it('renders the category on line 2, not as an image badge', () => {
-    render(<VentureCard venture={mockVenture} />);
-    const line = screen.getByText(/culture · 5h/);
-    expect(line).toBeInTheDocument();
-    expect(line).not.toHaveClass('uppercase');
+  it('never fabricates a rating when there are no reviews', () => {
+    render(<VentureCard venture={{ ...mockVenture, reviewCount: 0 }} />);
+    expect(screen.queryByText('4.9')).not.toBeInTheDocument();
   });
 
   it('shows Sold Out badge when isAvailable is false', () => {
@@ -107,9 +105,11 @@ describe('VentureCard Component', () => {
     expect(screen.getByText('Guided Adventure')).toBeInTheDocument();
   });
 
-  it('shows Beginner Friendly in the value tags', () => {
+  it('shows only the two truthful reassurance chips', () => {
     render(<VentureCard venture={mockVenture} />);
-    expect(screen.getByText('Beginner Friendly')).toBeInTheDocument();
+    expect(screen.getByText('Instant Confirmation')).toBeInTheDocument();
+    expect(screen.getByText('80% refund ≥24h')).toBeInTheDocument();
+    expect(screen.queryByText('Beginner Friendly')).not.toBeInTheDocument();
   });
 
   it('shows Sold Out instead of the badge when isAvailable is false', () => {

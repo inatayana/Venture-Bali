@@ -18,6 +18,8 @@ function renderModal(overrides: Partial<Parameters<typeof ExploreFilterModal>[0]
     onInstantConfirmationChange: jest.fn(),
     durationBucket: 'any',
     onDurationBucketChange: jest.fn(),
+    difficulty: 'any',
+    onDifficultyChange: jest.fn(),
     maxPriceIdr: null,
     onMaxPriceChange: jest.fn(),
     minRating: null,
@@ -108,6 +110,16 @@ describe('ExploreFilterModal', () => {
     expect(props.onMinRatingChange).toHaveBeenCalledWith(null);
   });
 
+  it('filters by the product difficulty field and shows a removable chip', async () => {
+    const user = userEvent.setup();
+    const onDifficultyChange = jest.fn();
+    renderModal({ difficulty: 'MODERATE', onDifficultyChange });
+
+    expect(screen.getByText(/^difficulty$/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /remove moderate difficulty filter/i }));
+    expect(onDifficultyChange).toHaveBeenCalledWith('any');
+  });
+
   it('renders nothing when closed', () => {
     const { container } = render(
       <ExploreFilterModal
@@ -125,6 +137,8 @@ describe('ExploreFilterModal', () => {
         onInstantConfirmationChange={jest.fn()}
         durationBucket="any"
         onDurationBucketChange={jest.fn()}
+        difficulty="any"
+        onDifficultyChange={jest.fn()}
         maxPriceIdr={null}
         onMaxPriceChange={jest.fn()}
         minRating={null}

@@ -1,4 +1,5 @@
 import { resolveCategory } from '@/lib/taxonomy';
+import type { DifficultyFilter } from '@/lib/filterCatalogue';
 
 /**
  * Shareable URL state for the Explore catalogue filters.
@@ -41,6 +42,8 @@ export interface ExploreUrlFilterState {
   instantConfirmationOnly: boolean;
   /** short | half | full (any = omitted). */
   durationBucket: 'any' | 'short' | 'half' | 'full';
+  /** Product difficulty (any = omitted). Never driven by the rating filter. */
+  difficulty: DifficultyFilter;
   maxPriceIdr: number | null;
   minRating: number | null;
 }
@@ -54,6 +57,7 @@ export const DEFAULT_EXPLORE_URL_FILTERS: ExploreUrlFilterState = {
   freeCancellationOnly: false,
   instantConfirmationOnly: false,
   durationBucket: 'any',
+  difficulty: 'any',
   maxPriceIdr: null,
   minRating: null,
 };
@@ -104,6 +108,7 @@ export function parseExploreFilters(input: string | URLSearchParams): ExploreUrl
     instantConfirmationOnly: isFlagOn(params.get(FLAG_PARAMS.instantConfirmationOnly)),
     durationBucket:
       DURATION_BUCKETS.find((bucket) => bucket === params.get('duration')) ?? 'any',
+    difficulty: parseDifficulty(params.get('difficulty')),
     maxPriceIdr: parseNonNegativeInt(params.get('maxPrice')),
     minRating: parseRating(params.get('minRating')),
   };
@@ -113,6 +118,13 @@ function parseNonNegativeInt(value: string | null): number | null {
   if (!value || !/^\d+$/.test(value)) return null;
   const parsed = Number(value);
   return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
+
+const DIFFICULTIES: readonly DifficultyFilter[] = ['EASY', 'MODERATE', 'CHALLENGING'];
+
+function parseDifficulty(value: string | null): DifficultyFilter {
+  if (!value) return 'any';
+  return DIFFICULTIES.find((level) => level.toLowerCase() === value.toLowerCase()) ?? 'any';
 }
 
 function parseRating(value: string | null): number | null {
@@ -152,6 +164,9 @@ export function applyExploreFilters(
   if (filters.durationBucket !== 'any') params.set('duration', filters.durationBucket);
   else params.delete('duration');
 
+  if (filters.difficulty !== 'any') params.set('difficulty', filters.difficulty.toLowerCase());
+  else params.delete('difficulty');
+
   if (filters.maxPriceIdr !== null) params.set('maxPrice', String(filters.maxPriceIdr));
   else params.delete('maxPrice');
 
@@ -175,6 +190,7 @@ export function sameExploreFilters(
     a.freeCancellationOnly === b.freeCancellationOnly &&
     a.instantConfirmationOnly === b.instantConfirmationOnly &&
     a.durationBucket === b.durationBucket &&
+    a.difficulty === b.difficulty &&
     a.maxPriceIdr === b.maxPriceIdr &&
     a.minRating === b.minRating
   );

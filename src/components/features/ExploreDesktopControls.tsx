@@ -50,6 +50,7 @@ export function ExploreDesktopControls({ ventures }: { ventures: VentureItem[] }
         freeCancellationOnly: false,
         instantConfirmationOnly: false,
         durationBucket: 'any',
+        difficulty: 'any',
         maxPriceIdr: null,
         minRating: null,
         sortBy,

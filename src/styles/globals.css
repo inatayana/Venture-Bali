@@ -5,32 +5,34 @@
 @layer base {
   :root {
     /*
-     * BRAND "MAIN" COLOUR — the only place to change the theme.
+     * BALIWILD MASTER PALETTE — the single source of truth for every surface.
      *
-     * Values are space-separated RGB channels so Tailwind can apply opacity
-     * utilities (e.g. `bg-brand/30`). Change the accent here and every
-     * `brand` utility across the app follows.
+     * Values are space-separated RGB channels so Tailwind opacity utilities
+     * (e.g. `bg-brand/30`) keep working. Brand yellow and its ink are LOCKED
+     * across both themes: any text/icon on `bg-brand` must use `text-brand-ink`.
      *
-     *   brand      : accent (default #FFEE00)
-     *   brand-ink  : the ink paired with the accent (default #000000)
+     *   brand      #FACC15  signature yellow
+     *   brand-hover#EAB308  hover yellow
+     *   brand-ink  #111827  deep ink black (only ink allowed on brand yellow)
      */
-    --brand: 255 238 0;
-    --brand-ink: 0 0 0;
+    --brand: 250 204 21;
+    --brand-hover: 234 179 8;
+    --brand-ink: 17 24 39;
 
-    /* Semantic surface tokens (operator panel + shared primitives). */
-    --background: 255 255 255;
-    --foreground: 24 24 27;
-    --card: 255 255 255;
-    --card-foreground: 24 24 27;
+    /* Light theme — crisp, sunlit outdoor clarity. */
+    --background: 255 255 255;      /* #FFFFFF */
+    --foreground: 17 24 39;         /* #111827 */
+    --card: 255 255 255;            /* #FFFFFF */
+    --card-foreground: 17 24 39;
     --popover: 255 255 255;
-    --popover-foreground: 24 24 27;
-    --muted: 244 244 245;
-    --muted-foreground: 113 113 122;
-    --accent: 244 244 245;
-    --accent-foreground: 24 24 27;
-    --border: 228 228 231;
-    --input: 228 228 231;
-    --ring: 255 238 0;
+    --popover-foreground: 17 24 39;
+    --muted: 247 247 247;           /* #F7F7F7 */
+    --muted-foreground: 75 85 99;   /* #4B5563 */
+    --accent: 247 247 247;
+    --accent-foreground: 17 24 39;
+    --border: 229 231 235;          /* #E5E7EB */
+    --input: 209 213 219;           /* #D1D5DB */
+    --ring: 17 24 39;               /* #111827 */
 
     /* Operator identity — indigo instead of the guest-facing yellow. */
     --admin-accent: 79 70 229;
@@ -56,32 +58,37 @@
   }
 
   /* Light mode: increase brand background opacity for visibility on white.
-   * bg-brand/10 and /20 are too subtle on #FAFAFA. */
-  html:not(.dark) .bg-brand\/10 { background-color: rgba(255, 238, 0, 0.25) !important; }
-  html:not(.dark) .bg-brand\/15 { background-color: rgba(255, 238, 0, 0.30) !important; }
-  html:not(.dark) .bg-brand\/20 { background-color: rgba(255, 238, 0, 0.35) !important; }
-  html:not(.dark) .bg-brand\/25 { background-color: rgba(255, 238, 0, 0.40) !important; }
+   * bg-brand/10 and /20 are too subtle on #FFFFFF. */
+  html:not(.dark) .bg-brand\/10 { background-color: rgba(250, 204, 21, 0.25) !important; }
+  html:not(.dark) .bg-brand\/15 { background-color: rgba(250, 204, 21, 0.30) !important; }
+  html:not(.dark) .bg-brand\/20 { background-color: rgba(250, 204, 21, 0.35) !important; }
+  html:not(.dark) .bg-brand\/25 { background-color: rgba(250, 204, 21, 0.40) !important; }
 
   /* Light mode hover states: use stronger brand backgrounds */
-  html:not(.dark) .hover\:bg-brand\/10:hover { background-color: rgba(255, 238, 0, 0.25) !important; }
-  html:not(.dark) .hover\:bg-brand\/15:hover { background-color: rgba(255, 238, 0, 0.30) !important; }
-  html:not(.dark) .hover\:bg-brand\/20:hover { background-color: rgba(255, 238, 0, 0.35) !important; }
-  html:not(.dark) .hover\:bg-brand\/25:hover { background-color: rgba(255, 238, 0, 0.40) !important; }
+  html:not(.dark) .hover\:bg-brand\/10:hover { background-color: rgba(250, 204, 21, 0.25) !important; }
+  html:not(.dark) .hover\:bg-brand\/15:hover { background-color: rgba(250, 204, 21, 0.30) !important; }
+  html:not(.dark) .hover\:bg-brand\/20:hover { background-color: rgba(250, 204, 21, 0.35) !important; }
+  html:not(.dark) .hover\:bg-brand\/25:hover { background-color: rgba(250, 204, 21, 0.40) !important; }
   html:not(.dark) .hover\:bg-brand\/30:hover { background-color: #D9CB30 !important; }
-  html:not(.dark) .hover\:bg-brand\/40:hover { background-color: rgba(255, 238, 0, 0.50) !important; }
+  html:not(.dark) .hover\:bg-brand\/40:hover { background-color: rgba(250, 204, 21, 0.50) !important; }
 
   /* Light mode: ensure text-brand-ink (black) is used for readable text on brand backgrounds */
+  /* Brand ink is LOCKED to #111827 on every yellow surface, in both themes. */
   html:not(.dark) .bg-brand.text-brand-ink,
   html:not(.dark) .bg-brand .text-brand-ink,
   html:not(.dark) .bg-brand\/10.text-brand-ink,
   html:not(.dark) .bg-brand\/10 .text-brand-ink,
+  html:not(.dark) .bg-brand\/15.text-brand-ink,
+  html:not(.dark) .bg-brand\/15 .text-brand-ink,
   html:not(.dark) .bg-brand\/20.text-brand-ink,
   html:not(.dark) .bg-brand\/20 .text-brand-ink,
+  html:not(.dark) .bg-brand\/25.text-brand-ink,
+  html:not(.dark) .bg-brand\/25 .text-brand-ink,
   html:not(.dark) .bg-brand\/30.text-brand-ink,
   html:not(.dark) .bg-brand\/30 .text-brand-ink,
   html:not(.dark) .bg-brand\/40.text-brand-ink,
   html:not(.dark) .bg-brand\/40 .text-brand-ink {
-    color: #000000 !important;
+    color: #111827 !important;
   }
 
   /* Dark mode: visible hover states on #191919 card surfaces */
@@ -96,7 +103,7 @@
   html.dark .hover\:bg-brand\/30:hover,
   html.dark .hover\:bg-brand\/40:hover,
   html.dark .hover\:bg-brand\/50:hover {
-    background-color: #FFEE00 !important;
+    background-color: #FACC15 !important;
   }
 
   /* Dark mode: white/neutral opacity hovers on dark cards */
@@ -118,7 +125,7 @@
   html.dark .hover\:bg-neutral-100:hover,
   html.dark .hover\:bg-gray-50:hover,
   html.dark .hover\:bg-gray-100:hover {
-    background-color: #333333 !important;
+    background-color: #22262e !important;
   }
 
   /* Keep anchor targets (e.g. #packages, #reviews) clear of the sticky bar. */
@@ -127,7 +134,10 @@
        target clear of the sticky bar; do not also add scroll-mt on the target. */
     scroll-behavior: smooth;
     scroll-padding-top: 6.5rem;
-    overflow-x: hidden;
+    /* `hidden` here creates a scroll container on <html> and breaks
+       `position: sticky` for the global header / explore control bar.
+       `clip` prevents horizontal overflow without a scroll container. */
+    overflow-x: clip;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -147,6 +157,17 @@
 @layer components {
   .heading-caps {
     @apply font-heading font-semibold uppercase tracking-wider;
+  }
+
+  /* Operational trust badges: soft mint in light, muted emerald in dark —
+     never neon glare, never washed-out pale green. WCAG AA in both themes. */
+  .status-badge {
+    @apply inline-flex items-center gap-1 rounded-md border bg-[#ECFDF5] px-2 py-0.5 text-[11px] font-medium text-[#065F46] border-[#A7F3D0] dark:bg-[#132A24] dark:text-[#6EE7B7] dark:border-[#1F443A];
+  }
+
+  /* Mid-page trust banner: lifted above the dark canvas by a brand hairline. */
+  .trust-banner {
+    @apply flex items-center justify-center gap-3 rounded-2xl bg-[#111827] px-6 py-4 text-center text-white dark:bg-[#1C2026] dark:border dark:border-brand/35;
   }
 }
 
@@ -189,61 +210,87 @@
 }
 
 /*
- * Theme surfaces
- * Light: #FAFAFA page, white header/cards.
- * Dark:  #525252 page, #191919 header/cards/inputs.
+ * Theme surfaces — BALIWILD MASTER PALETTE
+ * Light: #FFFFFF page, white header/cards, #F7F7F7 muted sections.
+ * Dark:  #0F1115 page, #181B20 cards, #22262E muted surfaces.
  */
 html:not(.dark) {
-  background-color: #fafafa;
+  background-color: #ffffff;
 }
 
 html:not(.dark) body {
-  background-color: #fafafa;
-  color: #000000;
+  background-color: #ffffff;
+  color: #111827;
 }
 
 html:not(.dark) .bg-neutral-50,
 html:not(.dark) .bg-gray-50 {
-  background-color: #fafafa !important;
+  background-color: #f7f7f7 !important;
 }
 
 html.dark {
-  background-color: #525252;
+  background-color: #0f1115;
 }
 
 html.dark body {
-  background-color: #525252;
-  color: #f8f9fa;
+  background-color: #0f1115;
+  color: #f9fafb;
+}
+
+/*
+ * PUBLIC (guest-facing) semantic tokens in dark mode.
+ *
+ * The admin panel defines its own indigo/slate tokens under [data-admin='true'];
+ * those declarations win by inheritance on admin elements. Guest pages have no
+ * such scope, so without this block tokens like `text-foreground` stay near-black
+ * (#18181b) and `bg-card` stays white — invisible text / white blocks on the
+ * BaliWild dark surface. These values mirror the dark palette already used by
+ * the utility overrides above (#191919 surface, #f8f9fa ink, gray-400 muted).
+ */
+html.dark {
+  --background: 15 17 21;          /* #0F1115 */
+  --foreground: 249 250 251;       /* #F9FAFB */
+  --card: 24 27 32;                /* #181B20 */
+  --card-foreground: 249 250 251;
+  --popover: 31 35 42;             /* #1F232A */
+  --popover-foreground: 249 250 251;
+  --muted: 34 38 46;               /* #22262E */
+  --muted-foreground: 156 163 175; /* #9CA3AF */
+  --accent: 34 38 46;
+  --accent-foreground: 249 250 251;
+  --border: 42 47 56;              /* #2A2F38 */
+  --input: 50 56 68;               /* #323844 */
+  --ring: 250 204 21;              /* #FACC15 */
 }
 
 html.dark .bg-white,
 html.dark .bg-white\/90 {
-  background-color: #191919 !important;
+  background-color: #181b20 !important;
 }
 
-/* The global header uses the darker combination surface. */
+/* The global header uses the card surface. */
 html.dark .bg-white\/95,
 html.dark header.bg-white {
-  background-color: #191919 !important;
+  background-color: #181b20 !important;
 }
 
 html.dark .bg-neutral-50,
 html.dark .bg-gray-50,
 html.dark .bg-neutral-50\/50,
 html.dark .bg-gray-50\/50 {
-  background-color: #525252 !important;
+  background-color: #22262e !important;
 }
 
 html.dark .bg-neutral-100,
 html.dark .bg-gray-100 {
-  background-color: #2a2a2a !important;
+  background-color: #22262e !important;
 }
 
 html.dark .text-neutral-900,
 html.dark .text-gray-900,
 html.dark .text-black,
 html.dark .text-brand-ink {
-  color: #f8f9fa !important;
+  color: #f9fafb !important;
 }
 
 /* Yellow brand surfaces keep black ink for contrast. */
@@ -288,6 +335,18 @@ html.dark .bg-brand\/50 .text-neutral-900,
 html.dark .bg-brand\/50 .text-gray-900,
 html.dark .bg-brand\/10.text-neutral-900,
 html.dark .bg-brand\/10.text-gray-900,
+html.dark .bg-brand\/15.text-brand-ink,
+html.dark .bg-brand\/15 .text-brand-ink,
+html.dark .bg-brand\/20.text-brand-ink,
+html.dark .bg-brand\/20 .text-brand-ink,
+html.dark .bg-brand\/25.text-brand-ink,
+html.dark .bg-brand\/25 .text-brand-ink,
+html.dark .bg-brand\/30.text-brand-ink,
+html.dark .bg-brand\/30 .text-brand-ink,
+html.dark .bg-brand\/40.text-brand-ink,
+html.dark .bg-brand\/40 .text-brand-ink,
+html.dark .bg-brand\/10.text-brand-ink,
+html.dark .bg-brand\/10 .text-brand-ink,
 html.dark .bg-brand\/20.text-neutral-900,
 html.dark .bg-brand\/20.text-gray-900,
 html.dark .bg-brand\/25.text-neutral-900,
@@ -296,7 +355,7 @@ html.dark .bg-brand\/30.text-neutral-900,
 html.dark .bg-brand\/30.text-gray-900,
 html.dark .bg-brand\/40.text-neutral-900,
 html.dark .bg-brand\/40.text-gray-900 {
-  color: #000000 !important;
+  color: #111827 !important;
 }
 
 html.dark .text-neutral-800,
@@ -335,19 +394,19 @@ html.dark .border-neutral-300,
 html.dark .border-gray-300,
 html.dark .border-neutral-400,
 html.dark .border-gray-400 {
-  border-color: #444444 !important;
+  border-color: #2a2f38 !important;
 }
 
 html.dark .bg-neutral-200,
 html.dark .bg-gray-200 {
-  background-color: #333333 !important;
+  background-color: #2a2f38 !important;
 }
 
 html.dark .border-neutral-200,
 html.dark .border-gray-200,
 html.dark .border-neutral-100,
 html.dark .border-gray-100 {
-  border-color: #3a3a3a !important;
+  border-color: #2a2f38 !important;
 }
 
 html.dark input,
@@ -372,23 +431,31 @@ html.dark .text-green-800 {
   color: #cdff00 !important;
 }
 
-/* Light mode: replace #cdff00 (poor contrast on white) with #00693E for readability.
- * Targets arbitrary value utilities compiled by Tailwind. */
+/* Legacy neon-green arbitrary utilities are remapped to theme-aware emerald:
+ * light #047857 on white surfaces, soft mint #6EE7B7 on the dark canvas. */
 .text-\[#cdff00\],
-.bg-\[#cdff00\],
-.border-\[#cdff00\],
-.hover\:bg-\[#cdff00\]:hover,
-.hover\:text-\[#cdff00\]:hover,
-.hover\:border-\[#cdff00\]:hover {
-  color: #00693E !important;
+.hover\:text-\[#cdff00\]:hover {
+  color: #047857 !important;
+}
+html.dark .text-\[#cdff00\],
+html.dark .hover\:text-\[#cdff00\]:hover {
+  color: #6ee7b7 !important;
 }
 .bg-\[#cdff00\],
 .hover\:bg-\[#cdff00\]:hover {
-  background-color: #00693E !important;
+  background-color: #047857 !important;
+}
+html.dark .bg-\[#cdff00\],
+html.dark .hover\:bg-\[#cdff00\]:hover {
+  background-color: #132a24 !important;
 }
 .border-\[#cdff00\],
 .hover\:border-\[#cdff00\]:hover {
-  border-color: #00693E !important;
+  border-color: #047857 !important;
+}
+html.dark .border-\[#cdff00\],
+html.dark .hover\:border-\[#cdff00\]:hover {
+  border-color: #1f443a !important;
 }
 
 html.dark .bg-red-50 {
@@ -415,12 +482,12 @@ html.dark .hover\:bg-gray-50:hover,
 html.dark .hover\:bg-gray-100:hover,
 html.dark .hover\:bg-neutral-50\/50:hover,
 html.dark .hover\:bg-gray-50\/50:hover {
-  background-color: #2a2a2a !important;
+  background-color: #22262e !important;
 }
 
 html.dark .active\:bg-neutral-200:active,
 html.dark .active\:bg-gray-200:active {
-  background-color: #333333 !important;
+  background-color: #2a2f38 !important;
 }
 
 /*
@@ -451,12 +518,12 @@ html.dark .bg-purple-100 {
 
 html.dark .bg-neutral-300,
 html.dark .bg-gray-300 {
-  background-color: #404040 !important;
+  background-color: #323844 !important;
 }
 
 html.dark .bg-neutral-50\/70,
 html.dark .bg-gray-50\/70 {
-  background-color: #212121 !important;
+  background-color: #22262e !important;
 }
 
 html.dark .text-amber-700,
