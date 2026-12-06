@@ -258,7 +258,7 @@ html.dark {
   --muted-foreground: 156 163 175; /* #9CA3AF */
   --accent: 34 38 46;
   --accent-foreground: 249 250 251;
-  --border: 42 47 56;              /* #2A2F38 */
+  --border: 46 52 64;              /* #2E3440 */
   --input: 50 56 68;               /* #323844 */
   --ring: 250 204 21;              /* #FACC15 */
 }

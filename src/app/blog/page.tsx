@@ -1,35 +1,99 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import { BrandWordmark } from '@/components/layout/BrandWordmark';
+import { GlobalDesktopHeader } from '@/components/layout/GlobalDesktopHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
+import { BlogIndexClient, type BlogCard } from '@/components/blog/BlogIndexClient';
 
 export const metadata: Metadata = {
-  title: 'Adventure Blog | BaliWild',
-  description: 'Guides, tips and stories about adventure activities in Bali.',
+  title: 'Bali Adventure Guides & Field Notes | BaliWild',
+  description:
+    'Honest route tips, safety prep, and local insights written by our Ubud & Gianyar guides. Field-tested advice for ATV, rafting, tubing, trekking and more.',
+  openGraph: {
+    title: 'Bali Adventure Guides & Field Notes | BaliWild',
+    description:
+      'Honest route tips, safety prep, and local insights from our Ubud & Gianyar guides.',
+    type: 'website',
+  },
 };
 
 export const revalidate = 60;
 
-interface ArticleListItem {
+interface ArticleRow {
   id: string;
   slug: string;
-  title: { en?: string; id?: string } | string;
-  metaDesc: { en?: string; id?: string } | string;
-  tags: string[];
+  title: unknown;
+  metaDesc: unknown;
+  content: string;
+  tags: unknown;
+  keywords: unknown;
   publishedAt: Date | null;
-  createdAt: Date;
 }
 
-function readText(value: { en?: string; id?: string } | string | null | undefined): string {
+/** Reads an EN/ID JSON field (or plain string) as a single string. */
+function readText(value: unknown): string {
   if (!value) return '';
   if (typeof value === 'string') return value;
-  return value.en ?? value.id ?? '';
+  if (typeof value === 'object') {
+    const obj = value as { en?: unknown; id?: unknown };
+    if (typeof obj.en === 'string' && obj.en.trim()) return obj.en;
+    if (typeof obj.id === 'string' && obj.id.trim()) return obj.id;
+  }
+  return '';
 }
 
-async function getArticles(): Promise<ArticleListItem[]> {
+function toStringArray(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((v): v is string => typeof v === 'string');
+}
+
+interface CategoryDef {
+  key: string;
+  label: string;
+  keywords: string[];
+  image: string;
+}
+
+/** Ordered most-specific → least-specific so e.g. "white water" beats "water". */
+const CATEGORY_DEFS: CategoryDef[] = [
+  { key: 'atv', label: 'ATV', keywords: ['atv', 'quad', 'off-road', 'offroad', '4x4'], image: '/images/bali-wild-jambe1.jpg' },
+  { key: 'rafting', label: 'Rafting', keywords: ['raft', 'white water', 'whitewater', 'ayung'], image: '/images/bali-wild-adv-tubing-1.jpg' },
+  { key: 'tubing', label: 'River Tubing', keywords: ['tubing', 'tube'], image: '/images/bali-wild-adv-tubing-2.jpg' },
+  { key: 'snorkeling', label: 'Snorkeling', keywords: ['snorkel', 'diving', 'dive'], image: '/images/hero-bali.jpg' },
+  { key: 'canyoning', label: 'Canyoning', keywords: ['canyon', 'canyoning'], image: '/images/bali-wild-jambe3.jpg' },
+  { key: 'trekking', label: 'Trekking', keywords: ['trek', 'hiking', 'hike', 'batur', 'volcano', 'waterfall', 'mount'], image: '/images/bali-wild-jambe4.jpg' },
+  { key: 'cycling', label: 'Cycling', keywords: ['cycl', 'bike', 'bicycle', 'ebike'], image: '/images/bali-wild-jambe5.jpg' },
+  { key: 'water', label: 'Water Sports', keywords: ['water', 'kayak', 'swim', 'paddle'], image: '/images/bali-wild-adv-tubing-3.jpg' },
+];
+
+const DEFAULT_CATEGORY: CategoryDef = {
+  key: 'water',
+  label: 'Water Sports',
+  keywords: [],
+  image: '/images/hero-bali.jpg',
+};
+
+function detectCategory(haystack: string): CategoryDef {
+  const text = haystack.toLowerCase();
+  for (const def of CATEGORY_DEFS) {
+    if (def.keywords.some((k) => text.includes(k))) return def;
+  }
+  return DEFAULT_CATEGORY;
+}
+
+function coverFor(category: CategoryDef): string {
+  return category.image;
+}
+
+/** Rough reading time from the markdown body (min 3 min). */
+function computeReadingTime(content: string | null | undefined): number {
+  if (!content) return 5;
+  const words = content.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(3, Math.round(words / 200));
+}
+
+async function getArticles(): Promise<BlogCard[]> {
   try {
-    const articles = await prisma.article.findMany({
+    const rows = (await prisma.article.findMany({
       where: { publishedAt: { not: null } },
       orderBy: { publishedAt: 'desc' },
       select: {
@@ -37,12 +101,36 @@ async function getArticles(): Promise<ArticleListItem[]> {
         slug: true,
         title: true,
         metaDesc: true,
+        content: true,
         tags: true,
+        keywords: true,
         publishedAt: true,
-        createdAt: true,
       },
+    })) as unknown as ArticleRow[];
+
+    return rows.map((r) => {
+      const title = readText(r.title);
+      const excerpt = readText(r.metaDesc);
+      const tagText = [...toStringArray(r.tags), ...toStringArray(r.keywords), r.slug].join(' ');
+      const category = detectCategory(tagText);
+      return {
+        id: r.id,
+        slug: r.slug,
+        title,
+        excerpt,
+        categoryKey: category.key,
+        categoryLabel: category.label,
+        readTime: computeReadingTime(r.content),
+        dateLabel: r.publishedAt
+          ? new Date(r.publishedAt).toLocaleDateString('en-GB', {
+              day: 'numeric',
+              month: 'short',
+              year: 'numeric',
+            })
+          : '',
+        image: coverFor(category),
+      };
     });
-    return articles as ArticleListItem[];
   } catch (error) {
     console.error('Failed to load articles:', error);
     return [];
@@ -53,88 +141,10 @@ export default async function BlogPage() {
   const articles = await getArticles();
 
   return (
-    <main className="min-h-screen bg-neutral-50">
-      <header className="bg-brand-ink text-white">
-        <div className="container mx-auto flex items-center justify-between px-4 py-4">
-          <Link href="/" aria-label="BaliWild home">
-            <BrandWordmark className="text-2xl" />
-          </Link>
-          <Link
-            href="/"
-            className="text-sm font-semibold text-brand transition-colors hover:text-white"
-          >
-            Explore adventures →
-          </Link>
-        </div>
-
-        <div className="container mx-auto px-4 pb-12 pt-6">
-          <p className="font-heading text-xs font-bold uppercase tracking-[0.22em] text-brand">
-            Field notes
-          </p>
-          <h1 className="mt-3 font-heading text-4xl font-bold uppercase tracking-wide sm:text-5xl">
-            Adventure Blog
-          </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/60">
-            Guides, tips and stories for people who would rather be outside. Own the wild.
-          </p>
-        </div>
-      </header>
-
-      <section className="container mx-auto px-4 py-10">
-        {articles.length === 0 ? (
-          <div className="py-16 text-center">
-            <p className="font-heading text-xl font-bold uppercase tracking-wide text-neutral-900">
-              No field notes yet
-            </p>
-            <p className="mt-2 text-sm text-neutral-500">
-              New Bali adventure guides are on the way.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {articles.map((article) => (
-              <article
-                key={article.id}
-                className="group overflow-hidden rounded-2xl border border-neutral-200 bg-white transition-all hover:-translate-y-0.5 hover:border-brand hover:shadow-xl"
-              >
-                <Link href={`/blog/${article.slug}`} className="block p-6">
-                  <h2 className="mb-2 line-clamp-2 font-heading text-xl font-bold text-neutral-900 group-hover:underline group-hover:decoration-brand group-hover:decoration-2 group-hover:underline-offset-4">
-                    {readText(article.title)}
-                  </h2>
-                  <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-neutral-600">
-                    {readText(article.metaDesc)}
-                  </p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {article.tags.slice(0, 3).map((tag) => (
-                      <span
-                        key={tag}
-                        className="rounded-full bg-brand/30 px-2 py-1 text-xs font-semibold text-neutral-900"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-neutral-100 pt-3">
-                    <p className="text-xs text-neutral-600">
-                      {article.publishedAt &&
-                        new Date(article.publishedAt).toLocaleDateString('en-GB', {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                        })}
-                    </p>
-                    <span className="text-xs font-bold uppercase tracking-wider text-neutral-900">
-                      Read guide →
-                    </span>
-                  </div>
-                </Link>
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
-
+    <>
+      <GlobalDesktopHeader />
+      <BlogIndexClient articles={articles} />
       <SiteFooter />
-    </main>
+    </>
   );
 }

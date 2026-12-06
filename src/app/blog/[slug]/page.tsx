@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { BrandWordmark } from '@/components/layout/BrandWordmark';
+import { GlobalDesktopHeader } from '@/components/layout/GlobalDesktopHeader';
 import { SiteFooter } from '@/components/layout/SiteFooter';
 import { generateArticleStructuredData, getBaseUrl } from '@/lib/seo';
 
@@ -135,13 +135,13 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   const description = readText(article.metaDesc);
 
   const htmlContent = article.content
-    .replace(/^## (.+)$/gm, '<h2 class="font-heading text-2xl font-bold uppercase tracking-wide text-neutral-900 mt-8 mb-4">$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1 class="font-heading text-3xl font-bold text-neutral-900 mb-4">$1</h1>')
+    .replace(/^## (.+)$/gm, '<h2 class="font-heading text-2xl font-bold uppercase tracking-wide text-foreground mt-8 mb-4">$1</h2>')
+    .replace(/^# (.+)$/gm, '<h1 class="font-heading text-3xl font-bold text-foreground mb-4">$1</h1>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/\n\n/g, '</p><p class="text-neutral-700 leading-relaxed mb-4">')
-    .replace(/^(?!<h[12]|<p)(.+)$/gm, '<p class="text-neutral-700 leading-relaxed mb-4">$1</p>')
-    .replace(/<\/p><p class="text-neutral-700 leading-relaxed mb-4">/g, '</p>\n<p class="text-neutral-700 leading-relaxed mb-4">');
+    .replace(/\n\n/g, '</p><p class="text-muted-foreground leading-relaxed mb-4">')
+    .replace(/^(?!<h[12]|<p)(.+)$/gm, '<p class="text-muted-foreground leading-relaxed mb-4">$1</p>')
+    .replace(/<\/p><p class="text-muted-foreground leading-relaxed mb-4">/g, '</p>\n<p class="text-muted-foreground leading-relaxed mb-4">');
 
   const structuredData = generateArticleStructuredData(
     {
@@ -161,58 +161,48 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
   );
 
   return (
-    <main className="min-h-screen bg-neutral-50">
-      <JsonLd data={structuredData} />
+    <>
+      <GlobalDesktopHeader />
+      <main className="min-h-screen bg-background text-foreground">
+        <JsonLd data={structuredData} />
 
-      <header className="bg-brand-ink text-white">
-        <div className="container mx-auto flex items-center justify-between px-4 py-4">
-          <Link href="/" aria-label="BaliWild home">
-            <BrandWordmark className="text-2xl" />
-          </Link>
-          <Link
-            href="/blog"
-            className="text-sm font-semibold text-brand transition-colors hover:text-white"
-          >
-            ← Field notes
-          </Link>
-        </div>
-
-        <div className="container mx-auto max-w-3xl px-4 pb-16 pt-6">
-          <nav className="mb-4 flex flex-wrap items-center gap-2 text-xs text-white/50" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-white">
-              Home
-            </Link>
-            <span>/</span>
-            <Link href="/blog" className="hover:text-white">
-              Blog
-            </Link>
-            <span>/</span>
-            <span className="text-white/80">{title}</span>
-          </nav>
-          <h1 className="font-heading text-3xl font-bold uppercase leading-tight tracking-wide sm:text-4xl">
-            {title}
-          </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/60">{description}</p>
-          <div className="mt-4 flex items-center gap-3 text-xs text-white/40">
-            <span className="font-semibold uppercase tracking-[0.18em] text-brand">BaliWild field notes</span>
-            {article.publishedAt && (
-              <time dateTime={article.publishedAt.toISOString()}>
-                {new Date(article.publishedAt).toLocaleDateString('en-GB', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
-                })}
-              </time>
-            )}
-            {article.readingTime ? (
-              <span aria-hidden="true">· {article.readingTime} min read</span>
-            ) : null}
+        <section className="bg-brand-ink text-white">
+          <div className="container mx-auto max-w-3xl px-4 pb-16 pt-8">
+            <nav className="mb-4 flex flex-wrap items-center gap-2 text-xs text-white/50" aria-label="Breadcrumb">
+              <Link href="/" className="hover:text-white">
+                Home
+              </Link>
+              <span>/</span>
+              <Link href="/blog" className="hover:text-white">
+                Blog
+              </Link>
+              <span>/</span>
+              <span className="text-white/80">{title}</span>
+            </nav>
+            <h1 className="font-heading text-3xl font-bold uppercase leading-tight tracking-wide sm:text-4xl">
+              {title}
+            </h1>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/60">{description}</p>
+            <div className="mt-4 flex items-center gap-3 text-xs text-white/40">
+              <span className="font-semibold uppercase tracking-[0.18em] text-brand">BaliWild field notes</span>
+              {article.publishedAt && (
+                <time dateTime={article.publishedAt.toISOString()}>
+                  {new Date(article.publishedAt).toLocaleDateString('en-GB', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
+                  })}
+                </time>
+              )}
+              {article.readingTime ? (
+                <span aria-hidden="true">· {article.readingTime} min read</span>
+              ) : null}
+            </div>
           </div>
-        </div>
-      </header>
+        </section>
 
       <article className="container mx-auto -mt-8 max-w-3xl px-4 pb-12">
-        <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-10">
+        <div className="rounded-2xl border border-border/60 bg-card p-6 shadow-sm sm:p-10">
           <div
             className="prose prose-neutral max-w-none"
             dangerouslySetInnerHTML={{ __html: htmlContent }}
@@ -227,7 +217,7 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
                 {article.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="rounded-full bg-brand/30 px-3 py-1 text-xs font-semibold text-neutral-900"
+                    className="rounded-full bg-brand/20 px-3 py-1 text-xs font-semibold text-brand-ink"
                   >
                     {tag}
                   </span>
@@ -267,7 +257,8 @@ export default async function BlogDetailPage({ params }: { params: Promise<{ slu
         </div>
       </article>
 
-      <SiteFooter />
-    </main>
+        <SiteFooter />
+      </main>
+    </>
   );
 }
