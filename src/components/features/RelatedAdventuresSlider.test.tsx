@@ -39,12 +39,13 @@ describe('RelatedAdventuresSlider', () => {
     expect(within(rail).getByTestId('card-Adventure 10')).toHaveAttribute('data-eager', 'false');
   });
 
-  it('shows five desktop cards per slide with accessible arrow controls', () => {
+  it('shows four desktop cards per slide with accessible arrow controls', () => {
     render(<RelatedAdventuresSlider items={items} />);
 
     const grid = screen.getByTestId('related-desktop-grid');
-    expect(grid.className).toContain('lg:grid-cols-5');
-    expect(within(grid).getAllByTestId(/^card-Adventure/)).toHaveLength(5);
+    expect(grid.className).toContain('md:grid-cols-4');
+    expect(grid.className).not.toContain('lg:grid-cols-5');
+    expect(within(grid).getAllByTestId(/^card-Adventure/)).toHaveLength(4);
     expect(within(grid).getByTestId('card-Adventure 1')).toBeInTheDocument();
 
     const next = screen.getByRole('button', { name: 'Next adventures' });
@@ -54,10 +55,14 @@ describe('RelatedAdventuresSlider', () => {
 
     fireEvent.click(next);
 
-    expect(within(grid).getByTestId('card-Adventure 6')).toBeInTheDocument();
-    expect(within(grid).getByTestId('card-Adventure 10')).toBeInTheDocument();
+    expect(within(grid).getByTestId('card-Adventure 5')).toBeInTheDocument();
     expect(within(grid).queryByTestId('card-Adventure 1')).not.toBeInTheDocument();
     expect(prev).toBeEnabled();
+    // 10 items / 4 per slide = 3 slides, so still not on the last one.
+    expect(next).toBeEnabled();
+
+    fireEvent.click(next);
+    expect(within(grid).getByTestId('card-Adventure 9')).toBeInTheDocument();
     expect(next).toBeDisabled();
   });
 
