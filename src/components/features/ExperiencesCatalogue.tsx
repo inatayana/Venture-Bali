@@ -160,44 +160,39 @@ export function ExperiencesCatalogue({
     <>
       {/* Controls keep a generous gap before the grid so cards never crowd them. */}
       <div className="mb-4 md:mb-6">
-        {/* One utility bar: one search entry (mobile), one filter entry, one sort. */}
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="no-scrollbar flex flex-1 flex-nowrap items-center gap-2 overflow-x-auto md:min-w-0 md:flex-wrap md:overflow-visible">
-            <FiltersTriggerButton
-              activeCount={activeCount}
-              open={filters.filterSheetOpen}
-              onClick={() => filters.setFilterSheetOpen(true)}
-              className="hidden md:inline-flex"
-            />
-            <button
-              type="button"
-              aria-pressed={filters.transferIncluded}
-              onClick={() => filters.setTransferIncluded(!filters.transferIncluded)}
-              className={cn(
-                pillBase,
-                filters.transferIncluded
-                  ? 'border-brand bg-brand text-brand-ink shadow-sm'
-                  : 'border-neutral-200 bg-white text-neutral-700 hover:border-brand-ink/50 hover:bg-brand/5 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300'
-              )}
-            >
-              Pickup Included
-            </button>
-          </div>
-
-          <div className="flex shrink-0 items-center justify-between gap-3 md:justify-end">
-            <p className="text-sm text-neutral-600 dark:text-neutral-400">
-              Showing {filtered.length} {filtered.length === 1 ? 'adventure' : 'adventures'}
-            </p>
-            <CatalogueSortMenu
-              value={sort}
-              options={[...EXPLORE_SORT_OPTIONS]}
-              urls={sortUrls}
-            />
-          </div>
+        {/* Slim meta row: count + compact sort */}
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-neutral-600 dark:text-neutral-400">
+            Showing {filtered.length} {filtered.length === 1 ? 'adventure' : 'adventures'}
+          </p>
+          <CatalogueSortMenu
+            value={sort}
+            options={[...EXPLORE_SORT_OPTIONS]}
+            urls={sortUrls}
+          />
         </div>
 
-        {/* Quick toggles — horizontally scrollable on mobile, never wrap awkwardly */}
-        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+        {/* ONE horizontally-scrollable quick-filter row (never wraps) */}
+        <div className="no-scrollbar mt-2 flex items-center gap-2 overflow-x-auto">
+          <FiltersTriggerButton
+            activeCount={activeCount}
+            open={filters.filterSheetOpen}
+            onClick={() => filters.setFilterSheetOpen(true)}
+            className="hidden md:inline-flex"
+          />
+          <button
+            type="button"
+            aria-pressed={filters.transferIncluded}
+            onClick={() => filters.setTransferIncluded(!filters.transferIncluded)}
+            className={cn(
+              pillBase,
+              filters.transferIncluded
+                ? 'border-brand bg-brand text-brand-ink shadow-sm'
+                : 'border-neutral-200 bg-white text-neutral-700 hover:border-brand-ink/50 hover:bg-brand/5 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300'
+            )}
+          >
+            Pickup Included
+          </button>
           <button
             type="button"
             aria-pressed={filters.selfDriveOnly}

@@ -29,7 +29,7 @@ export function BottomNavigation() {
       role="navigation"
       aria-label="Primary navigation"
       className={cn(
-        'fixed inset-x-0 bottom-0 z-[45] md:hidden',
+        'fixed inset-x-0 bottom-0 z-50 md:hidden',
         'flex h-16 items-center justify-around',
         'bg-background border-t border-border',
         'pb-safe',

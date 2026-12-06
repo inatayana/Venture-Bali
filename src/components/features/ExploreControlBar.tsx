@@ -94,7 +94,7 @@ export function ExploreControlBar({
                 className={cn(
                   'shrink-0 rounded-full border px-3 py-1.5 text-sm font-semibold transition-colors',
                   selectedCategory === null
-                    ? 'border-brand-ink bg-brand-ink text-brand'
+                    ? 'border-[#111827] bg-[#111827] text-[#FACC15] dark:border-[#FACC15] dark:bg-[#FACC15] dark:text-[#111827]'
                     : 'border-neutral-200 bg-white text-neutral-700 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-300'
                 )}
               >
