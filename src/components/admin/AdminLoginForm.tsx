@@ -41,7 +41,7 @@ export function AdminLoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       <div>
-        <label htmlFor="admin-email" className="block text-sm font-medium text-gray-700 mb-1.5">
+        <label htmlFor="admin-email" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
           Email
         </label>
         <input
@@ -51,13 +51,13 @@ export function AdminLoginForm() {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm outline-none focus:border-brand-ink"
+          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-brand-ink dark:border-[#2E3440] dark:bg-[#0F1115] dark:text-white dark:placeholder:text-[#9CA3AF] dark:focus:border-brand"
           placeholder="operator@baliwild.com"
         />
       </div>
 
       <div>
-        <label htmlFor="admin-password" className="block text-sm font-medium text-gray-700 mb-1.5">
+        <label htmlFor="admin-password" className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
           Password
         </label>
         <input
@@ -67,13 +67,16 @@ export function AdminLoginForm() {
           required
           value={password}
           onChange={(event) => setPassword(event.target.value)}
-          className="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm outline-none focus:border-brand-ink"
+          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:border-brand-ink dark:border-[#2E3440] dark:bg-[#0F1115] dark:text-white dark:placeholder:text-[#9CA3AF] dark:focus:border-brand"
           placeholder="••••••••"
         />
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+        <p
+          role="alert"
+          className="rounded-lg border border-red-100 bg-red-50 px-3 py-2 text-sm text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400"
+        >
           {error}
         </p>
       )}
@@ -81,7 +84,7 @@ export function AdminLoginForm() {
       <button
         type="submit"
         disabled={isSubmitting}
-        className="w-full px-4 py-2.5 rounded-lg bg-brand-ink text-brand font-heading font-semibold uppercase tracking-wider text-sm hover:bg-neutral-800 disabled:opacity-60 disabled:cursor-not-allowed min-h-[44px]"
+        className="min-h-[44px] w-full rounded-lg bg-brand-ink px-4 py-2.5 font-heading text-sm font-semibold uppercase tracking-wider text-brand transition-colors hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#FACC15] dark:text-[#111827] dark:hover:bg-[#EAB308]"
       >
         {isSubmitting ? 'Signing in…' : 'Sign in'}
       </button>
