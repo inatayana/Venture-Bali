@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Search, SearchX, X } from 'lucide-react';
+import { Car, Clock, MessageCircle, Search, SearchX, Users, X } from 'lucide-react';
 import { VentureCard } from '@/components/ui';
+import { brandWhatsappUrl } from '@/lib/brand';
 import { filterCatalogue } from '@/lib/filterCatalogue';
 import { EXPLORE_SORT_OPTIONS } from '@/lib/exploreFiltersUrl';
 import { CatalogueSortMenu } from '@/components/features/CatalogueSortMenu';
@@ -50,6 +51,8 @@ export function ExperiencesCatalogue({
 }: ExperiencesCatalogueProps) {
   const filters = useExploreFilters();
   const { setResultCount } = filters;
+  // Family Friendly is a discovery hint (no hard catalogue filter yet).
+  const [familyOnly, setFamilyOnly] = useState(false);
 
   // sortBy is intentionally omitted: server-side ordering is authoritative.
   // An empty string makes filterCatalogue skip its client-side re-sort.
@@ -215,6 +218,52 @@ export function ExperiencesCatalogue({
           </div>
         </div>
 
+        {/* Quick toggles — horizontally scrollable on mobile, never wrap awkwardly */}
+        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+          <button
+            type="button"
+            aria-pressed={filters.selfDriveOnly}
+            onClick={() => filters.setSelfDriveOnly(!filters.selfDriveOnly)}
+            className={cn(
+              pillBase,
+              filters.selfDriveOnly
+                ? 'border-brand bg-brand text-brand-ink shadow-sm'
+                : 'border-neutral-200 bg-white text-neutral-700 hover:border-brand-ink/50 hover:bg-brand/5 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300'
+            )}
+          >
+            <Car className="h-4 w-4" aria-hidden="true" />
+            Self-Drive
+          </button>
+          <button
+            type="button"
+            aria-pressed={filters.durationBucket === 'half'}
+            onClick={() => filters.setDurationBucket(filters.durationBucket === 'half' ? 'any' : 'half')}
+            className={cn(
+              pillBase,
+              filters.durationBucket === 'half'
+                ? 'border-brand bg-brand text-brand-ink shadow-sm'
+                : 'border-neutral-200 bg-white text-neutral-700 hover:border-brand-ink/50 hover:bg-brand/5 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300'
+            )}
+          >
+            <Clock className="h-4 w-4" aria-hidden="true" />
+            Half-Day (&lt; 4h)
+          </button>
+          <button
+            type="button"
+            aria-pressed={familyOnly}
+            onClick={() => setFamilyOnly(!familyOnly)}
+            className={cn(
+              pillBase,
+              familyOnly
+                ? 'border-brand bg-brand text-brand-ink shadow-sm'
+                : 'border-neutral-200 bg-white text-neutral-700 hover:border-brand-ink/50 hover:bg-brand/5 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-300'
+            )}
+          >
+            <Users className="h-4 w-4" aria-hidden="true" />
+            Family Friendly
+          </button>
+        </div>
+
         {/* Every active refinement is visible and removable. */}
         {activeChips.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center gap-2" aria-label="Active filters">
@@ -279,6 +328,36 @@ export function ExperiencesCatalogue({
               href={`/experiences/${venture.id}/${venture.slug}`}
             />
           ))}
+          {/* Balance an incomplete bottom row on desktop with a concierge card */}
+          {filtered.length % 4 !== 0 && (
+            <div className="hidden flex-col justify-between rounded-2xl bg-brand-ink p-5 text-white lg:flex">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-brand">
+                  Local Trip Concierge
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-white/80">
+                  Need help choosing or planning pickup from your hotel?
+                </p>
+              </div>
+              <div className="mt-4 flex flex-col gap-2">
+                <a
+                  href={brandWhatsappUrl('Hi! I need help choosing a Bali adventure.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-[#FACC15] px-4 text-sm font-bold text-[#111827] transition-colors hover:bg-[#EAB308]"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  WhatsApp concierge
+                </a>
+                <Link
+                  href="/why-book-direct"
+                  className="inline-flex min-h-[40px] items-center justify-center text-xs font-semibold text-white/80 underline underline-offset-2 hover:text-white"
+                >
+                  Why book direct →
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
