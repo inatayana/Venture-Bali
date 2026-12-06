@@ -16,6 +16,7 @@
 8. `docs/AI_AGENT.md` — agent tools, session handling, content wizard rules
 9. `docs/BRAND_GUIDELINES.md` — BaliWild name, wordmark, palette, voice and migration checklist
 10. `docs/RUNBOOK_DEPLOY.md` — deploy, seed and recovery procedure; read before any migration or "it's broken" incident
+11. `docs/V1_2_EXPANSION_BLUEPRINT.md` — **LOCKED** V1.2.0 expansion roadmap (Pillars A/B/C); read before any V1.2.0 work; do NOT begin implementation until V1.0 is live on `main`
 
 Do not start work before reading the section relevant to your task.
 
