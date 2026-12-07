@@ -49,7 +49,7 @@ export async function GET(_request: Request, context: RouteContext) {
           contracts: contracts.length,
           payouts: payouts.length,
           incidents: incidents.length,
-          openIncidents: incidents.filter((item) => item.status === 'OPEN' || item.status === 'INVESTIGATING' || item.status === 'ESCALATED').length,
+          openIncidents: incidents.filter((item: { status: string }) => item.status === 'OPEN' || item.status === 'INVESTIGATING' || item.status === 'ESCALATED').length,
           performanceLogs: performanceLogs.length,
         },
       },

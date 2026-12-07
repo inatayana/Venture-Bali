@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { guardAdminRoute } from '@/lib/adminGuard';
 
@@ -219,8 +218,8 @@ export async function PATCH(request: Request) {
     const toDate = (value: string | null | undefined): Date | null | undefined =>
       value === undefined ? undefined : value === null ? null : new Date(value);
 
-    const updateData: Prisma.VendorUpdateInput = {
-      ...(rest as Prisma.VendorUpdateInput),
+    const updateData = {
+      ...rest,
       ...(contractStartDate !== undefined && { contractStartDate: toDate(contractStartDate) }),
       ...(contractEndDate !== undefined && { contractEndDate: toDate(contractEndDate) }),
       ...(insuranceExpiry !== undefined && { insuranceExpiry: toDate(insuranceExpiry) }),

@@ -148,7 +148,7 @@ export async function runContentQueue(
   const ventures = ventureRows as QueueVenture[];
   const ventureById = new Map(ventures.map((venture) => [venture.id, venture]));
   const plan = buildArticlePlan(ventures);
-  const due = selectDueArticles(plan, new Set(articleRows.map((row) => row.slug)), limit, now);
+  const due = selectDueArticles(plan, new Set(articleRows.map((row: { slug: string }) => row.slug)), limit, now);
   const linkables = await getLinkableVentures();
   const useGemini = options.useGemini ?? isGeminiConfigured();
 

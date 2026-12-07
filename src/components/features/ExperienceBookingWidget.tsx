@@ -567,6 +567,7 @@ export function ExperienceBookingWidget({
                 key={slot.id}
                 label={slot.time}
                 spotsLeft={available}
+                maxCapacity={slot.maxCapacity}
                 selected={config.slot?.id === slot.id}
                 disabled={!enabled}
                 onSelect={() => onChange({ slot })}

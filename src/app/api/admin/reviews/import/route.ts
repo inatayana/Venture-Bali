@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const ventureById = new Map(ventures.map((venture) => [venture.id, venture]));
+  const ventureById = new Map<string, { id: string; slug: string; tenantId: string }>(ventures.map((venture: { id: string; slug: string; tenantId: string }) => [venture.id, venture]));
 
   try {
     const result = await prisma.$transaction(async (tx) => {

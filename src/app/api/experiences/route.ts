@@ -90,11 +90,11 @@ export async function GET(request: NextRequest) {
   }
 
   if (category) {
-    ventures = ventures.filter((v) => v.category === category);
+    ventures = ventures.filter((v: { category: string }) => v.category === category);
   }
   if (search) {
     const q = search.toLowerCase();
-    ventures = ventures.filter((v) => v.title.toLowerCase().includes(q));
+    ventures = ventures.filter((v: { title: string }) => v.title.toLowerCase().includes(q));
   }
 
   return NextResponse.json({

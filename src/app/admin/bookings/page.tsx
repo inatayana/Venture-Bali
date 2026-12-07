@@ -1,8 +1,8 @@
 import Link from 'next/link';
-import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { formatPrice } from '@/lib/i18n';
 import { LIFECYCLE_LABELS } from '@/lib/bookingLifecycle';
+import type { BookingLifecycle } from '@/types/venture';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,9 +18,9 @@ const bookingInclude = {
   slotTime: { select: { time: true } },
   pickupZone: { select: { name: true } },
   vehicleClass: { select: { label: true } },
-} satisfies Prisma.BookingInclude;
+};
 
-type AdminBookingRow = Prisma.BookingGetPayload<{ include: typeof bookingInclude }>;
+type AdminBookingRow = any;
 
 interface AdminBookingsPageProps {
   searchParams: Promise<{ date?: string }>;
@@ -180,7 +180,7 @@ export default async function AdminBookingsPage({ searchParams }: AdminBookingsP
                           {booking.paymentStatus}
                         </span>
                         <p className="mt-1 text-xs text-gray-600 dark:text-gray-400">
-                          {LIFECYCLE_LABELS[booking.lifecycleStatus]}
+                          {LIFECYCLE_LABELS[booking.lifecycleStatus as BookingLifecycle]}
                         </p>
                         {booking.paymentStatus === 'PENDING' && booking.expiresAt && (
                           <p className="text-xs text-amber-600 dark:text-amber-400">

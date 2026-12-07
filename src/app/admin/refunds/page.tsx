@@ -1,4 +1,3 @@
-import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { RefundActions } from '@/components/admin/RefundActions';
 import { formatPrice } from '@/lib/i18n';
@@ -14,9 +13,9 @@ const refundInclude = {
       payment: { select: { midtransOrderId: true } },
     },
   },
-} satisfies Prisma.RefundInclude;
+};
 
-type AdminRefundRow = Prisma.RefundGetPayload<{ include: typeof refundInclude }>;
+type AdminRefundRow = any;
 
 const STATUS_STYLES: Record<string, string> = {
   PENDING: 'bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-400',

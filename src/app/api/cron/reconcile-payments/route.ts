@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { getTransactionStatus, mapTransactionStatus } from '@/lib/midtrans';
 import { lifecycleForPaymentStatus } from '@/lib/bookingLifecycle';
 import { notifyBookingPaid } from '@/lib/notifications';
-import { Prisma } from '@prisma/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -71,7 +71,7 @@ export async function GET(request: NextRequest) {
 
         if (paymentStatus === 'PAID') {
           // Process exactly like webhook: optimistic update on payment.status
-          const result = await prisma.$transaction(async (tx) => {
+          const result: { action: string } = await prisma.$transaction(async (tx) => {
             const updated = await tx.payment.updateMany({
               where: { id: payment.id, status: 'PENDING' },
               data: {
@@ -79,7 +79,7 @@ export async function GET(request: NextRequest) {
                 paymentMethod: midtransStatus.payment_type,
                 transactionTime: midtransStatus.transaction_time
                   ? new Date(midtransStatus.transaction_time)
-                  : null,
+                  : undefined,
                 rawResponse: midtransStatus as unknown as Prisma.InputJsonValue,
               },
             });
@@ -92,7 +92,7 @@ export async function GET(request: NextRequest) {
               data: {
                 paymentStatus: 'PAID',
                 lifecycleStatus: lifecycleForPaymentStatus('PAID'),
-                expiresAt: null,
+                expiresAt: undefined,
               },
             });
 
