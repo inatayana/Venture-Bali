@@ -24,6 +24,7 @@ export interface GeneratedArticle {
   keywords: string[];
   tags: string[];
   content: string;
+  heroImage?: string; // Suggested 16:9 hero image URL for article detail page
 }
 
 export interface ArticleRequest {

@@ -5,14 +5,14 @@ import Link from 'next/link';
 import {
   CalendarDays,
   Check,
+  ChevronRight,
   Edit3,
   Heart,
   LogOut,
   MessageSquareQuote,
-  Settings2,
   ShieldCheck,
 } from 'lucide-react';
-import { BottomSheet, Button } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { CurrencySelector } from '@/components/currency/CurrencySelector';
 import { LanguageSwitcher } from '@/components/locale/LanguageSwitcher';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
@@ -21,26 +21,30 @@ import type { CustomerSessionUser } from '@/hooks/useCustomerSession';
 const inputClass =
   'mt-1.5 w-full rounded-xl border border-neutral-200 bg-white px-4 py-3 text-base text-neutral-900 outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/30 dark:border-white/15 dark:bg-neutral-900 dark:text-white';
 
-const links = [
-  { href: '/trips', label: 'My trips', hint: 'Vouchers, directions and reschedules', icon: CalendarDays },
-  { href: '/wishlists', label: 'Wishlists', hint: 'Saved adventures, synced to your account', icon: Heart },
-  { href: '/reviews/mine', label: 'My reviews', hint: 'Stories from your completed trips', icon: MessageSquareQuote },
+const quickLinks = [
+  { href: '/trips', label: 'My Trips &amp; E-Vouchers', hint: 'Vouchers, directions and reschedules', icon: CalendarDays },
+  { href: '/wishlists', label: 'Saved Wishlists', hint: 'Saved adventures, synced to your account', icon: Heart },
+  { href: '/reviews/mine', label: 'My Reviews', hint: 'Stories from your completed trips', icon: MessageSquareQuote },
 ];
 
-export function ProfileDashboard({ user: initialUser }: { user: CustomerSessionUser }) {
+export function ProfileDashboard({
+  user: initialUser,
+  onSignOut,
+  onUserUpdate,
+}: {
+  user: CustomerSessionUser;
+  onSignOut: () => Promise<void>;
+  onUserUpdate: (user: CustomerSessionUser) => void;
+}) {
   const [user, setUser] = useState(initialUser);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(initialUser.name);
   const [whatsapp, setWhatsapp] = useState(initialUser.whatsapp);
   const [countryCode, setCountryCode] = useState(initialUser.countryCode);
+  const [emergencyContact, setEmergencyContact] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [showPasswordForm, setShowPasswordForm] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [passwordBusy, setPasswordBusy] = useState(false);
 
   async function saveProfile(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -52,11 +56,11 @@ export function ProfileDashboard({ user: initialUser }: { user: CustomerSessionU
       const response = await fetch('/api/account/profile', {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ name, whatsapp, countryCode }),
+        body: JSON.stringify({ name, whatsapp, countryCode, emergencyContact }),
       });
       const payload = (await response.json()) as {
         success?: boolean;
-        data?: { name: string; whatsapp: string; countryCode: string };
+        data?: { name: string; whatsapp: string; countryCode: string; emergencyContact: string };
         error?: { message?: string };
       };
 
@@ -65,7 +69,9 @@ export function ProfileDashboard({ user: initialUser }: { user: CustomerSessionU
         return;
       }
 
-      setUser((current) => ({ ...current, name: payload.data!.name }));
+      const updatedUser = { ...user, name: payload.data!.name, whatsapp: payload.data!.whatsapp, countryCode: payload.data!.countryCode };
+      setUser(updatedUser);
+      onUserUpdate(updatedUser);
       setEditing(false);
       setMessage('Profile saved.');
     } catch {
@@ -75,45 +81,11 @@ export function ProfileDashboard({ user: initialUser }: { user: CustomerSessionU
     }
   }
 
-  async function savePassword(event: FormEvent): Promise<void> {
-    event.preventDefault();
-    setPasswordBusy(true);
-    setError(null);
-    setMessage(null);
-
-    try {
-      const response = await fetch('/api/account/password', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify(
-          user.hasPassword ? { currentPassword, newPassword } : { newPassword },
-        ),
-      });
-      const payload = (await response.json()) as { error?: { message?: string } };
-
-      if (!response.ok) {
-        setError(payload.error?.message ?? 'Could not save your password');
-        return;
-      }
-
-      setUser((current) => ({ ...current, hasPassword: true }));
-      setShowPasswordForm(false);
-      setCurrentPassword('');
-      setNewPassword('');
-      setMessage('Password saved. Other devices have been signed out.');
-    } catch {
-      setError('Could not save your password. Please try again.');
-    } finally {
-      setPasswordBusy(false);
-    }
-  }
-
-  async function signOut(): Promise<void> {
+  async function handleSignOut(): Promise<void> {
     setBusy(true);
     try {
       await fetch('/api/account/logout', { method: 'POST' });
-      // Full navigation re-renders every consumer from an unauthenticated server state.
-      window.location.assign('/');
+      onSignOut();
     } catch {
       setError('Could not sign out. Please try again.');
       setBusy(false);
@@ -144,6 +116,7 @@ export function ProfileDashboard({ user: initialUser }: { user: CustomerSessionU
         </p>
       )}
 
+      {/* Traveler Identity Card - "About Me" */}
       <section className="mt-6 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-white/10 sm:p-8" aria-labelledby="account-heading">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-brand/20 font-heading text-2xl font-bold text-brand-ink">
@@ -184,8 +157,12 @@ export function ProfileDashboard({ user: initialUser }: { user: CustomerSessionU
               <input id="profile-country" required maxLength={2} value={countryCode} onChange={(event) => setCountryCode(event.target.value.toUpperCase())} className={inputClass} />
             </div>
             <div>
-              <label htmlFor="profile-whatsapp" className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">WhatsApp</label>
+              <label htmlFor="profile-whatsapp" className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">WhatsApp / Phone (for hotel pickup)</label>
               <input id="profile-whatsapp" required value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} inputMode="tel" className={inputClass} placeholder="6281234567890" />
+            </div>
+            <div>
+              <label htmlFor="profile-emergency" className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">Emergency Contact</label>
+              <input id="profile-emergency" value={emergencyContact} onChange={(event) => setEmergencyContact(event.target.value)} className={inputClass} placeholder="Name &amp; phone for emergency" />
             </div>
             <div className="sm:col-span-2">
               <Button type="submit" isLoading={busy}>Save changes</Button>
@@ -194,10 +171,11 @@ export function ProfileDashboard({ user: initialUser }: { user: CustomerSessionU
         )}
       </section>
 
-      <section className="mt-8" aria-labelledby="your-space-heading">
-        <h2 id="your-space-heading" className="font-heading text-xl font-bold text-neutral-900 dark:text-white">Your space</h2>
+      {/* Quick Shortcuts */}
+      <section className="mt-8" aria-labelledby="shortcuts-heading">
+        <h2 id="shortcuts-heading" className="font-heading text-xl font-bold text-neutral-900 dark:text-white">Quick Shortcuts</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
-          {links.map(({ href, label, hint, icon: Icon }) => (
+          {quickLinks.map(({ href, label, hint, icon: Icon }) => (
             <Link
               key={href}
               href={href}
@@ -208,72 +186,127 @@ export function ProfileDashboard({ user: initialUser }: { user: CustomerSessionU
                 <span className="block text-sm font-semibold text-neutral-900 dark:text-white">{label}</span>
                 <span className="mt-1 block text-xs text-neutral-600 dark:text-neutral-400">{hint}</span>
               </span>
+              <ChevronRight className="ml-auto h-5 w-5 text-neutral-400 self-center" aria-hidden="true" />
             </Link>
           ))}
         </div>
       </section>
 
-      <section className="mt-8 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-white/10" aria-labelledby="password-heading">
-        <h2 id="password-heading" className="font-heading text-xl font-bold text-neutral-900 dark:text-white">Password</h2>
-        <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
-          {user.hasPassword
-            ? 'You can sign in with your password or with an email code.'
-            : 'Password sign-in is optional. Email codes already keep your account safe.'}
-        </p>
-        <div className="mt-4">
-          <Button variant="outline" onClick={() => setShowPasswordForm((current) => !current)}>
-            {showPasswordForm ? 'Cancel' : user.hasPassword ? 'Change password' : 'Add password'}
-          </Button>
+      {/* Preferences Section */}
+      <section className="mt-8 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-white/10" aria-labelledby="prefs-heading">
+        <h2 id="prefs-heading" className="font-heading text-xl font-bold text-neutral-900 dark:text-white">Preferences</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-3">
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Theme Mode</h3>
+            <div className="mt-2"><ThemeSwitcher /></div>
+          </div>
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Language</h3>
+            <div className="mt-2"><LanguageSwitcher /></div>
+          </div>
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Display Currency</h3>
+            <p className="mt-1 text-xs text-neutral-600">Charged in IDR. Other currencies are approximate.</p>
+            <div className="mt-2"><CurrencySelector /></div>
+          </div>
         </div>
-
-        {showPasswordForm && (
-          <form onSubmit={savePassword} className="mt-5 grid gap-4 border-t border-neutral-200 pt-5 dark:border-white/10 sm:grid-cols-2">
-            {user.hasPassword && (
-              <div className="sm:col-span-2">
-                <label htmlFor="current-password" className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">Current password</label>
-                <input id="current-password" required type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className={inputClass} autoComplete="current-password" />
-              </div>
-            )}
-            <div className="sm:col-span-2">
-              <label htmlFor="new-password" className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">New password</label>
-              <input id="new-password" required minLength={8} type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className={inputClass} autoComplete="new-password" />
-              <p className="mt-1 text-xs text-neutral-500">At least 8 characters. A password is optional; email codes always work.</p>
-            </div>
-            <div className="sm:col-span-2">
-              <Button type="submit" isLoading={passwordBusy}>Save password</Button>
-            </div>
-          </form>
-        )}
       </section>
 
-      <section className="mt-8 flex flex-col gap-3 border-t border-neutral-200 pt-6 dark:border-white/10 sm:flex-row" aria-label="Account actions">
-        <Button variant="outline" onClick={() => setSettingsOpen(true)}>
-          <Settings2 className="mr-2 h-4 w-4" aria-hidden="true" />
-          Preferences
-        </Button>
-        <Button variant="ghost" onClick={() => void signOut()} disabled={busy}>
+      {/* Bali Local Concierge & Guides Section */}
+      <section className="mt-8 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-white/10" aria-labelledby="concierge-heading">
+        <h2 id="concierge-heading" className="font-heading text-xl font-bold text-neutral-900 dark:text-white">Bali Local Concierge &amp; Guides</h2>
+        <div className="mt-4 space-y-3">
+          <a
+            href="https://wa.me/6285117321388"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-3 rounded-xl p-3 border border-neutral-200 transition-colors hover:bg-brand/5 dark:border-white/10 dark:hover:bg-brand/5"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <MessageSquareQuote className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <span className="block text-sm font-semibold text-neutral-900 dark:text-white">24/7 Local Concierge (WhatsApp)</span>
+              <span className="block text-xs text-neutral-500 dark:text-neutral-400">Hotel pickup &amp; trip questions — our team replies in minutes</span>
+            </div>
+            <ChevronRight className="ml-auto h-5 w-5 text-neutral-400" aria-hidden="true" />
+          </a>
+
+          <Link
+            href="/why-book-direct"
+            className="flex items-center gap-3 rounded-xl p-3 border border-neutral-200 transition-colors hover:bg-brand/5 dark:border-white/10 dark:hover:bg-brand/5"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/15 text-brand-ink dark:text-brand">
+              <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <span className="block text-sm font-semibold text-neutral-900 dark:text-white">Why Book Direct</span>
+              <span className="block text-xs text-neutral-500 dark:text-neutral-400">Best price guarantee, free reschedule &amp; 80% refund ≥24h</span>
+            </div>
+            <ChevronRight className="ml-auto h-5 w-5 text-neutral-400" aria-hidden="true" />
+          </Link>
+
+          <Link
+            href="/blog"
+            className="flex items-center gap-3 rounded-xl p-3 border border-neutral-200 transition-colors hover:bg-brand/5 dark:border-white/10 dark:hover:bg-brand/5"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400">
+              <CalendarDays className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <span className="block text-sm font-semibold text-neutral-900 dark:text-white">Adventure Guides</span>
+              <span className="block text-xs text-neutral-500 dark:text-neutral-400">Expert tips for ATV, rafting, tubing, trekking &amp; more</span>
+            </div>
+            <ChevronRight className="ml-auto h-5 w-5 text-neutral-400" aria-hidden="true" />
+          </Link>
+
+          <Link
+            href="/about"
+            className="flex items-center gap-3 rounded-xl p-3 border border-neutral-200 transition-colors hover:bg-brand/5 dark:border-white/10 dark:hover:bg-brand/5"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+              <Heart className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <span className="block text-sm font-semibold text-neutral-900 dark:text-white">Our Story</span>
+              <span className="block text-xs text-neutral-500 dark:text-neutral-400">Why we started BaliWild and what drives us</span>
+            </div>
+            <ChevronRight className="ml-auto h-5 w-5 text-neutral-400" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
+
+      {/* Legal & Trust Footer Card */}
+      <section className="mt-8 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-white/10" aria-labelledby="legal-heading">
+        <h2 id="legal-heading" className="font-heading text-xl font-bold text-neutral-900 dark:text-white">Legal &amp; Trust</h2>
+        <nav className="mt-4 space-y-2" aria-label="Legal links">
+          <Link href="/terms" className="flex items-center gap-3 text-sm text-neutral-600 hover:text-brand-ink dark:text-neutral-400 dark:hover:text-white">
+            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Booking Terms
+          </Link>
+          <Link href="/refund" className="flex items-center gap-3 text-sm text-neutral-600 hover:text-brand-ink dark:text-neutral-400 dark:hover:text-white">
+            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Refund &amp; Reschedule Policy
+          </Link>
+          <Link href="/terms" className="flex items-center gap-3 text-sm text-neutral-600 hover:text-brand-ink dark:text-neutral-400 dark:hover:text-white">
+            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Safety Waiver &amp; Insurance Info
+          </Link>
+          <Link href="/privacy" className="flex items-center gap-3 text-sm text-neutral-600 hover:text-brand-ink dark:text-neutral-400 dark:hover:text-white">
+            <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Privacy Policy
+          </Link>
+        </nav>
+        <p className="mt-4 text-xs text-neutral-500 dark:text-neutral-400">Operated by PT Natayana Bali Tours</p>
+      </section>
+
+      {/* Sign Out */}
+      <section className="mt-8 flex items-center justify-center border-t border-neutral-200 pt-6 dark:border-white/10" aria-label="Account actions">
+        <Button variant="ghost" onClick={() => void handleSignOut()} disabled={busy} className="text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/20">
           <LogOut className="mr-2 h-4 w-4" aria-hidden="true" />
           Sign out
         </Button>
       </section>
-
-      <BottomSheet isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} title="Preferences">
-        <div className="space-y-5 pb-2">
-          <section>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Language</h3>
-            <div className="mt-2"><LanguageSwitcher /></div>
-          </section>
-          <section>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Currency</h3>
-            <p className="mt-1 text-xs text-neutral-600">Charged in IDR. Other currencies are approximate.</p>
-            <div className="mt-2"><CurrencySelector /></div>
-          </section>
-          <section>
-            <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Theme</h3>
-            <div className="mt-2"><ThemeSwitcher /></div>
-          </section>
-        </div>
-      </BottomSheet>
     </>
   );
 }

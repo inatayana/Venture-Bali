@@ -740,6 +740,7 @@ model Article {
   publishedAt DateTime?
   aiGenerated Boolean   @default(false)
   ventureId   String?
+  heroImage   String?   // 16:9 hero image URL for article detail page
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   venture     Venture?  @relation("VentureToArticle", fields: [ventureId], references: [id])
