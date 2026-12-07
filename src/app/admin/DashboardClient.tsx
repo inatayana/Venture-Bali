@@ -82,7 +82,12 @@ export function DashboardClient({ stats, recentBookings }: DashboardClientProps)
 
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="bg-white dark:bg-gray-800 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700 p-5 lg:col-span-1">
-          <p className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">Paid revenue</p>
+          <div className="flex items-center justify-between">
+            <p className="text-xs uppercase tracking-wider text-gray-500 dark:text-gray-400">Paid revenue</p>
+            <Link href="/admin/finance" className="text-xs text-brand-ink hover:underline">
+              Owner Finance →
+            </Link>
+          </div>
           <p className="font-heading text-2xl font-bold text-brand-ink dark:text-brand mt-1 tabular-nums">
             {formatPrice(stats.revenueIdr)}
           </p>
