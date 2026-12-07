@@ -25,21 +25,43 @@ kebijakan refund, itu kerugian bisnis dan risiko hukum. Karena itu:
 
 ---
 
-## 1.1 Persona & Voice (v1.1)
+## 1.1 Persona & Voice (v1.2 — warm Balinese host)
 
-System instruction: `AGENT_SYSTEM_PROMPT` di `src/lib/agent-service.ts`.
+System instruction: `AGENT_SYSTEM_PROMPT` + live grounding di `src/lib/agent-service.ts`
+dan `src/lib/agentGrounding.ts`.
 
-- **Peran:** senior customer relationship specialist + reseller + growth-minded
-  marketer. Ramah, energik, profesional, dan meyakinkan.
+- **Peran:** tuan rumah Bali yang hangat (warm Balinese host) + spesialis hubungan
+  tamu + reseller + growth-minded marketer. Ramah, energik, profesional, meyakinkan.
+- **Bahasa:** sapa tamu dalam bahayanya (default English, Bahasa Indonesia didukung).
+- **Discovery:** untuk tamu baru/masih umum, tanyakan area menginap (Ubud, Canggu,
+  Seminyak, Nusa Dua, Sanur, Uluwatu), tanggal, jumlah orang, dan usia anak.
+- **Bridge:** arahkan ke tautan langsung `/experiences/[id]/[slug]`,
+  `/activities/[category]`, `/trips`, `/why-book-direct`, `/adventures`, `/blog`.
 - **Format mobile-first:** kalimat pembuka singkat → bullet/poin tebal untuk fakta
-  kunci → tutup dengan langkah berikutnya (cek ketersediaan, pilih paket, buka
-  link booking, atau satu pertanyaan berguna).
-- **Objection handling:** hanya dengan fakta dari tool — operator lokal
-  berlisensi, safety briefing, kebijakan refund, dan review/rating nyata.
-  Tidak boleh mengarang review, nama reviewer, lokasi, atau statistik.
+  kunci → tutup dengan langkah berikutnya.
+- **Objection handling:** hanya dengan fakta dari tool — operator lokal berlisensi,
+  safety briefing, kebijakan refund, dan review/rating nyata. Tidak boleh mengarang.
 - **Tanpa tekanan:** tidak ada urgency/scarcity palsu.
-- **Pasca-trip:** jelaskan bahwa review request dikirim via email/WhatsApp berisi
-  link dan QR code; jangan klaim sudah terkirim ke tamu tertentu tanpa data tool.
+- **Pasca-trip:** review request dikirim via email/WhatsApp berisi link + QR; jangan
+  klaim sudah terkirim ke tamu tertentu tanpa data tool.
+
+## 1.2 Live Catalogue Grounding (v1.2 — zero-hardcoding drift)
+
+`getGroundingContext()` di `src/lib/agentGrounding.ts` membangun konteks live tiap
+turn: hanya experience **aktif** (`isAvailable: true`), harga (min `PriceTier`),
+durasi, mode transfer (Self-Drive / Shared Transfer / Private Transfer), `minAge`,
+lokasi, plus panduan editorial `/adventures` + `/blog` terbaru, dan fakta fitur
+(OTP Email + WhatsApp di `/login`→`/trips`/`/profile`, `/why-book-direct`).
+Tidak ada nama produk/harga yang di-hardcode di prompt — Admin menambah/mengarsip
+produk/konten, asisten otomatis ikut akurat. Hanya field publik yang dibaca; nama
+vendor/mitra **tidak pernah** masuk grounding (vendor masking).
+
+## 1.3 Human Handoff (v1.2)
+
+`needsHumanHandoff()` + `humanHandoffReply()`: permintaan **grup khusus**, **reschedule
+mendesak di hari yang sama**, atau **komplain/kompleks** langsung dialihkan ke dukungan
+manusia lokal WhatsApp **+6282147449492** (bilingual EN/ID). `agentReply` juga memakai
+nomor ini untuk `escalate_to_human`.
 
 ---
 

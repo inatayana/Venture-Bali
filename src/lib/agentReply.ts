@@ -3,6 +3,8 @@
  * adapters. Keeps the widget dumb: the API returns a ready-to-show string.
  */
 
+import { HUMAN_SUPPORT_WHATSAPP } from './agentGrounding';
+
 export interface AgentResultLike {
   data: unknown;
   next_action: string;
@@ -39,7 +41,7 @@ export function formatAgentReply(result: AgentResultLike): string {
     case 'show_menu':
       return 'You can ask me about products, prices, availability, pickup or the refund policy.';
     case 'escalate_to_human':
-      return 'I could not answer that one. Please contact our team on WhatsApp and a human will help.';
+      return `I could not answer that one. Our local team is on WhatsApp ${HUMAN_SUPPORT_WHATSAPP} and a human will help.`;
     default: {
       const venture = payload.venture as { title?: string; description?: string } | undefined;
       if (venture?.title) return `${venture.title}\n\n${stripMarkdown(venture.description ?? '')}`;
