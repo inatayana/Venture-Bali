@@ -1,6 +1,6 @@
 # Itinerary Builder Blueprint — Smart 5-Corridor Geo-Routed Planner
 
-> **Version:** 1.1.0
+> **Version:** 1.2.0
 > **Status:** LOCKED — CTO Official Decision (2026-12-06)
 > **Audience:** All AI agents and human developers working on BaliWild
 > **Authority:** Single source of truth for the 3-pillar product architecture and the `/itineraries` Smart 5-Corridor Geo-Routed Itinerary Builder. If any other doc conflicts with the locked decisions here for itinerary scope, this document wins.
@@ -190,6 +190,12 @@ Pickup/drop-off distance tiers are computed from the guest's **Stay Origin Zone*
 - Pricing and bundling rely strictly on **net operational margin**, never referral/affiliate fees.
 - No commission fields, payout logic, or affiliate tracking in any itinerary data model.
 
+### 3.4 Lean Mobile-First & WhatsApp-First Architecture
+
+- **100% mobile-first web/PWA + WhatsApp Cloud API.** No separate native iOS/Android apps, no separate driver GPS apps, no biometric e-KYC, and no self-service vendor extranets.
+- These are excluded because they conflict with **Strict Vendor Masking** (`docs/OPERATION_CONTRACT.md`) and our lean infrastructure principles — a single web surface under BaliWild branding reduces attack surface, eliminates app store friction, and keeps vendor identities masked.
+- WhatsApp is the primary field-ops channel; web/PWA is the primary guest & admin surface. No parallel native app tracks.
+
 ---
 
 ## 4. Phased Release Workflow (Gate Discipline)
@@ -200,13 +206,13 @@ Pickup/drop-off distance tiers are computed from the guest's **Stay Origin Zone*
 - Deploy V1.0 (Pillar 1 — Bali Adventures) to `main`.
 - **Zero DB migrations for the itinerary builder before V1.0 launch.**
 
-### Gate 1 (V1.1)
+### Gate 1 (V1.1, Q1 2027)
 
 - Onboard Pillar 2 (Experiences & Transport) and Pillar 3 (In-Villa Hospitality) listings under canonical `/experiences/[id]/[slug]` & `/activities/[category]`.
 - Tag every listing with its corridor (South/Central/East/North/West) via a `corridor` field.
 - No `/itineraries` UI yet — corridor tags are data-only.
 
-### Gate 2 (V1.2+)
+### Gate 2 (V1.2+, Q2 2027)
 
 - Build `/itineraries` corridor planner UI (origin-first flow, 5-corridor selector, day-loop generation).
 - Smart bundle pricing + single-checkout multi-item cart.
@@ -306,3 +312,4 @@ This blueprint is docs-only. For the future Gate 2 implementation, DoD includes:
 |---|---|---|
 | 1.0.0 | 2026-12-06 | Initial locked blueprint — CTO official decision |
 | 1.1.0 | 2026-12-06 | Added mandatory All-Inclusive Door-to-Door Corridor Transport (§2.7): single-loop efficiency, pax-aware vehicle sizing, origin-zone distance tier pricing, vendor-masked BaliWild Private Chauffeur & Transport |
+| 1.2.0 | 2026-12-07 | CTO alignment: lean mobile-first/WhatsApp-first architecture (no native apps), accelerated Q1-Q2 2027 gate cadence |

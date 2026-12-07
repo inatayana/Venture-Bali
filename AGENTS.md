@@ -31,6 +31,15 @@ Before starting **any** work, read the relevant blueprint(s) below. These are th
 
 **⛔ Gate discipline:** No new Prisma schema migrations (`BookingParticipant`, `FieldNote`, `Ambassador`, itinerary models) are permitted before V1.0 is live on `main`. See `docs/BALIWILD_LONG_TERM_VISION.md §3`.
 
+## 1c. CTO Architectural Alignment — Locked Rules (MUST FOLLOW)
+
+These rules are locked by CTO order and apply to all BaliWild development:
+
+1. **Canonical Promo Code (`TRYBALI2026`):** All references to `BALITRIP2026` are replaced with `TRYBALI2026` (20% off, synced via `scripts/update-coupon.mjs`).
+2. **Lean Mobile-First & WhatsApp-First:** 100% mobile-first web/PWA + WhatsApp Cloud API. NO separate native iOS/Android apps, NO separate driver GPS apps, NO biometric e-KYC, NO self-service vendor extranets. Conflicts with Strict Vendor Masking and lean infrastructure.
+3. **Accelerated 2027 Execution Cadence:** V1.0 launch now → Q1 2027 (V1.1: Pillars 2+3, TRYBALI2026 Alumni Pass, Next-Day Upsells) → Q2 2027 (V1.2.0: Pillars A/B/C + `/itineraries`) → Q3 2027 (V2.0: B2B Portal + Weather Control).
+4. **Hold All Feature Coding:** No new feature work until `origin/staging` (`ccb4945`) is merged to `main` and `baliwild.com` V1.0 is live.
+
 ## 2. Mandatory Workflow (every task, no exceptions)
 
 1. Work on a branch, never directly on `main` (see §5).

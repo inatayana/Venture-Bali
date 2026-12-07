@@ -1,6 +1,6 @@
 # V1.2.0 Master Expansion Blueprint — Post-V1 Launch Roadmap
 
-> **Version:** 1.0.0
+> **Version:** 1.1.0
 > **Status:** LOCKED — Owner & CTO Official Decisions (2026-12-06)
 > **Audience:** All AI agents and human developers working on BaliWild
 > **Authority:** This document is the single source of truth for V1.2.0 expansion pillars. If any other doc conflicts with the locked decisions here, this document wins for V1.2.0 scope.
@@ -59,6 +59,12 @@ These invariants are binding for all V1.2.0 work. Violating any of these require
 - **Never** touch `D:\_Project\venture-bali\worktrees\integration` for V1.2.0 work — that worktree is reserved for V1.0 pre-launch integration.
 - **Never** modify `prisma/schema.prisma` before V1.0 is live on `main`.
 
+### 1.5 Lean Mobile-First & WhatsApp-First Architecture
+
+- **100% mobile-first web/PWA + WhatsApp Cloud API.** No separate native iOS/Android apps, no separate driver GPS apps, no biometric e-KYC, and no self-service vendor extranets.
+- These are excluded because they conflict with **Strict Vendor Masking** (`OPERATION_CONTRACT.md`) and our lean infrastructure principles — a single web surface under BaliWild branding reduces attack surface, eliminates app store friction, and keeps vendor identities masked.
+- WhatsApp is the primary field-ops channel; web/PWA is the primary guest & admin surface. No parallel native app tracks.
+
 ---
 
 ## 2. Phase Gate & Release Sequence (Strict Workflow)
@@ -91,7 +97,7 @@ These invariants are binding for all V1.2.0 work. Violating any of these require
 
 ---
 
-### Sprint 1 (V1.2.0-alpha) — Pillar A: Native Mobile Multi-Pax Digital Waiver & `/ops` QR Check-In
+### Sprint 1 (V1.2.0-alpha, Q2 2027) — Pillar A: Native Mobile Multi-Pax Digital Waiver & `/ops` QR Check-In
 
 **Goal:** Every participant in a booking has a legally binding, mobile-first digital waiver with age-appropriate enforcement, guardian co-signature for minors, and real-time status on the ops board.
 
@@ -200,7 +206,7 @@ Add computed `waiverStatus` to `Booking` (or computed in application layer):
 
 ---
 
-### Sprint 2 (V1.2.0-beta) — Pillar B: WhatsApp-to-Web "Live Field Dispatch"
+### Sprint 2 (V1.2.0-beta, Q2 2027) — Pillar B: WhatsApp-to-Web "Live Field Dispatch"
 
 **Goal:** Field guides/drivers send photos + captions via WhatsApp; backend processes, polishes, and queues for admin approval; approved content appears on PDPs, blog, and product cards as fresh activity signals.
 
@@ -302,7 +308,7 @@ enum FieldNoteStatus {
 
 ---
 
-### Sprint 3 (V1.2.0-rc) — Pillar C: Zero-Commission Field Ambassador Short Links & Personal QR Badges
+### Sprint 3 (V1.2.0-rc, Q2 2027) — Pillar C: Zero-Commission Field Ambassador Short Links & Personal QR Badges
 
 **Goal:** Every field team member gets a trackable short link + QR badge + social share kit for organic advocacy — purely for attribution and internal recognition, zero commission/payout.
 
@@ -505,3 +511,4 @@ Each sprint is DONE only when:
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-12-06 | Initial locked blueprint — Owner & CTO official decisions |
+| 1.1.0 | 2026-12-07 | CTO alignment: lean mobile-first/WhatsApp-first architecture (no native apps), accelerated Q2 2027 sprint cadence |

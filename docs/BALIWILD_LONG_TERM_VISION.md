@@ -1,6 +1,6 @@
 # BaliWild Long-Term Vision — Sustainability & Growth Architecture
 
-> **Version:** 1.0.0
+> **Version:** 1.1.0
 > **Status:** LOCKED — Founder & Owner Official Decision (2026-12-06)
 > **Audience:** All AI agents and human developers working on BaliWild
 > **Authority:** This is the permanent, canonical long-term vision document. Every current and future engineering agent MUST read this before starting any work. If any other doc conflicts with the locked decisions here for long-term scope, this document wins.
@@ -37,11 +37,15 @@ The end state: a direct-booking flywheel where every guest becomes a repeat dire
 - Booking modes: `SELF_DRIVE` (default), `SHARED_TRANSFER`, `PRIVATE_TRANSFER` — never separate SKUs.
 - All prices stored as IDR integers; USD is display-only via the config rate.
 
+### 1.5 Lean Mobile-First & WhatsApp-First Architecture
+
+- **100% mobile-first web/PWA + WhatsApp Cloud API.** No separate native iOS/Android apps, no separate driver GPS apps, no biometric e-KYC, and no self-service vendor extranets.
+- These are excluded because they conflict with **Strict Vendor Masking** (OPERATION_CONTRACT.md) and our lean infrastructure principles — a single web surface under BaliWild branding reduces attack surface, eliminates app store friction, and keeps vendor identities masked.
+- WhatsApp is the primary field-ops channel; web/PWA is the primary guest & admin surface. No parallel native app tracks.
+
 ---
 
 ## 2. The 5 Strategic Sustainability & Growth Engines (Phased Roadmap)
-
-### Engine 1 — Post-Booking Next-Day Corridor Upsell (V1.1+)
 
 **Goal:** Capture 2nd and 3rd bookings per guest at **zero customer acquisition cost** by leveraging the warm window immediately after a completed activity.
 
@@ -56,13 +60,13 @@ The end state: a direct-booking flywheel where every guest becomes a repeat dire
 - Vendor-masked: all copy and links present BaliWild / PT Natayana Bali Tours exclusively.
 - Zero-commission: no referral fees; margin is operational only.
 
-### Engine 2 — BaliWild Alumni Pass & Direct Retention Flywheel (`BALITRIP2026` / Alumni Vouchers — V1.1+)
+### Engine 2 — BaliWild Alumni Pass & Direct Retention Flywheel (`TRYBALI2026` / Alumni Vouchers — V1.1+)
 
 **Goal:** Convert both direct guests and completed OTA guests (post-service delivery, strictly compliant with third-party OTA rules during active trips) into **repeat direct customers** on `baliwild.com`, shrinking 20%–30% OTA commission dependency over time.
 
 **Mechanism:**
 - Issue a digital **BaliWild Alumni Pass** alongside post-trip documentation/photos.
-- The pass features a valid direct-booking promo code (such as `BALITRIP2026` or personalized alumni voucher codes) valid on `baliwild.com` for repeat bookings or sharing with family/friends visiting Bali.
+- The pass features a valid direct-booking promo code (such as `TRYBALI2026` or personalized alumni voucher codes) valid on `baliwild.com` for repeat bookings or sharing with family/friends visiting Bali.
 - Alumni vouchers are shareable — each shared use by a new guest compounds the direct-booking flywheel.
 
 **Rules:**
@@ -110,7 +114,7 @@ The end state: a direct-booking flywheel where every guest becomes a repeat dire
 - All three sub-pillars must be live before Engine 3 (`/itineraries`) ships.
 - Vendor-masked and zero-commission throughout.
 
-### Engine 5 — B2B Villa & Concierge Net-Rate Portal + Weather/Dynamic Slot Control (`V2.0`)
+### Engine 5 — B2B Villa & Concierge Net-Rate Portal + Weather/Dynamic Slot Control (`V2.0`, Q3 2027)
 
 **Goal:** Open a high-margin B2B channel and protect 5-star guest safety & reviews through proactive weather/river control.
 
@@ -151,20 +155,20 @@ The end state: a direct-booking flywheel where every guest becomes a repeat dire
 - Deploy `origin/staging` → `main` so `baliwild.com` generates real adventure cashflow first.
 - **⛔ HARD BLOCK:** No new Prisma schema migrations before V1.0 is live on `main`.
 
-### Gate 1 (V1.1)
+### Gate 1 (V1.1, Q1 2027)
 
 - Onboard Pillar 2 (Experiences & Transport) and Pillar 3 (In-Villa Hospitality) listings.
-- Enable `BALITRIP2026` / Alumni Pass voucher mechanics.
+- Enable `TRYBALI2026` / Alumni Pass voucher mechanics.
 - Activate Post-Booking Next-Day Upsells (Engine 1) and Alumni Pass flywheel (Engine 2).
 
-### Gate 2 (V1.2.0)
+### Gate 2 (V1.2.0, Q2 2027)
 
 - Execute Sprint 1 (Multi-Pax Waiver — Pillar A).
 - Execute Sprint 2 (WhatsApp Live Field Dispatch — Pillar B).
 - Execute Sprint 3 (Zero-Commission Field Ambassador QR — Pillar C).
 - Build `/itineraries` 5-Corridor Door-to-Door Bundle Builder (Engine 3).
 
-### Gate 3 (V2.0)
+### Gate 3 (V2.0, Q3 2027)
 
 - Launch B2B Villa/Concierge Net-Rate Portal.
 - Launch 1-Click Weather/River Slot Control.
@@ -237,3 +241,4 @@ The following documents are the canonical blueprints for BaliWild's evolution. E
 | Version | Date | Change |
 |---|---|---|
 | 1.0.0 | 2026-12-06 | Initial locked long-term vision — Founder & Owner official decision |
+| 1.1.0 | 2026-12-07 | CTO alignment: `TRYBALI2026` canonical promo code, lean mobile-first/WhatsApp-first architecture (no native apps), accelerated Q1-Q3 2027 execution cadence |
