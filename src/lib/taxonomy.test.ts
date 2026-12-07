@@ -9,10 +9,10 @@ import {
   findForbiddenCategories,
 } from './taxonomy';
 
-describe('Taxonomy (9 adventure mega categories)', () => {
-  it('exposes exactly 9 mega categories', () => {
-    expect(MEGA_CATEGORIES).toHaveLength(9);
-    expect(CATEGORY_REGISTRY).toHaveLength(9);
+describe('Taxonomy (12 mega categories)', () => {
+  it('exposes exactly 12 mega categories', () => {
+    expect(MEGA_CATEGORIES).toHaveLength(12);
+    expect(CATEGORY_REGISTRY).toHaveLength(12);
   });
 
   it('keeps short labels and slugs aligned with the canonical list', () => {
@@ -25,7 +25,7 @@ describe('Taxonomy (9 adventure mega categories)', () => {
     });
   });
 
-  it('exposes the 9 short labels used by the homepage filter chips', () => {
+  it('exposes the 12 short labels used by the homepage filter chips', () => {
     expect(CATEGORY_FILTERS).toEqual([
       'ATV',
       'Rafting',
@@ -36,6 +36,9 @@ describe('Taxonomy (9 adventure mega categories)', () => {
       'Snorkeling',
       'Canyoning',
       'Combo',
+      'Cultural',
+      'Wellness',
+      'Transport',
     ]);
   });
 
@@ -58,7 +61,7 @@ describe('Taxonomy (9 adventure mega categories)', () => {
       expect(isAllowedCategory(category)).toBe(true);
     });
 
-    it.each(['Hotel', 'Flight', 'Car Rental', 'Restaurant', 'Spa', ''])(
+    it.each(['Hotel', 'Flight', 'Car Rental', 'Restaurant', 'Hostel', ''])(
       'rejects "%s"',
       (category) => {
         expect(isAllowedCategory(category)).toBe(false);

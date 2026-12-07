@@ -34,6 +34,9 @@ export const CATALOGUE_CATEGORIES = [
   'Snorkeling',
   'Canyoning',
   'Combo',
+  'Cultural',
+  'Wellness',
+  'Transport',
 ] as const;
 
 // ============ CONSTANTS ============
@@ -50,6 +53,9 @@ export const TAXONOMY = {
   SNORKELING: CATALOGUE_CATEGORIES[6],
   EXTREME: CATALOGUE_CATEGORIES[7],
   COMBO: CATALOGUE_CATEGORIES[8],
+  CULTURAL: CATALOGUE_CATEGORIES[9],
+  WELLNESS: CATALOGUE_CATEGORIES[10],
+  TRANSPORT: CATALOGUE_CATEGORIES[11],
 } as const;
 
 export const TENANT_DOMAIN = 'baliwild.com';

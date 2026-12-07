@@ -432,6 +432,79 @@ export async function notifyBookingPaid(bookingId: string): Promise<Notification
   return results;
 }
 
+const UPSELL_SUBJECT = 'More adventures near you';
+
+export function buildUpsellText(
+  booking: BookingForNotification,
+  recommendedVenture: { title: string; slug: string; corridor: string },
+  couponCode: string,
+): string {
+  const discountUrl = `${getBaseUrl()}/experiences/${recommendedVenture.slug}?coupon=${couponCode}`;
+  return [
+    `Enjoyed ${booking.variant.title}?`,
+    `Keep the adventure going — try ${recommendedVenture.title} in the ${recommendedVenture.corridor} corridor, near your stay.`,
+    `Use code ${couponCode} for 20% off your next booking.`,
+    '',
+    `Book now: ${discountUrl}`,
+    `Booking: ${booking.bookingCode}`,
+  ].join('\n');
+}
+
+function upsellEmailHtml(
+  booking: BookingForNotification,
+  recommendedVenture: { title: string; slug: string; corridor: string },
+  couponCode: string,
+): string {
+  const discountUrl = `${getBaseUrl()}/experiences/${recommendedVenture.slug}?coupon=${couponCode}`;
+  const manageUrl = buildCustomerTripsUrl(booking.customer.id);
+  return `
+    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#000000">
+      <h1 style="font-size:22px">More adventures near you</h1>
+      <p>Hi ${escapeHtml(booking.customer.name)}, enjoyed ${escapeHtml(booking.variant.title)}?</p>
+      <p>Keep the adventure going — try <strong>${escapeHtml(recommendedVenture.title)}</strong> in the ${escapeHtml(recommendedVenture.corridor)} corridor, near your stay.</p>
+      <p>
+        <a href="${discountUrl}" style="display:inline-block;background:#000000;color:#FFEE00;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:700">
+          Book with 20% off — code ${couponCode}
+        </a>
+      </p>
+      <p style="font-size:12px;color:#6b7280">Coupon ${couponCode} · 20% off · valid for your next booking</p>
+      ${manageUrl ? `<p style="text-align:center;font-size:13px"><a href="${manageUrl}" style="color:#4b5563">Manage my bookings</a></p>` : ''}
+      <p style="font-size:12px;color:#9ca3af;text-align:center">Need help? <a href="mailto:${BRAND_EMAIL_SUPPORT}" style="color:#000000">${BRAND_EMAIL_SUPPORT}</a></p>
+      <p style="font-size:12px;color:#9ca3af">BaliWild · Own the wild. · instant confirmation · mobile-first booking</p>
+    </div>
+  `.trim();
+}
+
+export async function sendBookingUpsell(
+  bookingId: string,
+  recommendedVenture: { title: string; slug: string; corridor: string },
+): Promise<NotificationResult[]> {
+  const booking = await prisma.booking.findUnique({
+    where: { id: bookingId },
+    include: bookingInclude(),
+  });
+  if (!booking || booking.paymentStatus !== 'PAID') return [];
+
+  if (await alreadyNotified(bookingId, UPSELL_SUBJECT)) return [];
+
+  const entity = booking as unknown as BookingForNotification;
+  const text = buildUpsellText(entity, recommendedVenture, 'TRYBALI2026');
+
+  const results = await Promise.all([
+    deliver(entity, 'WHATSAPP', entity.customer.whatsapp, UPSELL_SUBJECT, text),
+    deliver(
+      entity,
+      'EMAIL',
+      entity.customer.email,
+      UPSELL_SUBJECT,
+      text,
+      upsellEmailHtml(entity, recommendedVenture, 'TRYBALI2026'),
+    ),
+  ]);
+
+  return results;
+}
+
 /** Send the H-24 reminder for one paid booking. */
 export async function sendBookingReminder(bookingId: string): Promise<NotificationResult[]> {
   const booking = await prisma.booking.findUnique({

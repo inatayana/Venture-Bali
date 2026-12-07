@@ -1,11 +1,13 @@
 /**
  * BaliWild — Taxonomy
  * ------------------------
- * Single source of truth for the 9 adventure mega categories.
+ * Single source of truth for mega categories.
  *
- * ⚠️  GUARDRAIL (AGENTS.md §9): BaliWild ONLY sells these 9 adventure
- *     categories. Hotels, flights, pure transport (rent car / scooter) and
- *     restaurants are OUT OF SCOPE and must never appear as a category.
+ * GUARDRAIL (AGENTS.md §9): Core product scope is the 9 adventure categories.
+ * V1.1 (Q1 2027) adds three non-adventure categories per CTO order:
+ *   Cultural Experiences, Wellness & Spa, Private Transport.
+ * Hotels, flights, pure transport rental (rent car/scooter as standalone),
+ * and restaurants remain OUT OF SCOPE.
  *
  * Docs: docs/SEO_TAXONOMY.md, docs/PRODUCT_TITLE_CONSTITUTION.md
  */
@@ -20,6 +22,9 @@ export const MEGA_CATEGORIES = [
   'Snorkeling & Diving',
   'Extreme Adventures',
   'Adventure Combo Packages',
+  'Cultural Experiences',
+  'Wellness & Spa',
+  'Private Transport',
 ] as const;
 
 export type MegaCategory = (typeof MEGA_CATEGORIES)[number];
@@ -38,6 +43,9 @@ export const MEGA_CATEGORY_SHORT_LABELS = [
   'Snorkeling',
   'Canyoning',
   'Combo',
+  'Cultural',
+  'Wellness',
+  'Transport',
 ] as const;
 
 export type MegaCategoryShortLabel = (typeof MEGA_CATEGORY_SHORT_LABELS)[number];
@@ -55,6 +63,9 @@ export const MEGA_CATEGORY_SLUGS = [
   'snorkeling',
   'extreme',
   'combo',
+  'cultural',
+  'wellness',
+  'transport',
 ] as const;
 
 export type MegaCategorySlug = (typeof MEGA_CATEGORY_SLUGS)[number];
@@ -150,6 +161,30 @@ export const CATEGORY_REGISTRY: readonly CategoryDescriptor[] = [
     aliases: ['combo', 'package', 'combo package', 'multi activity', 'full day'],
     description: 'Maximize your day with multi-activity packages — ATV + rafting, tubing + zipline, trekking + waterfall. Best value for adventure seekers.',
   },
+  {
+    canonical: 'Cultural Experiences',
+    short: 'Cultural',
+    emoji: '🎭',
+    slug: 'cultural',
+    aliases: ['cultural', 'culture', 'village', 'workshop', 'silver', 'jewelry', 'night market', 'culinary', 'melukat', 'purification'],
+    description: 'Authentic Balinese culture — silver jewelry workshops, night market food tours, traditional village compounds, and melukat purification ceremonies.',
+  },
+  {
+    canonical: 'Wellness & Spa',
+    short: 'Wellness',
+    emoji: '🧖',
+    slug: 'wellness',
+    aliases: ['wellness', 'spa', 'massage', 'nails', 'beauty', 'private chef', 'photographer', 'healing', 'balian', 'spa treatment'],
+    description: 'In-villa wellness and recovery — massage, spa, nails and beauty care, private chef, personal photographer, and traditional Balinese healing.',
+  },
+  {
+    canonical: 'Private Transport',
+    short: 'Transport',
+    emoji: '🚗',
+    slug: 'transport',
+    aliases: ['transport', 'transfer', 'private car', 'charter', 'airport transfer', 'car charter', 'driver', 'chauffeur'],
+    description: 'Door-to-door private transport — airport transfers, private car charters with licensed drivers, and corridor tour transport.',
+  },
 ] as const;
 
 /** Flat list of short labels — used by the homepage filter chips. */
@@ -175,7 +210,6 @@ export const FORBIDDEN_CATEGORY_TOKENS: readonly string[] = [
   'flight',
   'flights',
   'airplane',
-  'airport transfer',
   'car rental',
   'rent car',
   'rent car only',
