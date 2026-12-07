@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { auditCatalogueSeo, suggestOrganicKeywords, planBacklinkStrategy, requestIndexing } from '@/lib/seo-agent';
-import { requireAdminRole } from '@/lib/adminGuard';
+import { guardAdminRoute } from '@/lib/adminGuard';
 
 const seoGetSchema = z.object({
   action: z.enum(['audit', 'keywords']),
@@ -17,12 +17,8 @@ const seoPostSchema = z.object({
 });
 
 export async function GET(request: Request) {
-  try {
-    await requireAdminRole('EDITOR');
-  } catch (e) {
-    const res = e as NextResponse;
-    return res;
-  }
+  const guard = await guardAdminRoute('EDITOR');
+  if (!guard.ok) return guard.response;
 
   const { searchParams } = new URL(request.url);
   const parsed = seoGetSchema.safeParse(Object.fromEntries(searchParams));
@@ -49,12 +45,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  try {
-    await requireAdminRole('EDITOR');
-  } catch (e) {
-    const res = e as NextResponse;
-    return res;
-  }
+  const guard = await guardAdminRoute('EDITOR');
+  if (!guard.ok) return guard.response;
 
   try {
     const body = await request.json();
@@ -72,7 +64,9 @@ export async function POST(request: Request) {
     if (parsed.data.action === 'index') {
       const url = (parsed.data.payload?.url as string | undefined) ?? '';
       const data = await requestIndexing(url);
-      return NextResponse.json({ success: true, data });
+      // Reflect the real outcome: requestIndexing reports not_configured until
+      // the Google Indexing API credentials are provisioned. Never claim success.
+      return NextResponse.json({ success: data.success, data });
     }
 
     return NextResponse.json({ success: false, error: 'Invalid action' }, { status: 400 });

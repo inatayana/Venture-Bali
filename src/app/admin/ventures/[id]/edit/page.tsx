@@ -8,11 +8,12 @@ import {
   type VentureFormInitial,
   type VentureFormLocation,
 } from '@/components/admin/VentureForm';
+import { VentureArchiveAction } from '@/components/admin/VentureArchiveAction';
 
 export const dynamic = 'force-dynamic';
 
 interface AdminEditVenturePageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 function asStringArray(value: unknown): string[] {
@@ -57,8 +58,9 @@ function asFaqs(value: unknown): VentureFormInitial['faqs'] {
 
 
 export default async function AdminEditVenturePage({ params }: AdminEditVenturePageProps) {
+  const { id } = await params;
   const [venture, locations] = await Promise.all([
-    prisma.venture.findUnique({ where: { id: params.id } }),
+    prisma.venture.findUnique({ where: { id } }),
     prisma.location.findMany({
       orderBy: [{ region: 'asc' }, { name: 'asc' }],
       select: { id: true, name: true, region: true, desa: true, kecamatan: true, kabupaten: true, provinsi: true },
@@ -100,20 +102,34 @@ export default async function AdminEditVenturePage({ params }: AdminEditVentureP
     imageUrl: venture.imageUrl,
     gallery: asStringArray(venture.gallery),
     videoUrl: venture.videoUrl ?? '',
+    isAvailable: venture.isAvailable ?? true,
   };
 
   const locationRows: VentureFormLocation[] = locations;
 
   return (
     <div className="min-w-0 space-y-5">
-      <Link href={`/admin/ventures/${venture.id}`} className="inline-flex min-h-[44px] items-center text-sm text-brand-ink hover:underline">
+      <Link href={`/admin/ventures/${venture.id}`} className="inline-flex min-h-[44px] items-center text-sm text-primary hover:underline">
         ← {venture.title}
       </Link>
-      <header>
-        <h1 className="font-heading text-2xl font-bold text-gray-900">Edit product</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Core product details and media. Packages, prices and slots stay on the product page.
-        </p>
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="font-heading text-2xl font-bold text-foreground">Edit product</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Core product details and media. Packages, prices and slots stay on the product page.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <VentureArchiveAction
+            ventureId={venture.id}
+            isAvailable={venture.isAvailable ?? true}
+            ventureTitle={venture.title}
+            onStatusChange={() => {
+              // The page will be revalidated by the API route
+              window.location.reload();
+            }}
+          />
+        </div>
       </header>
       <VentureForm
         mode="edit"

@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireAdminRole } from '@/lib/adminGuard';
+import { recalculateVentureRating } from '@/lib/reviewRating';
 
 const actionSchema = z.object({
   action: z.enum(['approve', 'reject', 'remove-photo']),
@@ -44,10 +45,18 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       );
     }
 
+    const ventureId = review.venture.id;
+
     if (action === 'approve') {
-      await prisma.review.update({ where: { id }, data: { isApproved: true } });
+      await prisma.$transaction(async (tx) => {
+        await tx.review.update({ where: { id }, data: { isApproved: true } });
+        await recalculateVentureRating(tx, ventureId);
+      });
     } else if (action === 'reject') {
-      await prisma.review.delete({ where: { id } });
+      await prisma.$transaction(async (tx) => {
+        await tx.review.delete({ where: { id } });
+        await recalculateVentureRating(tx, ventureId);
+      });
     } else {
       if (!photoUrl) {
         return NextResponse.json(

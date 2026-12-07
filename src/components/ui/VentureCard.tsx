@@ -8,7 +8,6 @@ import { formatPrice } from '@/lib/i18n';
 import { PriceApprox } from '@/components/currency/PriceApprox';
 import { useWishlist, toWishlistDraft } from '@/store/wishlistStore';
 import { useState } from 'react';
-import { QuickDateCheck } from '@/components/features/QuickDateCheck';
 
 export interface VentureCardProps {
   venture: VentureItem;
@@ -16,8 +15,8 @@ export interface VentureCardProps {
   href?: string;
   className?: string;
   variant?: 'vertical' | 'horizontal';
-  /** Show a "Cek tanggal" action with an availability preview modal. */
-  showDateCheck?: boolean;
+  /** Load this card's image immediately; otherwise Next/Image lazy-loads it. */
+  eager?: boolean;
 }
 
 export function VentureCard({
@@ -26,7 +25,7 @@ export function VentureCard({
   href,
   className,
   variant = 'vertical',
-  showDateCheck = false,
+  eager = false,
 }: VentureCardProps) {
   const wishlisted = useWishlist((state) => state.items.some((item) => item.id === venture.id));
   const toggleWishlist = useWishlist((state) => state.toggle);
@@ -137,6 +136,7 @@ export function VentureCard({
               alt={venture.title}
               fill
               sizes="124px"
+              loading={eager ? 'eager' : 'lazy'}
               className="object-cover"
               onError={() => setImageError(true)}
             />
@@ -186,6 +186,7 @@ export function VentureCard({
           alt={venture.title}
           fill
           sizes="(max-width: 768px) 44vw, (max-width: 1024px) 30vw, (max-width: 1536px) 20vw, 16vw"
+          loading={eager ? 'eager' : 'lazy'}
           className="object-cover transition-transform duration-300 group-hover:scale-110"
           onError={() => setImageError(true)}
         />
@@ -282,15 +283,6 @@ export function VentureCard({
   );
 
   const cardContent = variant === 'horizontal' ? horizontalContent : content;
-  const quickDateVariantId = venture.variants?.[0]?.id;
-  const dateCheck =
-    showDateCheck && quickDateVariantId ? (
-      <QuickDateCheck
-        variantId={quickDateVariantId}
-        ventureHref={href ?? `/experiences/${venture.id}/${venture.slug}`}
-        label={venture.title}
-      />
-    ) : null;
   const cardClassName = cn(
     'relative',
     variant === 'horizontal'
@@ -318,7 +310,6 @@ export function VentureCard({
           />
           {cardContent}
         </article>
-        {dateCheck}
       </div>
     );
   }
@@ -336,7 +327,6 @@ export function VentureCard({
       >
         {cardContent}
       </article>
-      {dateCheck}
     </div>
   );
 }

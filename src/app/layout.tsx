@@ -20,8 +20,10 @@ import {
   BRAND_SHORT_DESCRIPTION,
   BRAND_TITLE,
 } from '@/lib/brand';
+import { getBaseUrl } from '@/lib/seo';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(getBaseUrl()),
   title: BRAND_TITLE,
   description: BRAND_SHORT_DESCRIPTION,
   applicationName: BRAND_NAME,
@@ -58,14 +60,15 @@ export const viewport: Viewport = {
   themeColor: '#000000',
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   // Set the document language on the server from the locale cookie so crawlers
   // and screen readers see the right value before hydration.
-  const storedLocale = cookies().get('baliwild-locale')?.value;
+  const cookieStore = await cookies();
+  const storedLocale = cookieStore.get('baliwild-locale')?.value;
   const lang = storedLocale === 'id' || storedLocale === 'en' ? storedLocale : 'en';
 
   return (

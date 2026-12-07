@@ -6,6 +6,7 @@ import {
   BRAND_DESCRIPTION,
   BRAND_EDITORIAL_AUTHOR,
   BRAND_NAME,
+  BRAND_PROVIDER_NAME,
   BRAND_SOCIALS,
 } from './brand';
 import { resolveCategory } from './taxonomy';
@@ -84,7 +85,7 @@ export function generateVentureMetadata(params: GenerateVentureParams): Metadata
         },
       ],
       type: 'website',
-      locale: 'id_ID',
+      locale: 'en_US',
     },
     twitter: {
       card: 'summary_large_image',
@@ -148,6 +149,14 @@ export function generateVentureStructuredData(params: GenerateVentureParams): Re
     brand: {
       '@type': 'Brand',
       name: BRAND_NAME,
+    },
+    provider: {
+      '@type': 'Organization',
+      name: BRAND_PROVIDER_NAME,
+    },
+    areaServed: {
+      '@type': 'Place',
+      name: 'Bali, Indonesia',
     },
     offers: {
       '@type': 'Offer',
@@ -377,7 +386,7 @@ export function generateExperiencesMetadata(): Metadata {
       url: `${baseUrl}/experiences`,
       siteName: BRAND_NAME,
       type: 'website',
-      locale: 'id_ID',
+      locale: 'en_US',
       images: [
         {
           url: `${baseUrl}/og/experiences.jpg`,
@@ -431,7 +440,7 @@ export function generateCategoryMetadata(categorySlug: string): Metadata {
       url: `${baseUrl}/activities/${category.slug}`,
       siteName: BRAND_NAME,
       type: 'website',
-      locale: 'id_ID',
+      locale: 'en_US',
       images: [
         {
           url: `${baseUrl}/og/${category.slug}.jpg`,

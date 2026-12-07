@@ -5,6 +5,7 @@
  */
 export const BRAND_NAME = 'BaliWild';
 export const BRAND_LEGAL_NAME = 'BaliWild Adventures';
+export const BRAND_PROVIDER_NAME = 'PT Natayana Bali Tours';
 export const BRAND_DOMAIN = 'baliwild.com';
 export const BRAND_TAGLINE = 'Own the wild.';
 export const BRAND_TITLE = 'BaliWild Adventures - Own the wild';
@@ -14,6 +15,17 @@ export const BRAND_EMAIL_BOOKING = 'booking@baliwild.com';
 export const BRAND_EMAIL_SUPPORT = 'support@baliwild.com';
 export const BRAND_EMAIL_PARTNERS = 'partners@baliwild.com';
 export const BRAND_EMAIL_B2B = 'b2b@baliwild.com';
+
+/** Ubud operations WhatsApp — the one public concierge number. */
+export const BRAND_WHATSAPP_NUMBER = '6285117321388';
+export const BRAND_WHATSAPP_URL = `https://wa.me/${BRAND_WHATSAPP_NUMBER}`;
+
+/** Builds a wa.me deep link with an optional prefilled message. */
+export function brandWhatsappUrl(message?: string): string {
+  return message
+    ? `${BRAND_WHATSAPP_URL}?text=${encodeURIComponent(message)}`
+    : BRAND_WHATSAPP_URL;
+}
 export const BRAND_SOCIALS = {
   instagram: 'https://www.instagram.com/baliwildadventures/',
   tiktok: 'https://www.tiktok.com/@baliwildadventures',

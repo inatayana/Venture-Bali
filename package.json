@@ -20,11 +20,13 @@
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "db:seed:reviews": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON prisma/seed-reviews.ts",
+    "db:backfill-ratings": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/backfill-venture-ratings.ts",
     "db:studio": "prisma studio",
     "admin:create": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON prisma/create-admin.ts",
     "brand:provision": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/provision-brand.js",
     "brand:validate": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/validate-brand-config.js",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "seo:check": "node scripts/seo/seo-ci-check.mjs"
   },
   "prisma": {
     "seed": "node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON prisma/seed.ts"
@@ -52,7 +54,7 @@
     "date-fns": "3.6.0",
     "js-yaml": "^4.3.2",
     "lucide-react": "0.408.0",
-    "next": "14.2.35",
+    "next": "15.5.27",
     "openapi-types": "^12.1.3",
     "postcss": "8.5.31",
     "prisma": "5.16.1",
@@ -79,7 +81,7 @@
     "@typescript-eslint/eslint-plugin": "7.15.0",
     "@typescript-eslint/parser": "7.15.0",
     "eslint": "8.57.0",
-    "eslint-config-next": "14.2.35",
+    "eslint-config-next": "15.5.27",
     "jest": "29.7.0",
     "jest-environment-jsdom": "29.7.0",
     "prettier": "3.3.2"

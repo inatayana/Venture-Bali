@@ -41,5 +41,6 @@ export function ventureWriteData(input: AdminVentureWriteInput) {
     imageUrl: input.imageUrl,
     gallery: gallery as Prisma.InputJsonValue,
     videoUrl: input.videoUrl || null,
+    isAvailable: input.isAvailable ?? true,
   };
 }

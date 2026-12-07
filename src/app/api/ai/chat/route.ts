@@ -15,7 +15,7 @@ const chatSchema = z.object({
   message: z.string().trim().min(1, 'A message is required').max(2000),
   sessionId: z.string().trim().min(1).max(120).optional(),
   channel: z.enum(['whatsapp', 'telegram', 'web']).default('web'),
-  language: z.enum(['id', 'en', 'ja', 'zh']).default('id'),
+  language: z.enum(['id', 'en', 'ja', 'zh']).default('en'),
 });
 
 export async function POST(request: Request) {

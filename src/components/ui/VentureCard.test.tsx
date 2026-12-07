@@ -57,7 +57,7 @@ describe('VentureCard Component', () => {
 
   it('formats IDR price correctly', () => {
     render(<VentureCard venture={mockVenture} />);
-    expect(screen.getByText(/Rp 450\.000|IDR 450\.000/)).toBeInTheDocument();
+    expect(screen.getByText(/Rp\s?450,000|IDR 450,000/)).toBeInTheDocument();
   });
 
   it('displays category and duration on line 2', () => {
@@ -171,27 +171,6 @@ describe('VentureCard Component', () => {
     render(<VentureCard venture={mockVenture} />);
     const image = screen.getByAltText(mockVenture.title);
     expect(image).toBeInTheDocument();
-  });
-
-  it('offers an optional date check outside the card link', () => {
-    const withVariant = {
-      ...mockVenture,
-      variants: [
-        {
-          id: 'variant-1',
-          ventureId: mockVenture.id,
-          title: 'Morning trip',
-          shortDescription: 'Morning departure',
-          fulfillmentMode: 'SELF_DRIVE',
-        },
-      ],
-    } as VentureItem;
-    render(<VentureCard venture={withVariant} href="/experiences/vtr-001/slug" showDateCheck />);
-
-    const button = screen.getByRole('button', { name: /cek tanggal/i });
-    const card = screen.getByTestId('venture-card-vtr-001');
-    // It must not be nested in the stretched link, or it would be unclickable.
-    expect(card.contains(button)).toBe(false);
   });
 
   // Regression: nesting <a>/<button> inside an outer <a> is invalid HTML and

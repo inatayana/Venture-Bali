@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { Plus, Building2, Shield, DollarSign as DollarSignIcon, AlertTriangle as AlertTriangleIcon, FileText, TrendingUp } from 'lucide-react';
 import { cn } from '@/utils/cn';
 import { formatPrice } from '@/lib/i18n';
+import type { VendorRelations } from '@/lib/vendorRelations';
 
 import { StatCard } from './VendorStatCard';
 import { OverviewTab } from './VendorOverviewTab';
@@ -60,6 +61,11 @@ type TabType = 'overview' | 'contracts' | 'performance' | 'payouts' | 'incidents
 
 export function VendorManager() {
   const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [relations, setRelations] = useState<VendorRelations | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<TabType>('overview');
   const [selectedVendor, setSelectedVendor] = useState<Vendor | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -85,16 +91,43 @@ export function VendorManager() {
   const [saving, setSaving] = useState(false);
 
   const loadVendors = async () => {
+    setIsLoading(true);
+    setLoadError(null);
     try {
       const res = await fetch('/api/admin/vendors', { cache: 'no-store', credentials: 'include' });
       const json = await res.json();
       if (json.success) setVendors(json.data);
+      else setLoadError(json.error ?? 'Failed to load vendors.');
     } catch {
-      console.error('Failed to load vendors');
+      setLoadError('Failed to load vendors.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
   useEffect(() => { void loadVendors(); }, []);
+
+  useEffect(() => {
+    if (!selectedVendor) {
+      setRelations(null);
+      return;
+    }
+    let cancelled = false;
+    const loadRelations = async () => {
+      try {
+        const res = await fetch(`/api/admin/vendors/${selectedVendor.id}/relations`, {
+          cache: 'no-store',
+          credentials: 'include',
+        });
+        const json = await res.json();
+        if (!cancelled && json.success) setRelations(json.data as VendorRelations);
+      } catch {
+        if (!cancelled) setRelations(null);
+      }
+    };
+    void loadRelations();
+    return () => { cancelled = true; };
+  }, [selectedVendor]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -119,7 +152,7 @@ export function VendorManager() {
         setShowForm(false);
         await loadVendors();
       } else {
-        alert(json.error || 'Failed to save vendor');
+        setNotice(typeof json.error === 'string' ? json.error : 'Failed to save vendor.');
       }
     } catch {
       console.error('Failed to create vendor');
@@ -146,7 +179,7 @@ export function VendorManager() {
         setEditingVendor(null);
         await loadVendors();
       } else {
-        alert(json.error || 'Failed to save vendor');
+        setNotice(typeof json.error === 'string' ? json.error : 'Failed to save vendor.');
       }
     } catch {
       console.error('Failed to update vendor');
@@ -178,7 +211,13 @@ export function VendorManager() {
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('Are you sure you want to delete this vendor?')) return;
+    setConfirmDeleteId(id);
+  };
+
+  const confirmDelete = async () => {
+    if (!confirmDeleteId) return;
+    const id = confirmDeleteId;
+    setSaving(true);
     try {
       const res = await fetch(`/api/admin/vendors?id=${id}`, {
         method: 'DELETE',
@@ -186,12 +225,17 @@ export function VendorManager() {
       });
       const json = await res.json();
       if (json.success) {
+        setNotice('Vendor deleted.');
+        setSelectedVendor(null);
         await loadVendors();
       } else {
-        alert(json.error || 'Failed to delete vendor');
+        setNotice(typeof json.error === 'string' ? json.error : 'Failed to delete vendor.');
       }
     } catch {
-      console.error('Failed to delete vendor');
+      setNotice('Failed to delete vendor.');
+    } finally {
+      setConfirmDeleteId(null);
+      setSaving(false);
     }
   };
 
@@ -222,7 +266,7 @@ export function VendorManager() {
         <div>
           <h1 className="font-heading text-2xl font-bold text-gray-900 dark:text-white">Vendor / Partner Management</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-            Manage activity providers. Vendor info is hidden from customers and only shown on e-vouchers.
+            Manage activity providers. Vendor details are internal only — customer-facing vouchers and messages use BaliWild.
           </p>
         </div>
         <button
@@ -232,6 +276,20 @@ export function VendorManager() {
           <Plus className="w-4 h-4" /> Add Vendor
         </button>
       </header>
+
+      {notice && (
+        <div role="status" className="rounded-lg bg-brand/15 px-4 py-3 text-sm text-brand-ink dark:text-brand flex items-center justify-between">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice(null)} className="font-bold">×</button>
+        </div>
+      )}
+
+      {loadError && (
+        <div role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 flex items-center justify-between dark:bg-red-900/30 dark:text-red-300">
+          <span>{loadError}</span>
+          <button type="button" onClick={() => void loadVendors()} className="font-bold underline">Retry</button>
+        </div>
+      )}
 
       {/* Tabs */}
       <div className="border-b border-gray-200 dark:border-gray-700">
@@ -261,14 +319,48 @@ export function VendorManager() {
 
       {/* Tab Content */}
       <div className="mt-6">
-        {activeTab === 'overview' && <OverviewTab vendors={vendors} onEdit={handleEdit} onDelete={handleDelete} onSelect={handleSelectVendor} />}
-        {activeTab === 'contracts' && <ContractsTab vendors={vendors} />}
-        {activeTab === 'performance' && <PerformanceTab vendors={vendors} />}
-        {activeTab === 'payouts' && <PayoutsTab vendors={vendors} />}
-        {activeTab === 'incidents' && <IncidentsTab vendors={vendors} />}
+        {isLoading ? (
+          <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-white/20 dark:text-neutral-400">
+            Loading vendors…
+          </p>
+        ) : vendors.length === 0 && !loadError ? (
+          <p className="rounded-xl border border-dashed border-gray-300 p-8 text-center text-sm text-gray-500 dark:border-white/20 dark:text-neutral-400">
+            No vendors yet. Use “Add Vendor” to register the first activity provider.
+          </p>
+        ) : (
+          <>
+            {activeTab === 'overview' && <OverviewTab vendors={vendors} onEdit={handleEdit} onDelete={handleDelete} onSelect={handleSelectVendor} />}
+            {activeTab === 'contracts' && <ContractsTab vendors={vendors} relations={relations} />}
+            {activeTab === 'performance' && <PerformanceTab vendors={vendors} relations={relations} />}
+            {activeTab === 'payouts' && <PayoutsTab vendors={vendors} relations={relations} />}
+            {activeTab === 'incidents' && <IncidentsTab vendors={vendors} relations={relations} />}
+            {selectedVendor && activeTab !== 'overview' && (
+              <p className="mt-3 text-xs text-gray-500 dark:text-neutral-400">
+                Showing internal records for {selectedVendor.name}. This data is never exposed to customers.
+              </p>
+            )}
+          </>
+        )}
       </div>
 
       {/* Vendor Form Modal */}
+      {confirmDeleteId && (
+        <div role="dialog" aria-modal="true" aria-label="Delete vendor?" className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl dark:bg-neutral-900">
+            <h2 className="font-heading text-lg font-bold text-gray-900 dark:text-white">Delete this vendor?</h2>
+            <p className="mt-2 text-sm text-gray-600 dark:text-neutral-300">
+              This fails if the vendor still has assigned packages.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setConfirmDeleteId(null)} className="px-4 py-2 rounded-lg border border-gray-300 dark:border-white/20 text-sm min-h-[44px]">Cancel</button>
+              <button type="button" disabled={saving} onClick={() => void confirmDelete()} className="px-4 py-2 rounded-lg bg-red-600 text-white text-sm min-h-[44px] disabled:opacity-50">
+                {saving ? 'Deleting…' : 'Delete vendor'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {(showForm || editingVendor) && (
         <VendorFormModal
           show={showForm || !!editingVendor}

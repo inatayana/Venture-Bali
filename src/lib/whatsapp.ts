@@ -95,6 +95,67 @@ export class WhatsAppClient {
   }
 
   /**
+   * Send a WhatsApp template message (AUTHENTICATION category for OTP).
+   * Meta requires pre-approved templates outside the 24-hour customer service
+   * window, which is why this is the default for first-time signup OTPs.
+   */
+  async sendTemplateMessage(
+    to: string,
+    templateName: string,
+    languageCode: string,
+    parameters: Array<{ type: 'text'; text: string }>,
+  ): Promise<{ success: boolean; messageId?: string; error?: string }> {
+    if (!this.accessToken) {
+      return { success: false, error: 'WhatsApp access token not configured' };
+    }
+
+    const url = `https://graph.facebook.com/${this.apiVersion}/${this.phoneNumberId}/messages`;
+
+    const body = {
+      messaging_product: 'whatsapp',
+      to,
+      type: 'template',
+      template: {
+        name: templateName,
+        language: { code: languageCode },
+        components: [
+          {
+            type: 'body',
+            parameters,
+          },
+        ],
+      },
+    };
+
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${this.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        return { 
+          success: false, 
+          error: errorData?.error?.message || `HTTP ${response.status}` 
+        };
+      }
+
+      const data = await response.json();
+      return { success: true, messageId: data?.messages?.[0]?.id };
+    } catch (err) {
+      return { 
+        success: false, 
+        error: err instanceof Error ? err.message : 'Unknown error' 
+      };
+    }
+  }
+
+  /**
    * Send a list message (interactive) with options
    */
   async sendListMessage(

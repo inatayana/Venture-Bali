@@ -112,10 +112,18 @@ export function SiteFooter() {
               ))}
               <li className="min-w-0">
                 <Link
-                  href="/"
+                  href="/experiences"
                   className="inline-flex min-h-[44px] items-center gap-1.5 font-semibold text-brand transition-colors hover:text-white"
                 >
                   All adventures <span aria-hidden="true">→</span>
+                </Link>
+              </li>
+              <li className="min-w-0">
+                <Link
+                  href="/adventures"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 text-white/70 transition-colors hover:text-brand"
+                >
+                  Destination guides
                 </Link>
               </li>
             </ul>
@@ -212,6 +220,15 @@ export function SiteFooter() {
               <li className="flex items-start gap-2">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-white/40" aria-hidden="true" />
                 Secure checkout · no card details stored
+              </li>
+              <li className="flex items-start gap-2">
+                <Link
+                  href="/why-book-direct"
+                  className="flex items-start gap-2 hover:text-brand transition-colors"
+                >
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-white/40" aria-hidden="true" />
+                  Why book direct — Keep 20–30% More in Bali
+                </Link>
               </li>
             </ul>
             <div className="mt-4 flex flex-wrap gap-1.5">

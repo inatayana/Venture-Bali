@@ -1,5 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { mockExperiences } from '@/data/mockExperiences';
+import { CATEGORY_REGISTRY } from '@/lib/taxonomy';
+import { getPublishedAdventurePages } from '@/lib/adventurePages';
 
 export interface SitemapEntry {
   url: string;
@@ -34,9 +36,7 @@ export function renderSitemapXml(entries: readonly SitemapEntry[]): string {
   const hasImages = entries.some((entry) => (entry.images?.length ?? 0) > 0);
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${
-      hasImages ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' : ''
-    }>`,
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${hasImages ? ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' : ''}>`,
   ];
 
   for (const entry of entries) {
@@ -60,6 +60,7 @@ export function renderSitemapXml(entries: readonly SitemapEntry[]): string {
 async function getExperiences(baseUrl: string): Promise<SitemapEntry[]> {
   try {
     const ventures = await prisma.venture.findMany({
+      where: { isAvailable: true },
       select: { id: true, slug: true, imageUrl: true, gallery: true, updatedAt: true },
     });
 
@@ -117,13 +118,13 @@ async function getArticles(baseUrl: string): Promise<SitemapEntry[]> {
   }
 }
 
-export async function buildSitemapEntries(baseUrl: string): Promise<SitemapEntry[]> {
-  const [experiences, articles] = await Promise.all([
-    getExperiences(baseUrl),
-    getArticles(baseUrl),
-  ]);
-
-  // Canonical static pages with lastModified for better crawl budget allocation
+/**
+ * Indexable static routes. `/explore` is deliberately excluded: it is the
+ * app-shell browser and declares `robots: { index: false }`, so listing it in
+ * the sitemap would contradict the page. `/experiences` is the canonical
+ * catalogue and every category hub is listed explicitly.
+ */
+export function buildStaticSitemapEntries(baseUrl: string): SitemapEntry[] {
   const now = new Date();
   return [
     {
@@ -144,6 +145,22 @@ export async function buildSitemapEntries(baseUrl: string): Promise<SitemapEntry
       changeFrequency: 'weekly',
       priority: 0.8,
     },
+    {
+      url: `${baseUrl}/why-book-direct`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/adventures`,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    ...CATEGORY_REGISTRY.map((category) => ({
+      url: `${baseUrl}/activities/${category.slug}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    })),
     {
       url: `${baseUrl}/blog`,
       lastModified: now,
@@ -168,7 +185,34 @@ export async function buildSitemapEntries(baseUrl: string): Promise<SitemapEntry
       changeFrequency: 'monthly',
       priority: 0.3,
     },
-    // Note: /explore intentionally omitted (noindex, not in sitemap)
+  ];
+}
+
+async function getAdventureGuides(baseUrl: string): Promise<SitemapEntry[]> {
+  try {
+    const pages = await getPublishedAdventurePages();
+    return pages.map((page) => ({
+      url: `${baseUrl}/adventures/${page.slug}`,
+      lastModified: page.lastModified,
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    }));
+  } catch (error) {
+    console.error('Sitemap: could not load adventure guides:', error);
+    return [];
+  }
+}
+
+export async function buildSitemapEntries(baseUrl: string): Promise<SitemapEntry[]> {
+  const [experiences, articles, adventureGuides] = await Promise.all([
+    getExperiences(baseUrl),
+    getArticles(baseUrl),
+    getAdventureGuides(baseUrl),
+  ]);
+
+  return [
+    ...buildStaticSitemapEntries(baseUrl),
+    ...adventureGuides,
     ...experiences,
     ...articles,
   ];

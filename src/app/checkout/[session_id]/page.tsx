@@ -8,7 +8,8 @@ import { CurrencySelector } from '@/components/currency/CurrencySelector';
 import { LanguageSwitcher } from '@/components/locale/LanguageSwitcher';
 import { ThemeSwitcher } from '@/components/theme/ThemeSwitcher';
 import { PriceApprox } from '@/components/currency/PriceApprox';
-import { formatPrice } from '@/lib/i18n';
+import { useLocale } from '@/components/locale/LocaleProvider';
+import { formatDate, formatPrice } from '@/lib/i18n';
 import type { Booking } from '@/types/venture';
 
 interface CheckoutPageProps {
@@ -51,6 +52,7 @@ function loadSnapScript(clientKey: string): Promise<void> {
 }
 
 export default function CheckoutPage({ params }: CheckoutPageProps) {
+  const { locale } = useLocale();
   const [booking, setBooking] = useState<Booking | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -239,12 +241,7 @@ export default function CheckoutPage({ params }: CheckoutPageProps) {
                       <div className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
                         <span>
-                          {new Date(booking.bookingDate).toLocaleDateString('en-GB', {
-                            weekday: 'short',
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric',
-                          })}
+                          {formatDate(new Date(booking.bookingDate), locale)}
                         </span>
                       </div>
                     </div>

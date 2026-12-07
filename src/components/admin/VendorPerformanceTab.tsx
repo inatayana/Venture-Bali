@@ -1,5 +1,7 @@
 'use client';
 
+import type { VendorRelations } from '@/lib/vendorRelations';
+
 interface Vendor {
   id: string;
   name: string;
@@ -13,7 +15,7 @@ interface Vendor {
   cancellationRate: number | null;
 }
 
-export function PerformanceTab({ vendors }: { vendors: Vendor[] }) {
+export function PerformanceTab({ vendors, relations }: { vendors: Vendor[]; relations?: VendorRelations | null }) {
   const formatPercent = (value: number | null | undefined): string => {
     if (value === null || value === undefined) return '—';
     return `${value.toFixed(1)}%`;
@@ -27,6 +29,12 @@ export function PerformanceTab({ vendors }: { vendors: Vendor[] }) {
         <PerformanceCard title="Cancellation Rate" value={vendors.length ? (vendors.reduce((sum, v) => sum + (v.cancellationRate || 0), 0) / vendors.length).toFixed(1) + '%' : '—'} icon={<svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="23 4 21 12 17 20"/><polyline points="1 20 5 20 9 20"/></svg>} />
         <PerformanceCard title="Avg Rating" value={vendors.filter(v => v.avgRating).length ? (vendors.reduce((sum, v) => sum + (v.avgRating || 0), 0) / vendors.filter(v => v.avgRating).length).toFixed(1) : '—'} icon={<svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14l1.18-6.88L0 9.27l7.91-.73L12 2z"/></svg>} />
       </div>
+
+      {relations && (
+        <p className="text-xs text-gray-500 dark:text-neutral-400">
+          {relations.counts.performanceLogs} performance log{relations.counts.performanceLogs === 1 ? '' : 's'} recorded for the selected vendor.
+        </p>
+      )}
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm">

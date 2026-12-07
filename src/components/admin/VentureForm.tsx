@@ -132,6 +132,7 @@ export interface VentureFormInitial {
   imageUrl: string;
   gallery: string[];
   videoUrl: string;
+  isAvailable: boolean;
 }
 
 interface VentureFormProps {
@@ -264,6 +265,7 @@ export function VentureForm({
   const [gallery, setGallery] = useState<string[]>(initial?.gallery ?? []);
   const [galleryDraft, setGalleryDraft] = useState('');
   const [videoUrl, setVideoUrl] = useState(initial?.videoUrl ?? '');
+  const [isAvailable, setIsAvailable] = useState(initial?.isAvailable ?? true);
   const [uploading, setUploading] = useState<'hero' | 'gallery' | null>(null);
   const [mediaError, setMediaError] = useState<string | null>(null);
   /** Result of the last successful upload, shown so admins see the final master. */
@@ -548,6 +550,7 @@ export function VentureForm({
       imageUrl: imageUrl.trim(),
       gallery,
       videoUrl: videoUrl.trim() || undefined,
+      isAvailable,
     };
 
     setSaving(true);
@@ -1369,6 +1372,23 @@ export function VentureForm({
             onChange={(event) => setSearchTags(event.target.value)}
             className={inputClass}
           />
+        </label>
+      </Section>
+
+      <Section title="Availability">
+        <label className="flex items-center gap-3">
+          <input
+            type="checkbox"
+            checked={isAvailable}
+            onChange={(event) => setIsAvailable(event.target.checked)}
+            className="h-4 w-4 rounded border-neutral-300 text-brand-ink focus:ring-brand-ink"
+          />
+          <span className="text-sm font-medium text-neutral-900">
+            Product is available for booking
+          </span>
+          <span className="text-xs text-neutral-500 ml-auto">
+            When unchecked, the product is archived and hidden from the public catalogue.
+          </span>
         </label>
       </Section>
 

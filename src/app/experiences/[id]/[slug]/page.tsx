@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
+import { isDatabaseConfigured, prisma } from '@/lib/prisma';
 import { mockExperiences } from '@/data/mockExperiences';
 import { mockPickupZones, mockVehicleClasses } from '@/data/mockExperiences';
 import {
@@ -15,10 +15,11 @@ import {
 import { ExperienceDetailClient } from './ExperienceDetailClient';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { getMonthlyGuestCounts } from '@/lib/ventureService';
+import { getRelatedAdventures } from '@/lib/relatedAdventures';
 import type { PickupZone, VehicleClass, VentureItem } from '@/types/venture';
 
 interface PageProps {
-  params: { id: string; slug: string };
+  params: Promise<{ id: string; slug: string }>;
 }
 
 interface BookingOptions {
@@ -27,9 +28,18 @@ interface BookingOptions {
 }
 
 async function getExperience(id: string, slug: string): Promise<VentureItem | null> {
+  // Offline/demo worktrees have no DATABASE_URL — use the catalogue directly
+  // instead of letting Prisma throw an initialization error on every request.
+  if (!isDatabaseConfigured()) {
+    return mockExperiences.find((v) => v.id === id || v.slug === slug) ?? null;
+  }
+
   try {
     const venture = await prisma.venture.findFirst({
-      where: { OR: [{ id }, { slug }] },
+      where: {
+        OR: [{ id }, { slug }],
+        isAvailable: true, // Only show available products on public pages
+      },
       include: ventureWithRelations(),
     });
     return venture ? toVentureItem(venture) : null;
@@ -45,6 +55,10 @@ async function getExperience(id: string, slug: string): Promise<VentureItem | nu
  * rejected, which broke every transfer booking.
  */
 async function getBookingOptions(): Promise<BookingOptions> {
+  if (!isDatabaseConfigured()) {
+    return { zones: mockPickupZones, vehicleClasses: mockVehicleClasses };
+  }
+
   try {
     const [zones, vehicleClasses] = await Promise.all([
       prisma.pickupZone.findMany({
@@ -70,42 +84,9 @@ async function getBookingOptions(): Promise<BookingOptions> {
   }
 }
 
-/**
- * Up to three other adventures in the same category. Falls back to the offline
- * catalogue when the database is unavailable.
- */
-async function getRelated(venture: VentureItem, take = 3): Promise<VentureItem[]> {
-  try {
-    const sameCategory = await prisma.venture.findMany({
-      where: { category: venture.category, id: { not: venture.id } },
-      include: ventureWithRelations(),
-      orderBy: { rating: 'desc' },
-      take,
-    });
-
-    if (sameCategory.length >= take) return sameCategory.map(toVentureItem);
-
-    // Categories hold few products today, so top up with the best of the rest.
-    const excludeIds = [venture.id, ...sameCategory.map((item) => item.id)];
-    const fillers = await prisma.venture.findMany({
-      where: { id: { notIn: excludeIds } },
-      include: ventureWithRelations(),
-      orderBy: { rating: 'desc' },
-      take: take - sameCategory.length,
-    });
-
-    return [...sameCategory, ...fillers].map(toVentureItem);
-  } catch (error) {
-    console.error('Could not load related adventures:', error);
-  }
-
-  return mockExperiences
-    .filter((item) => item.id !== venture.id)
-    .slice(0, take);
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const venture = await getExperience(params.id, params.slug);
+  const { id, slug } = await params;
+  const venture = await getExperience(id, slug);
 
   if (!venture) {
     return {
@@ -118,8 +99,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function ExperienceDetailPage({ params }: PageProps) {
+  const { id, slug } = await params;
   const [venture, bookingOptions] = await Promise.all([
-    getExperience(params.id, params.slug),
+    getExperience(id, slug),
     getBookingOptions(),
   ]);
 
@@ -129,7 +111,7 @@ export default async function ExperienceDetailPage({ params }: PageProps) {
 
   const [monthlyGuests, related] = await Promise.all([
     getMonthlyGuestCounts(),
-    getRelated(venture),
+    getRelatedAdventures(venture),
   ]);
 
   const structuredData = generateVentureStructuredData({

@@ -1,9 +1,15 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import { verifyCustomerLinkToken, createBookingViewToken, createReviewToken } from '@/lib/customerLink';
+import { requireCustomer } from '@/lib/customerGuard';
+import {
+  verifyCustomerLinkToken,
+  createCustomerLinkToken,
+  createBookingViewToken,
+  createReviewToken,
+} from '@/lib/customerLink';
 import { canReviewBooking } from '@/lib/reviewSchema';
-import { BrandWordmark } from '@/components/layout/BrandWordmark';
 import { GlobalDesktopHeader } from '@/components/layout/GlobalDesktopHeader';
+import { DesktopBreadcrumb } from '@/components/layout/DesktopBreadcrumb';
 import { BRAND_EMAIL_SUPPORT } from '@/lib/brand';
 import { TripCard } from './TripCard';
 import { Calendar, CalendarDays, Compass, Mail, QrCode, AlertCircle, ArrowRight } from 'lucide-react';
@@ -11,7 +17,7 @@ import { Calendar, CalendarDays, Compass, Mail, QrCode, AlertCircle, ArrowRight 
 export const dynamic = 'force-dynamic';
 
 interface TripsPageProps {
-  searchParams: { token?: string };
+  searchParams: Promise<{ token?: string }>;
 }
 
 /**
@@ -22,18 +28,32 @@ interface TripsPageProps {
  * status timeline, and integrated reschedule/cancel actions.
  */
 export default async function TripsPage({ searchParams }: TripsPageProps) {
-  const payload = verifyCustomerLinkToken(searchParams.token);
+  const { token } = await searchParams;
 
-  if (!payload) {
-    if (!searchParams.token) {
-      // Tokenless entry point (nav link, typed URL): show how to open trips.
+  // Two supported entries: a signed-in session (no URL token needed) and the
+  // permanent guest magic link. When both exist, the session wins.
+  const sessionUser = await requireCustomer();
+  const payload = verifyCustomerLinkToken(token);
+
+  if (!sessionUser && !payload) {
+    if (!token) {
+      // Tokenless entry point (nav link, typed URL): show both options.
       return <TripsGuide />;
     }
     return <InvalidTokenNotice />;
   }
 
+  const customerId = sessionUser?.customerId ?? payload?.customerId;
+  if (!customerId) return <InvalidTokenNotice />;
+
+  // TripCard links are token-based; issue a customer-scoped token for session
+  // users so vouchers, waivers and invoices keep working exactly as before.
+  const accessToken = sessionUser
+    ? createCustomerLinkToken(customerId) ?? undefined
+    : token;
+
   const customer = await prisma.customer.findUnique({
-    where: { id: payload.customerId },
+    where: { id: customerId },
     include: {
       bookings: {
         orderBy: { bookingDate: 'desc' },
@@ -105,6 +125,7 @@ export default async function TripsPage({ searchParams }: TripsPageProps) {
   return (
     <main className="min-h-screen bg-white dark:bg-neutral-950">
       <GlobalDesktopHeader />
+      <DesktopBreadcrumb label="Trips" />
 
       <div className="container mx-auto px-4 py-8 pb-24">
         {/* Page Title */}
@@ -131,7 +152,7 @@ export default async function TripsPage({ searchParams }: TripsPageProps) {
                     <TripCard
                       key={booking.id}
                       booking={booking}
-                      token={searchParams.token}
+                      token={accessToken}
                       voucherToken={createBookingViewToken(booking.id) ?? ''}
                       isUpcoming={true}
                       countdown={getCountdown(booking.bookingDate, booking.slotTime?.time)}
@@ -154,7 +175,7 @@ export default async function TripsPage({ searchParams }: TripsPageProps) {
                     <TripCard
                       key={booking.id}
                       booking={booking}
-                      token={searchParams.token}
+                      token={accessToken}
                       voucherToken={createBookingViewToken(booking.id) ?? ''}
                       isUpcoming={false}
                       reviewToken={getReviewToken(booking.id)}
@@ -187,8 +208,13 @@ export default async function TripsPage({ searchParams }: TripsPageProps) {
         {/* Footer Note */}
         <div className="mt-12 pt-8 border-t border-neutral-200 dark:border-white/10 text-center">
           <p className="text-sm text-neutral-500 dark:text-neutral-400">
-            This private link expires in 30 days. Need help?{' '}
-            <a href="mailto:hello@baliwild.com" className="text-brand-ink hover:underline font-medium">
+            {sessionUser ? (
+              <>Showing every booking on your account. </>
+            ) : (
+              <>This private link expires in 30 days. </>
+            )}
+            Need help?{' '}
+            <a href={`mailto:${BRAND_EMAIL_SUPPORT}`} className="text-brand-ink hover:underline font-medium">
               Contact us
             </a>
           </p>
@@ -201,20 +227,14 @@ export default async function TripsPage({ searchParams }: TripsPageProps) {
 /** Tokenless visit (nav entry, typed URL): explain how to open the hub. */
 function TripsGuide() {
   return (
-    <main className="min-h-screen bg-neutral-50 pb-24 md:pb-12">
-      <header className="bg-brand-ink text-white px-4 py-10">
-        <div className="container mx-auto">
-          <Link href="/" aria-label="BaliWild home" className="mb-6 inline-block">
-            <BrandWordmark className="text-2xl" />
-          </Link>
-          <h1 className="font-heading text-3xl font-bold">Trips</h1>
-          <p className="mt-2 max-w-2xl text-brand/80 text-sm">
-            Your bookings, vouchers and cancellations — no password needed.
-          </p>
-        </div>
-      </header>
-
+    <>
+      <GlobalDesktopHeader />
+      <main className="min-h-screen bg-neutral-50 pb-24 md:pb-12">
+        <DesktopBreadcrumb label="Trips" />
       <div className="container mx-auto max-w-2xl px-4 py-8">
+        <h1 className="mb-6 font-heading text-3xl font-bold text-neutral-900 dark:text-white">
+          Trips
+        </h1>
         <div className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-white/10">
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800">
             <CalendarDays className="h-6 w-6 text-neutral-700 dark:text-neutral-300" aria-hidden="true" />
@@ -222,6 +242,13 @@ function TripsGuide() {
           <h2 className="mt-4 font-heading text-xl font-bold text-neutral-900 dark:text-white">
             Open your private trips link
           </h2>
+          <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+            Have an account?{' '}
+            <Link href="/login?next=/trips" className="font-semibold text-brand-ink underline-offset-4 hover:underline dark:text-brand">
+              Sign in to see every trip without a link
+            </Link>
+            .
+          </p>
           <ol className="mt-4 space-y-3 text-sm text-neutral-700 dark:text-neutral-300">
             <li className="flex items-start gap-3">
               <Mail className="mt-0.5 h-4 w-4 text-neutral-500" aria-hidden="true" />
@@ -261,14 +288,18 @@ function TripsGuide() {
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
-    </main>
+      </main>
+    </>
   );
 }
 
 /** Invalid or expired magic link on /trips. */
 function InvalidTokenNotice() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-neutral-50 px-4">
+    <>
+      <GlobalDesktopHeader />
+      <main className="flex min-h-screen items-center justify-center bg-neutral-50 px-4">
+        <DesktopBreadcrumb label="Trips" />
       <div className="max-w-sm text-center">
         <AlertCircle className="mx-auto mb-4 h-10 w-10 text-amber-500" />
         <h1 className="text-xl font-bold text-neutral-900">This link is invalid or expired</h1>
@@ -280,6 +311,7 @@ function InvalidTokenNotice() {
           Browse adventures
         </Link>
       </div>
-    </main>
+      </main>
+    </>
   );
 }

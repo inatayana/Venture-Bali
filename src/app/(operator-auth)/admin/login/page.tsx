@@ -18,7 +18,8 @@ export const dynamic = 'force-dynamic';
  * this very page, which used to create an infinite redirect loop.
  */
 export default async function AdminLoginPage() {
-  const token = cookies().get(ADMIN_SESSION_COOKIE)?.value;
+  const cookieStore = await cookies();
+  const token = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
   const session = await verifySessionToken(token);
 
   if (session) {
@@ -26,11 +27,11 @@ export default async function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-brand-ink px-4 text-white">
-      <div className="w-full max-w-sm">
+    <main className="flex h-screen items-center justify-center bg-brand-ink px-4 text-white overflow-y-auto">
+      <div className="w-full max-w-sm py-12">
         <div className="mb-6 text-center">
-          <BrandWordmark className="text-2xl" />
-          <p className="mt-2 font-heading text-xs font-bold uppercase tracking-[0.18em] text-brand">
+          <BrandWordmark className="text-2xl" inverse />
+          <p className="mt-2 font-heading text-xs font-bold uppercase tracking-[0.18em] text-white">
             Own the wild.
           </p>
           <p className="mt-1 text-sm text-white/50">Operator Panel</p>

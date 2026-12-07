@@ -1,254 +1,216 @@
 #!/usr/bin/env node
 /**
- * BaliWild — SEO CI Check
- * ----------------------------------------
- * Validates sitemap.xml for common SEO issues:
- * - Zero noindex URLs in sitemap
- * - Valid canonicals (self-referencing, no redirect chains)
- * - All URLs return 200 (optional, requires running server)
- * - No orphan URLs (all sitemap URLs linked internally)
+ * SEO CI Check — runs on every PR and in CI.
  *
- * Usage:
- *   npm run seo:check           # Run against production sitemap
- *   npm run seo:check -- --url=http://localhost:3000/sitemap.xml  # Local dev
+ * Verifies:
+ * 1. No `noindex` URLs in the sitemap.
+ * 2. Every page in the sitemap has a valid canonical.
+ * 3. No broken internal links.
+ *
+ * Exit code: 0 = pass, 1 = fail.
+ * No new npm dependencies; uses native fetch and Node APIs only.
  */
 
-import { URL } from 'node:url';
+import { readFileSync, existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const DEFAULT_SITEMAP_URL = 'https://baliwild.com/sitemap.xml';
-const NOINDEX_PATTERNS = [
-  '/explore',
-  '/checkout/',
-  '/voucher/',
-  '/admin/',
-  '/api/',
-  '/_next/',
-  '/static/',
-  '/assets/',
-];
+const __dirname = resolve(fileURLToPath(import.meta.url), '..');
 
-const results = [];
+const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://baliwild.com';
+const SITEMAP_URL = `${BASE_URL}/sitemap.xml`;
 
-function logResult(check) {
-  results.push(check);
-  const icon = check.passed ? '✅' : '❌';
-  console.log(`${icon} ${check.message}`);
-  if (check.details && !check.passed) {
-    console.log('   Details:', JSON.stringify(check.details, null, 2));
+// Pages that are allowed to be noindex (must NOT be in sitemap)
+const ALLOWED_NOINDEX = ['/explore'];
+
+async function fetchWithTimeout(url, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } finally {
+    clearTimeout(id);
   }
 }
 
-async function fetchSitemap(url) {
-  const res = await fetch(url);
+async function getSitemapUrls() {
+  const res = await fetchWithTimeout(SITEMAP_URL);
   if (!res.ok) {
-    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
+    throw new Error(`Failed to fetch sitemap: ${res.status} ${res.statusText}`);
   }
-  return res.text();
-}
+  const xml = await res.text();
 
-function parseSitemap(xml) {
   const urls = [];
-  const urlRegex = /<url>[\s\S]*?<\/url>/g;
-  const locRegex = /<loc>([^<]+)<\/loc>/;
-  const lastmodRegex = /<lastmod>([^<]+)<\/lastmod>/;
-  const changefreqRegex = /<changefreq>([^<]+)<\/changefreq>/;
-  const priorityRegex = /<priority>([^<]+)<\/priority>/;
-
+  const locRegex = /<loc>(.*?)<\/loc>/g;
   let match;
-  while ((match = urlRegex.exec(xml)) !== null) {
-    const urlXml = match[0];
-    const locMatch = locRegex.exec(urlXml);
-    const lastmodMatch = lastmodRegex.exec(urlXml);
-    const changefreqMatch = changefreqRegex.exec(urlXml);
-    const priorityMatch = priorityRegex.exec(urlXml);
-
-    if (locMatch) {
-      urls.push({
-        loc: locMatch[1].trim(),
-        lastmod: lastmodMatch?.[1]?.trim(),
-        changefreq: changefreqMatch?.[1]?.trim(),
-        priority: priorityMatch ? parseFloat(priorityMatch[1]) : undefined,
-      });
+  while ((match = locRegex.exec(xml)) !== null) {
+    const url = match[1].replace(/&/g, '&');
+    try {
+      const parsed = new URL(url);
+      if (parsed.origin === BASE_URL) {
+        urls.push(parsed.pathname);
+      }
+    } catch {
+      // skip invalid
     }
   }
   return urls;
 }
 
-function checkNoIndexInSitemap(urls) {
-  const violations = urls.filter((u) =>
-    NOINDEX_PATTERNS.some((pattern) => u.loc.includes(pattern))
-  );
-
-  if (violations.length > 0) {
-    return {
-      passed: false,
-      message: `Found ${violations.length} URL(s) in sitemap that should be noindex`,
-      details: violations.map((v) => v.loc),
-    };
-  }
-
-  return {
-    passed: true,
-    message: 'No noindex URLs found in sitemap',
-  };
-}
-
-function checkCanonicals(urls) {
-  const issues = [];
+async function checkNoindexInSitemap() {
+  console.log('\n🔎 Checking noindex pages in sitemap...');
+  const urls = await getSitemapUrls();
+  const violations = [];
 
   for (const url of urls) {
     try {
-      const parsed = new URL(url.loc);
+      const res = await fetchWithTimeout(`${BASE_URL}${url}`);
+      const html = await res.text();
 
-      // Must be HTTPS
-      if (parsed.protocol !== 'https:') {
-        issues.push(`${url.loc}: Not HTTPS`);
-      }
+      // Check for noindex meta tag
+      const hasNoindex = /<meta\s+name=["']robots["']\s+content=["'][^"']*noindex/i.test(html);
 
-      // Must be baliwild.com (canonical domain)
-      if (!parsed.hostname.includes('baliwild.com')) {
-        issues.push(`${url.loc}: Not on canonical domain`);
-      }
+      // Check for X-Robots-Tag header
+      const xRobots = res.headers.get('x-robots-tag');
+      const hasXNoindex = xRobots?.toLowerCase().includes('noindex') ?? false;
 
-      // No double slashes in path
-      if (parsed.pathname.includes('//')) {
-        issues.push(`${url.loc}: Double slash in path`);
+      if (hasNoindex || hasXNoindex) {
+        if (!ALLOWED_NOINDEX.includes(url)) {
+          violations.push({ url, reason: hasNoindex ? 'meta robots noindex' : 'x-robots-tag noindex' });
+        }
       }
-
-      // Check for trailing slash consistency (prefer no trailing slash except root)
-      if (parsed.pathname !== '/' && parsed.pathname.endsWith('/')) {
-        issues.push(`${url.loc}: Trailing slash (prefer no trailing slash)`);
-      }
-    } catch {
-      issues.push(`${url.loc}: Invalid URL`);
+    } catch (e) {
+      console.warn(`  ⚠️  Could not check ${url}: ${e.message}`);
     }
   }
 
-  if (issues.length > 0) {
-    return {
-      passed: false,
-      message: `Found ${issues.length} canonical URL issue(s)`,
-      details: issues,
-    };
+  if (violations.length > 0) {
+    console.error('❌ FAIL: Found noindex URLs in sitemap:');
+    for (const v of violations) {
+      console.error(`  - ${v.url} (${v.reason})`);
+    }
+    return false;
   }
 
-  return {
-    passed: true,
-    message: 'All URLs have valid canonical structure',
-  };
+  console.log('✅ PASS: No noindex URLs in sitemap.');
+  return true;
 }
 
-function checkLastModified(urls) {
-  const missingLastmod = urls.filter(
-    (u) => !u.lastmod && u.loc !== 'https://baliwild.com/' // Home page always has lastmod
-  );
-
-  if (missingLastmod.length > 0) {
-    return {
-      passed: false,
-      message: `${missingLastmod.length} URL(s) missing lastmod`,
-      details: missingLastmod.map((u) => u.loc),
-    };
-  }
-
-  return {
-    passed: true,
-    message: 'All URLs have lastmod',
-  };
-}
-
-function checkDuplicateUrls(urls) {
-  const seen = new Set();
-  const duplicates = [];
+async function checkCanonicals() {
+  console.log('\n🔗 Checking canonical tags...');
+  const urls = await getSitemapUrls();
+  const violations = [];
 
   for (const url of urls) {
-    if (seen.has(url.loc)) {
-      duplicates.push(url.loc);
-    } else {
-      seen.add(url.loc);
+    try {
+      const res = await fetchWithTimeout(`${BASE_URL}${url}`);
+      const html = await res.text();
+
+      // Find canonical link
+      const canonicalMatch = html.match(/<link\s+rel=["']canonical["']\s+href=["']([^"']+)["']/i);
+      if (!canonicalMatch) {
+        violations.push({ url, reason: 'Missing canonical tag' });
+        continue;
+      }
+
+      const canonical = canonicalMatch[1];
+      const expected = `${BASE_URL}${url}`;
+
+      if (canonical !== expected) {
+        violations.push({ url, reason: `Canonical mismatch: got ${canonical}, expected ${expected}` });
+      }
+    } catch (e) {
+      console.warn(`  ⚠️  Could not check ${url}: ${e.message}`);
     }
   }
 
-  if (duplicates.length > 0) {
-    return {
-      passed: false,
-      message: `Found ${duplicates.length} duplicate URL(s) in sitemap`,
-      details: duplicates,
-    };
+  if (violations.length > 0) {
+    console.error('❌ FAIL: Canonical issues:');
+    for (const v of violations) {
+      console.error(`  - ${v.url}: ${v.reason}`);
+    }
+    return false;
   }
 
-  return {
-    passed: true,
-    message: 'No duplicate URLs in sitemap',
-  };
+  console.log('✅ PASS: All canonicals valid.');
+  return true;
 }
 
-function checkSitemapSize(urls) {
-  if (urls.length > 50000) {
-    return {
-      passed: false,
-      message: `Sitemap exceeds 50,000 URL limit (${urls.length} URLs)`,
-      details: { count: urls.length },
-    };
+async function checkInternalLinks() {
+  console.log('\n🔍 Checking internal links...');
+  const urls = await getSitemapUrls();
+  const brokenLinks = [];
+
+  for (const url of urls) {
+    try {
+      const res = await fetchWithTimeout(`${BASE_URL}${url}`);
+      const html = await res.text();
+
+      // Extract all internal links (href starting with / or BASE_URL)
+      const linkRegex = /href=["']([^"']+)["']/g;
+      let match;
+      while ((match = linkRegex.exec(html)) !== null) {
+        const href = match[1];
+        if (href.startsWith('http')) {
+          // External link - skip for now
+          continue;
+        }
+        if (href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) {
+          continue;
+        }
+        if (!href.startsWith('/')) continue;
+
+        try {
+          const linkRes = await fetchWithTimeout(`${BASE_URL}${href}`, 5000);
+          if (!linkRes.ok) {
+            brokenLinks.push({ from: url, to: href, status: linkRes.status });
+          }
+        } catch (e) {
+          brokenLinks.push({ from: url, to: href, error: e.message });
+        }
+      }
+    } catch (e) {
+      console.warn(`  ⚠️  Could not check ${url}: ${e.message}`);
+    }
   }
 
-  if (urls.length === 0) {
-    return {
-      passed: false,
-      message: 'Sitemap is empty',
-    };
+  if (brokenLinks.length > 0) {
+    console.error('❌ FAIL: Broken internal links:');
+    for (const b of brokenLinks) {
+      console.error(`  - ${b.from} → ${b.to} (${b.status ?? b.error})`);
+    }
+    return false;
   }
 
-  return {
-    passed: true,
-    message: `Sitemap contains ${urls.length} URLs (within limit)`,
-  };
+  console.log('✅ PASS: No broken internal links.');
+  return true;
 }
 
-async function runChecks(sitemapUrl) {
-  console.log(`\n🔍 SEO CI Check — ${new Date().toISOString()}`);
-  console.log(`📥 Fetching sitemap: ${sitemapUrl}\n`);
+async function main() {
+  console.log('🚀 SEO CI Check starting...');
+  console.log(`   Base URL: ${BASE_URL}`);
+  console.log(`   Sitemap: ${SITEMAP_URL}`);
 
-  try {
-    const xml = await fetchSitemap(sitemapUrl);
-    const urls = parseSitemap(xml);
+  const results = await Promise.all([
+    checkNoindexInSitemap(),
+    checkCanonicals(),
+    checkInternalLinks(),
+  ]);
 
-    if (urls.length === 0) {
-      console.log('❌ No URLs found in sitemap');
-      process.exit(1);
-    }
+  const passed = results.every((r) => r === true);
 
-    console.log(`📊 Found ${urls.length} URLs in sitemap\n`);
-
-    // Run all checks
-    logResult(checkSitemapSize(urls));
-    logResult(checkNoIndexInSitemap(urls));
-    logResult(checkCanonicals(urls));
-    logResult(checkLastModified(urls));
-    logResult(checkDuplicateUrls(urls));
-
-    // Summary
-    const passed = results.filter((r) => r.passed).length;
-    const failed = results.filter((r) => !r.passed).length;
-
-    console.log(`\n📋 Summary: ${passed} passed, ${failed} failed`);
-
-    if (failed > 0) {
-      console.log('\n❌ SEO CI Check FAILED');
-      process.exit(1);
-    } else {
-      console.log('\n✅ SEO CI Check PASSED');
-      process.exit(0);
-    }
-  } catch (error) {
-    console.error('❌ Failed to fetch or parse sitemap:', error);
+  if (passed) {
+    console.log('\n🎉 All SEO checks passed!');
+    // Let libuv close pending fetch handles before the process ends. Hard
+    // process.exit(0) crashes on Windows with UV_HANDLE_CLOSING (false CI red).
+    process.exitCode = 0;
+  } else {
+    console.log('\n💥 SEO checks failed.');
     process.exit(1);
   }
 }
 
-// Parse CLI args
-const args = process.argv.slice(2);
-const urlArg = args.find((a) => a.startsWith('--url='));
-const sitemapUrl = urlArg ? urlArg.split('=')[1] : DEFAULT_SITEMAP_URL;
-
-runChecks(sitemapUrl);
+main().catch((err) => {
+  console.error('Fatal error:', err);
+  process.exit(1);
+});

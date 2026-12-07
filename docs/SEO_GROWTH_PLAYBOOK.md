@@ -1,9 +1,14 @@
-# BaliWild — SEO & Growth Measurement Playbook
+# BaliWild — SEO & Growth Playbook
 
 > **Version:** 1.0.0
-> **Status:** ACTIVE — Production IDs configured
-> **Last Updated:** November 2026
-> **Owner:** Senior SEO/Growth Agent
+> **Status:** Active. This is the operating manual for the SEO/Growth function.
+> **Audience:** the SEO/Growth agent, developers and the owner.
+> **Guardrails:** `AGENTS.md` §9, `docs/PRODUCT_TITLE_CONSTITUTION.md`,
+> `docs/SEO_STRATEGY.md`, `docs/SEO_TAXONOMY.md`.
+
+This playbook turns growth from a list of opinions into a repeatable loop. Every
+decision must be traceable to a number, a document or a real customer question.
+Nothing here permits invented traffic, rankings, reviews or urgency.
 
 ---
 
@@ -19,133 +24,104 @@
 
 ---
 
-## 2. Architecture Overview
+## 2. The four-layer loop
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                      BALIWILD ANALYTICS FLOW                    │
-├─────────────────────────────────────────────────────────────────┤
-│                                                                 │
-│  src/lib/analytics.ts                                           │
-│       │                                                         │
-│       ▼ (consent-gated)                                         │
-│  window.dataLayer.push({ event, ...payload })                   │
-│       │                                                         │
-│       ▼                                                         │
-│  window.dispatchEvent('baliwild:analytics')                     │
-│       │                                                         │
-│       ▼                                                         │
-│  ┌─────────────────────────────────────────────────────────┐   │
-│  │           AnalyticsLoader (client component)             │   │
-│  │  1. Waits for "Accept all" consent (CookieConsent)       │   │
-│  │  2. Loads GTM script (if NEXT_PUBLIC_GTM_ID)             │   │
-│  │     OR gtag.js (if only NEXT_PUBLIC_GA_MEASUREMENT_ID)   │   │
-│  │  3. Listens for 'baliwild:analytics' → forwards to GTM/GA│   │
-│  └─────────────────────────────────────────────────────────┘   │
-│       │                                                         │
-│       ▼                                                         │
-│  ┌──────────────────┐       ┌──────────────────┐               │
-│  │  GTM Container   │──────▶│  GA4 Property    │               │
-│  │  GTM-KG7PHCKV    │       │  G-Y2BFH5BNEX    │               │
-│  │  (dataLayer)     │       │  (events)        │               │
-│  └──────────────────┘       └──────────────────┘               │
-│                                                                 │
-└─────────────────────────────────────────────────────────────────┘
+SENSE  →  DECIDE  →  ACT  →  VERIFY
+  ↑                              │
+  └──────── feedback ────────────┘
 ```
+
+The loop runs weekly. One layer never skips the next: a change without a
+verification window is not "done", it is just deployed.
+
+### 2.1 SENSE — collect evidence
+
+| Source | What it answers | Cadence |
+| --- | --- | --- |
+| Google Search Console | impressions, clicks, CTR, average position, queries, pages | weekly, 28-day window |
+| GA4 | organic sessions, engagement, conversion by landing page | weekly |
+| `npm run seo:check` | sitemap/noindex/canonical/internal-link integrity | every commit + weekly |
+| Crawl of the running app | orphan pages, broken links, duplicate titles | weekly |
+| Database (`growthMetrics.ts`) | catalogue size, published articles, approved reviews, paid bookings | weekly |
+| Customer questions (WhatsApp, email, reviews) | real demand and objections to answer | continuous |
+
+Rules:
+
+- Never estimate a number that a source can provide. If GSC/GA4 is not
+  connected, mark the metric `unknown` and prioritise connecting it — do not
+  fill the gap with a guess.
+- Record the query, page, country and device for every opportunity.
+- Store raw pulls under `data/gsc/` (git-ignored) and only commit aggregates.
+
+### 2.2 DECIDE — score and order the backlog
+
+Every candidate gets a **Page Priority** score from 0–100:
+
+```
+PagePriority = 100 × (
+    0.30 × Demand          // normalised impressions, 28 days
+  + 0.25 × CTRGap          // expected CTR at current position − actual CTR
+  + 0.20 × BusinessValue   // booking value of the intent behind the query
+  + 0.15 × FreshnessRisk   // decay score / 100 (see §4)
+  + 0.10 × InternalAuthority // internal links pointing at the page
+)
+```
+
+Sub-scores are normalised to `0–1` before weighting:
+
+- **Demand** — `min(1, impressions28d / p95(impressions28d))`.
+- **CTRGap** — `max(0, expectedCTR(position) − actualCTR)`, where
+  `expectedCTR` uses the site's own 90-day curve, not an industry blog post.
+- **BusinessValue** — `1.0` core category/booking intent, `0.7` commercial
+  investigation, `0.4` informational, `0.2` navigational/brand.
+- **FreshnessRisk** — the decay score from §4 divided by 100.
+- **InternalAuthority** — `min(1, inboundInternalLinks / 10)`.
+
+Tie-breakers, in order: revenue potential → effort → risk.
+
+**Effort tiers** (used to pick the smallest change that moves the metric):
+
+| Tier | Change | Typical time |
+| --- | --- | --- |
+| S | title, meta description, H1, internal links | < 1 hour |
+| M | refresh body copy, add FAQ/schema, fix cannibalisation | < 1 day |
+| L | new programmatic page or new article | 1–3 days |
+| XL | new template, integration or taxonomy change | > 3 days |
+
+The backlog is ordered by `PagePriority / EffortWeight` where
+`EffortWeight` is `1, 2, 3, 5` for `S, M, L, XL`.
+
+### 2.3 ACT — the four allowed moves
+
+1. **Fix** — technical leak: broken link, wrong canonical, noindex in sitemap,
+   empty category query, missing `lastmod`.
+2. **Refresh** — update facts, prices, policies, internal links and examples on
+   an existing URL. Prefer refresh over a new URL when the intent is unchanged.
+3. **Link** — add contextual internal links from high-authority pages to the
+   page that should rank. Every new page needs at least two inbound links
+   before it is considered published.
+4. **Expand** — create a new page only when the quality gate passes (§5).
+
+Never do two unrelated moves in one commit. Every move states the metric it is
+expected to change and the date it will be checked.
+
+### 2.4 VERIFY — prove or revert
+
+- Check at **14, 28 and 56 days** after the change.
+- A change is **kept** when the target metric improves or holds while the
+  secondary metric (CTR, conversion) does not regress.
+- A change is **reverted or rewritten** when the target metric falls for two
+  consecutive checks with no confounder (seasonality, outage, algorithm update).
+- Log the result in the growth log with the commit SHA and the raw numbers.
 
 ---
 
-## 3. Environment Configuration
-
-### 3.1 Required Variables (`.env.example` lines 69-82)
-
-```bash
-# Growth measurement (consent-gated — loads only after "Accept all")
-# [PUBLIC] Google Tag Manager container ID, e.g. GTM-XXXXXXX.
-# When set, BaliWild events in window.dataLayer are consumed by GTM.
-# Put the GA4 tag inside GTM.
-NEXT_PUBLIC_GTM_ID="GTM-KG7PHCKV"
-
-# [PUBLIC] GA4 measurement ID, e.g. G-XXXXXXXXXX.
-# Used only when GTM is NOT set.
-# gtag.js is loaded and baliwild:analytics events are forwarded to GA4 as events.
-# Set exactly ONE of NEXT_PUBLIC_GTM_ID or NEXT_PUBLIC_GA_MEASUREMENT_ID.
-NEXT_PUBLIC_GA_MEASUREMENT_ID="G-Y2BFH5BNEX"
-
-# [SERVER] Analytics ID exposed through tenant/brand config JSON (getBrandConfig).
-# This is metadata only; the actual tag is controlled by the public vars above.
-GA_MEASUREMENT_ID="G-Y2BFH5BNEX"
-```
-
-### 3.2 Vercel Deployment (Production)
-
-Set in **Vercel Dashboard → Settings → Environment Variables**:
-
-| Name | Value | Environment |
-|------|-------|-------------|
-| `NEXT_PUBLIC_GTM_ID` | `GTM-KG7PHCKV` | Production, Preview, Development |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | `G-Y2BFH5BNEX` | Production, Preview, Development |
-| `GA_MEASUREMENT_ID` | `G-Y2BFH5BNEX` | Production, Preview, Development |
-
-> **Note:** `NEXT_PUBLIC_` prefix is required for browser access. `GA_MEASUREMENT_ID` (no prefix) is server-only metadata.
-
----
-
-## 4. Consent-Gated Loading
-
-### 4.1 Cookie Consent Integration
-
-`src/components/CookieConsent.tsx` manages three consent levels:
-- **essential** — Always allowed (session, security)
-- **analytics** — GA4/GTM measurement (requires "Accept all")
-- **marketing** — Future: Meta Pixel, TikTok, etc.
-
-### 4.2 AnalyticsLoader Behavior (`src/components/analytics/AnalyticsLoader.tsx`)
-
-```typescript
-// Only loads scripts AFTER "Accept all" consent
-const { gtmId, gaId } = getAnalyticsConfig();
-const [consented, setConsented] = useState(false);
-
-// 1. Listen for consent change
-useEffect(() => {
-  const sync = () => setConsented(getStoredConsent() === 'all');
-  sync();
-  window.addEventListener(CONSENT_EVENT, sync);
-  return () => window.removeEventListener(CONSENT_EVENT, sync);
-}, []);
-
-// 2. Forward baliwild:analytics → GTM/gtag
-useEffect(() => {
-  if (!consented || !gaId) return;
-  const forward = (event) => {
-    const gtag = (window as GtagWindow).gtag;
-    if (typeof gtag !== 'function') return;
-    const { event: name, ...payload } = detail;
-    gtag('event', name, payload);
-  };
-  window.addEventListener('baliwild:analytics', forward);
-  return () => window.removeEventListener('baliwild:analytics', forward);
-}, [consented, gaId]);
-
-// 3. Render scripts
-if (!consented || (!gtmId && !gaId)) return null;
-```
-
-### 4.3 No Duplicate `gtag` Scripts
-
-The code guarantees **exactly one destination**:
-- If `NEXT_PUBLIC_GTM_ID` is set → **GTM only** (GA4 tag lives inside GTM)
-- If only `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set → **gtag.js direct**
-- Never both simultaneously (enforced in `getAnalyticsConfig()`)
-
----
-
-## 5. Event Taxonomy (Canonical)
+## 3. Event Taxonomy (Canonical)
 
 All events pushed via `track(event, payload)` from `src/lib/analytics.ts`:
 
-### 5.1 Booking Funnel
+### 3.1 Booking Funnel
 | Event | Trigger | Key Payload |
 |-------|---------|-------------|
 | `booking_started` | User clicks "Show dates" | `variantId`, `ventureId`, `category` |
@@ -160,28 +136,28 @@ All events pushed via `track(event, payload)` from `src/lib/analytics.ts`:
 | `payment_completed` | Midtrans webhook SETTLEMENT | `bookingId`, `orderId`, `grossAmount` |
 | `payment_failed` | Midtrans webhook FAILED/EXPIRED | `bookingId`, `reason` |
 
-### 5.2 SEO / Content
+### 3.2 SEO / Content
 | Event | Trigger | Key Payload |
 |-------|---------|-------------|
 | `article_viewed` | Blog article loaded | `articleId`, `slug`, `category` |
 | `article_shared` | Share button clicked | `articleId`, `platform` (wa, telegram, copy) |
 | `internal_link_clicked` | Product link in article | `fromArticleId`, `toVentureId`, `anchorText` |
 
-### 5.3 Search / Discovery
+### 3.3 Search / Discovery
 | Event | Trigger | Key Payload |
 |-------|---------|-------------|
 | `search_performed` | Search submitted | `query`, `filters`, `resultsCount` |
 | `filter_applied` | Facet changed | `facet`, `value`, `resultsCount` |
 | `product_card_clicked` | Card → PDP | `ventureId`, `position`, `source` (explore, home, search) |
 
-### 5.4 AI Agent
+### 3.4 AI Agent
 | Event | Trigger | Key Payload |
 |-------|---------|-------------|
 | `agent_message_received` | User message | `channel`, `intent`, `language` |
 | `agent_tool_called` | Tool executed | `tool`, `success`, `latencyMs` |
 | `agent_handoff_requested` | Escalation triggered | `reason`, `summary`, `urgency` |
 
-### 5.5 Reviews
+### 3.5 Reviews
 | Event | Trigger | Key Payload |
 |-------|---------|-------------|
 | `review_submitted` | Guest submits | `ventureId`, `rating`, `source`, `hasPhotos` |
@@ -190,77 +166,116 @@ All events pushed via `track(event, payload)` from `src/lib/analytics.ts`:
 
 ---
 
-## 6. GTM Container Setup (GTM-KG7PHCKV)
+## 4. Content decay and refresh rules
 
-### 6.1 Required Tags
-| Tag Name | Type | Trigger | Notes |
-|----------|------|---------|-------|
-| GA4 Configuration | Google Tag | All Pages | Measurement ID: `G-Y2BFH5BNEX`, send_page_view: false |
-| GA4 Event - booking_started | GA4 Event | Custom Event: `booking_started` | Map all payload fields to GA4 parameters |
-| GA4 Event - checkout_started | GA4 Event | Custom Event: `checkout_started` | Include `value` (totalPriceIdr/100), `currency` (IDR) |
-| GA4 Event - payment_completed | GA4 Event | Custom Event: `payment_completed` | Ecommerce: purchase event with items array |
-| GA4 Event - article_viewed | GA4 Event | Custom Event: `article_viewed` | Content group: "blog" |
+### 4.1 Decay score
 
-### 6.2 Data Layer Variables (Create in GTM)
-| Variable Name | Data Layer Key | Type |
-|---------------|----------------|------|
-| `dlv_event` | `event` | Data Layer Variable |
-| `dlv_variantId` | `variantId` | Data Layer Variable |
-| `dlv_ventureId` | `ventureId` | Data Layer Variable |
-| `dlv_totalPriceIdr` | `totalPrice` | Data Layer Variable |
-| `dlv_bookingId` | `bookingId` | Data Layer Variable |
-| `dlv_category` | `category` | Data Layer Variable |
-| `dlv_fulfillmentMode` | `fulfillmentMode` | Data Layer Variable |
+```
+DecayScore = 100 × min(1,
+    0.40 × (daysSinceUpdate / refreshInterval)
+  + 0.30 × max(0, −trafficTrend28d)      // 0.20 drop = 0.20
+  + 0.20 × max(0, −positionDelta / 5)    // 5-place drop = 0.20
+  + 0.10 × brokenLinkRatio
+)
+```
 
-### 6.3 Triggers
-| Trigger Name | Type | Condition |
-|--------------|------|-----------|
-| `tr_booking_started` | Custom Event | Event name equals `booking_started` |
-| `tr_checkout_started` | Custom Event | Event name equals `checkout_started` |
-| `tr_payment_completed` | Custom Event | Event name equals `payment_completed` |
+`trafficTrend28d` is the fractional change in clicks versus the previous 28
+days (e.g. `-0.18`). `brokenLinkRatio` is broken internal links divided by total
+internal links on the page.
 
----
+### 4.2 Refresh intervals
 
-## 7. Verification Checklist (Sprint 0 / Sprint 1)
+| Content type | Interval | Owner |
+| --- | --- | --- |
+| Product page (`/experiences/[id]/[slug]`) | 90 days | catalogue |
+| Category hub (`/activities/[category]`) | 60 days | growth |
+| Destination guide (`/adventures/[slug]`) | 90 days | growth |
+| Evergreen blog article | 180 days | content |
+| Time-sensitive article | 30 days | content |
+| Legal/policy pages | 180 days or on policy change | owner |
 
-### 7.1 Local Development
-- [ ] Copy `.env.example` → `.env` and set:
-  ```bash
-  NEXT_PUBLIC_GTM_ID=GTM-KG7PHCKV
-  NEXT_PUBLIC_GA_MEASUREMENT_ID=G-Y2BFH5BNEX
-  ```
-- [ ] Run `npm run dev`
-- [ ] Open `http://localhost:3000`
-- [ ] Accept all cookies (CookieConsent banner)
-- [ ] Open DevTools → Console → Verify no duplicate GTM/gtag scripts
-- [ ] DevTools → Network → Filter "googletagmanager" → Confirm only **one** request
-- [ ] DevTools → Console → `dataLayer` → Verify events appear after interactions
+### 4.3 Mandatory refresh triggers
 
-### 7.2 Production Deployment
-- [ ] Vercel environment variables set (see §3.2)
-- [ ] Deploy to production
-- [ ] Visit `https://baliwild.com`
-- [ ] Accept all cookies
-- [ ] GA4 DebugView: `https://analytics.google.com/analytics/web/#/p[PROPERTY_ID]/debugview`
-- [ ] GTM Preview Mode: Verify tags fire on events
-- [ ] Search Console: Submit updated sitemap.xml
+Refresh immediately, regardless of the interval, when any of these is true:
 
-### 7.3 Code Verification
-- [ ] `src/lib/analyticsConfig.ts` → GTM priority logic confirmed
-- [ ] `src/components/analytics/AnalyticsLoader.tsx` → Consent-gated, no duplicates
-- [ ] `src/lib/analytics.ts` → Consent check before `dataLayer.push`
-- [ ] `src/app/layout.tsx` → `AnalyticsLoader` before `AnalyticsPageView`
+- clicks or impressions fall more than **20%** month over month;
+- average position falls more than **3 places** on the primary query;
+- CTR falls more than **15%** at a stable position;
+- price, refund policy, age rule, insurance or legal entity changes;
+- a new product makes an existing guide incomplete;
+- the page loses an inbound link or gains a broken outbound link;
+- two URLs compete for the same query (cannibalisation);
+- the quality gate would now fail (fewer than 2 products, no approved review).
+
+### 4.4 Refresh checklist
+
+1. Re-read the source document; never re-invent a fact.
+2. Update prices, availability, age rules, refund and transport facts.
+3. Add the missing internal links (product → guide → hub).
+4. Re-run `npm run seo:check` and the quality gate.
+5. Update `lastModified` in the sitemap via the data, not by hand.
+6. Record the change and the expected metric movement.
 
 ---
 
-## 8. Common Issues & Fixes
+## 5. Quality gates (hard stops)
 
-| Issue | Cause | Fix |
-|-------|-------|-----|
-| Double page views | Both GTM and gtag.js loaded | Ensure only ONE of `NEXT_PUBLIC_GTM_ID` or `NEXT_PUBLIC_GA_MEASUREMENT_ID` is set |
-| Events not in GA4 | Consent not "all" | Verify CookieConsent sets `analytics: true` on "Accept all" |
-| `gtag is not a function` | GTM loads async, event fires early | AnalyticsLoader waits for consent + GTM script load before attaching listener |
-| Missing `bookingId` in purchase | Event fires before booking created | `payment_completed` event fired from webhook handler AFTER booking row exists |
+A page may be indexed only when all of these are true:
+
+- **Taxonomy:** one of the 9 adventure mega categories, no hotels/flights/
+  transport/restaurants.
+- **Title:** passes `src/lib/titleValidator.ts` (45–60 chars, keyword in the
+  first 25, Title Case, no forbidden words, no emoji, no brand name).
+- **Substance:** at least **2 real products** and **1 approved review** for a
+  destination guide; no invented copy.
+- **Canonical:** exactly one absolute canonical, matching the served URL.
+- **Indexability:** not `noindex`; present in `/sitemap.xml`; at least two
+  internal links pointing to it.
+- **Internal links:** zero broken internal links; product links use
+  `/experiences/[id]/[slug]`.
+
+Failing any gate means the page stays out of the index and out of the sitemap.
+
+---
+
+## 6. Weekly operating cadence
+
+| Day | Layer | Output |
+| --- | --- | --- |
+| Monday | SENSE | fresh GSC/GA4 pull, crawl, `seo:check` |
+| Tuesday | DECIDE | updated scored backlog, top 5 chosen |
+| Wed–Thu | ACT | ship the top 5 as atomic commits |
+| Friday | VERIFY | check changes from 14/28/56 days ago, log results |
+| Friday | REVIEW | one paragraph: what moved, what did not, next bet |
+
+If a week has no data (integration down), the default action is technical
+hygiene: fix links, canonicals and sitemap coverage. Never invent demand.
+
+---
+
+## 7. Roles and boundaries
+
+- **Growth agent:** sense, score, propose, implement approved technical fixes,
+  write the log. It does **not** publish new claims or change prices.
+- **Owner:** approves new claims, legal/insurance statements, new categories and
+  any change to the refund/age rules.
+- **Developer:** reviews schema, migrations and anything touching bookings.
+
+The agent must stop and ask when a task would require a new factual claim, a new
+dependency, a schema change or a policy change.
+
+---
+
+## 8. Definition of done for a growth task
+
+- [ ] The move maps to a scored backlog item and a target metric.
+- [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run seo:check`
+      pass.
+- [ ] New behaviour has a regression test.
+- [ ] Internal links are added in both directions where relevant.
+- [ ] Sitemap and canonical are correct; no noindex URL is listed.
+- [ ] The verification date is recorded.
+- [ ] Committed and pushed as one atomic conventional commit.
 
 ---
 
@@ -286,7 +301,4 @@ All events pushed via `track(event, payload)` from `src/lib/analytics.ts`:
 |------|--------|--------|
 | 2026-11-27 | Initial playbook with production IDs (GTM-KG7PHCKV, G-Y2BFH5BNEX) | Senior SEO/Growth Agent |
 | 2026-11-27 | Verified consent-gated loading, no duplicate scripts | Senior SEO/Growth Agent |
-
----
-
-**Next Review:** After production deployment verification (GA4 DebugView + GTM Preview)
+| 2026-12-07 | Merged four-layer growth loop playbook with measurement playbook | Senior SEO/Growth Agent |

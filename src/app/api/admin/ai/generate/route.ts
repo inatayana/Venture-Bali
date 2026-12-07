@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { generateText, isGeminiConfigured } from '@/lib/gemini';
-import { requireAdminRole } from '@/lib/adminGuard';
+import { guardAdminRoute } from '@/lib/adminGuard';
 
 const generateSchema = z.object({
   type: z.enum(['hook', 'shortDescription']),
@@ -11,12 +11,8 @@ const generateSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  try {
-    await requireAdminRole('EDITOR');
-  } catch (e) {
-    const res = e as NextResponse;
-    return res;
-  }
+  const guard = await guardAdminRoute('EDITOR');
+  if (!guard.ok) return guard.response;
 
   try {
     const body = await request.json();

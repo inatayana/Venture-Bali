@@ -7,7 +7,8 @@ import {
   saveArticle,
 } from '@/lib/aiContent';
 import { prisma } from '@/lib/prisma';
-import { requireAdminRole } from '@/lib/adminGuard';
+import { guardAdminRoute } from '@/lib/adminGuard';
+import { clientIp, rateLimit } from '@/lib/rateLimit.distributed';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,35 +22,47 @@ const generateSchema = z.object({
   publish: z.boolean().default(false),
 });
 
-export async function GET() {
-  try {
-    await requireAdminRole('EDITOR');
-  } catch (e) {
-    const res = e as NextResponse;
-    return res;
-  }
+export async function GET(request: Request) {
+  const guard = await guardAdminRoute('EDITOR');
+  if (!guard.ok) return guard.response;
+
+  const { searchParams } = new URL(request.url);
+  const page = Math.max(1, Number(searchParams.get('page') ?? '1') || 1);
+  const pageSize = Math.min(100, Math.max(1, Number(searchParams.get('limit') ?? '50') || 50));
+  const skip = (page - 1) * pageSize;
 
   try {
-    const articles = await prisma.article.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 50,
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        keywords: true,
-        tags: true,
-        publishedAt: true,
-        aiGenerated: true,
-        createdAt: true,
-      },
-    });
+    const [articles, total] = await Promise.all([
+      prisma.article.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: pageSize,
+        skip,
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          keywords: true,
+          tags: true,
+          publishedAt: true,
+          aiGenerated: true,
+          createdAt: true,
+        },
+      }),
+      prisma.article.count(),
+    ]);
 
     const ventures = await getLinkableVentures();
 
     return NextResponse.json({
       success: true,
-      data: { articles, ventures },
+      data: {
+        articles,
+        ventures,
+        page,
+        pageSize,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / pageSize)),
+      },
       error: null,
     });
   } catch (error) {
@@ -62,11 +75,23 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
-  try {
-    await requireAdminRole('EDITOR');
-  } catch (e) {
-    const res = e as NextResponse;
-    return res;
+  const guard = await guardAdminRoute('EDITOR');
+  if (!guard.ok) return guard.response;
+
+  // Gemini free tier is limited (~20 requests/day). Protect the endpoint so a
+  // single operator cannot silently exhaust the shared quota.
+  const limit = await rateLimit(`admin-content:${clientIp(request)}`, 20, 60 * 60_000);
+  if (!limit.allowed) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: {
+          code: 'RATE_LIMITED',
+          message: 'Too many article generations. Try again shortly.',
+        },
+      },
+      { status: 429, headers: { 'Retry-After': String(limit.retryAfterSeconds) } }
+    );
   }
 
   let body: unknown;
@@ -98,46 +123,54 @@ export async function POST(request: Request) {
 
   const articleRequest = parsed.data;
 
-  const { article, rejection } = await generateArticle(articleRequest);
+  try {
+    const { article, rejection } = await generateArticle(articleRequest);
 
-  if (!article) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: { code: 'GENERATION_FAILED', message: rejection ?? 'The article could not be generated' },
+    if (!article) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: { code: 'GENERATION_FAILED', message: rejection ?? 'The article could not be generated' },
+        },
+        { status: 422 }
+      );
+    }
+
+    // Link to the catalogue automatically.
+    const ventures = await getLinkableVentures();
+    const content = addInternalLinks(article.content, ventures);
+
+    const target = articleRequest.ventureSlug
+      ? await prisma.venture.findUnique({
+          where: { slug: articleRequest.ventureSlug },
+          select: { id: true },
+        })
+      : null;
+
+    const saved = await saveArticle(
+      { ...article, content },
+      { publish: articleRequest.publish, ventureId: target?.id, language: articleRequest.language }
+    );
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        id: saved.id,
+        slug: saved.slug,
+        title: article.title,
+        metaDescription: article.metaDescription,
+        keywords: article.keywords,
+        tags: article.tags,
+        published: articleRequest.publish,
+        contentLength: content.length,
       },
-      { status: 422 }
+      error: null,
+    });
+  } catch (error) {
+    console.error('Article generation failed:', error);
+    return NextResponse.json(
+      { success: false, error: { code: 'GENERATION_FAILED', message: 'The article could not be generated' } },
+      { status: 500 }
     );
   }
-
-  // Link to the catalogue automatically.
-  const ventures = await getLinkableVentures();
-  const content = addInternalLinks(article.content, ventures);
-
-  const target = articleRequest.ventureSlug
-    ? await prisma.venture.findUnique({
-        where: { slug: articleRequest.ventureSlug },
-        select: { id: true },
-      })
-    : null;
-
-  const saved = await saveArticle(
-    { ...article, content },
-    { publish: articleRequest.publish, ventureId: target?.id }
-  );
-
-  return NextResponse.json({
-    success: true,
-    data: {
-      id: saved.id,
-      slug: saved.slug,
-      title: article.title,
-      metaDescription: article.metaDescription,
-      keywords: article.keywords,
-      tags: article.tags,
-      published: articleRequest.publish,
-      contentLength: content.length,
-    },
-    error: null,
-  });
 }

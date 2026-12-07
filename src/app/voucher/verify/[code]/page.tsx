@@ -4,10 +4,11 @@ import { cookies } from 'next/headers';
 import { prisma } from '@/lib/prisma';
 import { CheckCircle, AlertCircle, Clock, Users, MapPin, ShieldCheck } from 'lucide-react';
 import { ADMIN_SESSION_COOKIE, hasRole, verifySessionToken } from '@/lib/adminSession';
+import { formatDateTime } from '@/lib/i18n';
 import { CheckInButton } from './CheckInButton';
 
 interface VerifyPageProps {
-  params: { code: string };
+  params: Promise<{ code: string }>;
 }
 
 export const metadata: Metadata = {
@@ -22,8 +23,10 @@ export const metadata: Metadata = {
  */
 export default async function VoucherVerifyPage({ params }: VerifyPageProps) {
   const { code } = await params;
-  const session = await verifySessionToken(cookies().get(ADMIN_SESSION_COOKIE)?.value);
+  const cookieStore = await cookies();
+  const session = await verifySessionToken(cookieStore.get(ADMIN_SESSION_COOKIE)?.value);
   const isAdmin = Boolean(session && hasRole(session, 'ADMIN'));
+  const locale = cookieStore.get('baliwild-locale')?.value === 'id' ? 'id' : 'en';
 
   const booking = await prisma.booking.findUnique({
     where: { bookingCode: decodeURIComponent(code) },
@@ -41,7 +44,7 @@ export default async function VoucherVerifyPage({ params }: VerifyPageProps) {
     ? {
         tone: 'amber' as const,
         title: 'Voucher already redeemed',
-        message: `Redeemed ${voucher?.redeemedAt?.toLocaleString('id-ID') ?? ''}`.trim(),
+        message: `Redeemed ${voucher?.redeemedAt ? formatDateTime(voucher.redeemedAt, locale) : ''}`.trim(),
         icon: Clock,
       }
     : isValid

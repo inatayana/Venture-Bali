@@ -5,15 +5,14 @@ import {
   Check,
   Compass,
   HeartHandshake,
-  Leaf,
   MapPin,
   MessageCircle,
-  ShieldCheck,
-  Users,
   X,
 } from 'lucide-react';
 import { BRAND_EMAIL_SUPPORT } from '@/lib/brand';
 import { GlobalDesktopHeader } from '@/components/layout/GlobalDesktopHeader';
+import { DesktopBreadcrumb } from '@/components/layout/DesktopBreadcrumb';
+import { LocalImpactPillars } from '@/components/features/LocalImpactPillars';
 
 export const metadata: Metadata = {
   title: 'Our Local Story & Impact | BaliWild',
@@ -26,24 +25,6 @@ export const metadata: Metadata = {
     type: 'website',
   },
 };
-
-const PILLARS = [
-  {
-    icon: Users,
-    title: 'Direct Local Livelihoods',
-    body: 'River guides, ATV instructors and Balinese drivers are paid fairly and with dignity under direct contracts with BaliWild — without commission cuts to foreign intermediaries.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Safety-First Local Standards',
-    body: 'We invest continuously in international-standard safety gear — helmets, life jackets, a well-maintained fleet and participant insurance — backed by a Digital Waiver before every activity. Guest safety is the honour of a Balinese host.',
-  },
-  {
-    icon: Leaf,
-    title: 'Preserving Bali’s Nature & Cultural Heritage',
-    body: 'Guided by Tri Hita Karana, we keep the Pakerisan and Ayung river corridors clean, protect village trails, and respect the traditions of the local banjar communities we work with.',
-  },
-] as const;
 
 const COMPARISONS = [
   {
@@ -68,6 +49,7 @@ export default function AboutPage() {
     <>
       <GlobalDesktopHeader />
       <main className="min-h-screen bg-neutral-50 text-foreground dark:bg-neutral-950">
+        <DesktopBreadcrumb label="About" />
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-brand-ink text-white dark:bg-neutral-900">
         <div
@@ -89,8 +71,8 @@ export default function AboutPage() {
             </h1>
 
             <p className="mt-5 max-w-3xl text-sm leading-relaxed text-white/80 sm:text-base">
-              Saat Anda memesan langsung di <strong className="text-white">BaliWild (baliwild.com)</strong>, Anda menghilangkan potongan komisi perantara OTA asing —{' '}
-              <strong className="text-brand">GetYourGuide &amp; Klook 30%, Viator 25%, Airbnb Experiences 20%</strong>. Nilai perjalanan Anda langsung sampai ke operator dan tim lokal di Bali, bukan keluar dari pulau ini.
+              Saat Anda memesan langsung di <strong className="text-white">BaliWild (baliwild.com)</strong>, Anda bertransaksi langsung dengan{' '}
+              <strong className="text-white">PT Natayana Bali Tours</strong> — operator berlisensi yang berbasis di Ubud. Tim lokal kami menangani keselamatan, logistik, dan kualitas lapangan dari awal hingga akhir, sehingga nilai perjalanan Anda dikelola di Bali.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-white/70">
@@ -98,7 +80,7 @@ export default function AboutPage() {
                 <MapPin className="h-3.5 w-3.5 text-brand" aria-hidden="true" /> Ubud, Gianyar · Bali
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <HeartHandshake className="h-3.5 w-3.5 text-brand" aria-hidden="true" /> Direct operator, no foreign OTA commission
+                <HeartHandshake className="h-3.5 w-3.5 text-brand" aria-hidden="true" /> 100% Bali-owned · Licensed &amp; insured locally
               </span>
             </div>
           </div>
@@ -116,19 +98,8 @@ export default function AboutPage() {
           </h2>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-3">
-          {PILLARS.map(({ icon: Icon, title, body }) => (
-            <article
-              key={title}
-              className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-neutral-900"
-            >
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand/20 text-brand-ink dark:text-brand">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 font-heading text-lg font-bold">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{body}</p>
-            </article>
-          ))}
+        <div className="mt-8">
+          <LocalImpactPillars />
         </div>
       </section>
 

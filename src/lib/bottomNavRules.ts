@@ -17,10 +17,8 @@ export interface BottomNavRouteRule {
  * Bottom nav is replaced by contextual sticky CTA or flow-specific controls.
  */
 export const HIDDEN_ROUTES: BottomNavRouteRule[] = [
-  // Activity Detail & Review
-  { pattern: /^\/experiences\/[^/]+\/[^/]+$/, type: 'HIDDEN', description: 'Activity Detail (PDP)' },
-  { pattern: /^\/experiences\/[^/]+\/[^/]+\/review/, type: 'HIDDEN', description: 'Review Flow' },
-
+  // Product detail (PDP) and its review flow are browsing surfaces: the mobile
+  // bottom navigation stays visible there — it is the primary mobile navigation.
   // Transactional
   { pattern: /^\/checkout\//, type: 'HIDDEN', description: 'Checkout Flow' },
   { pattern: /^\/booking\//, type: 'HIDDEN', description: 'Booking Legacy' },
@@ -28,13 +26,16 @@ export const HIDDEN_ROUTES: BottomNavRouteRule[] = [
 
   // Auth & Admin
   { pattern: /^\/admin\//, type: 'HIDDEN', description: 'Admin Area' },
-  { pattern: /^\/login/, type: 'HIDDEN', description: 'Login Pages' },
   { pattern: /^\/register/, type: 'HIDDEN', description: 'Register Pages' },
   { pattern: /^\/forgot-password/, type: 'HIDDEN', description: 'Password Reset' },
 
   // Voucher & Waiver
   { pattern: /^\/voucher\//, type: 'HIDDEN', description: 'Voucher Verification' },
   { pattern: /^\/waiver/, type: 'HIDDEN', description: 'Waiver Signing' },
+
+  // Marketing landing with its own sticky conversion bar (z-50). The global
+  // bottom nav (z-45) would otherwise cover the WhatsApp + Explore actions.
+  { pattern: /^\/why-book-direct\/?$/, type: 'HIDDEN', description: 'Why Book Direct Landing' },
 ];
 
 /**
