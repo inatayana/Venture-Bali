@@ -36,7 +36,10 @@ async function getExperience(id: string, slug: string): Promise<VentureItem | nu
 
   try {
     const venture = await prisma.venture.findFirst({
-      where: { OR: [{ id }, { slug }] },
+      where: {
+        OR: [{ id }, { slug }],
+        isAvailable: true, // Only show available products on public pages
+      },
       include: ventureWithRelations(),
     });
     return venture ? toVentureItem(venture) : null;

@@ -6,17 +6,17 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { VentureCard } from '@/components/ui/VentureCard';
 import type { VentureItem } from '@/types/venture';
 
-const PAGE_SIZE = 5;
+const PAGE_SIZE = 3;
 
 interface RelatedAdventuresSliderProps {
   items: VentureItem[];
 }
 
 /**
- * Mobile: one-row horizontal scroll-snap rail with a peek of the next card.
- * Desktop: 5 visible cards per slide, 2 slides, driven by arrow buttons or
- * Left/Right keys. The outer wrapper clips overflow so the page never scrolls
- * horizontally.
+ * Mobile: one-row horizontal scroll-snap rail with a peek of the next card (~80% width).
+ * Desktop: 3 visible cards per slide (grid-cols-3), 2 slides for 6 items, driven by
+ * arrow buttons or Left/Right keys. The outer wrapper clips overflow so the page
+ * never scrolls horizontally.
  */
 export function RelatedAdventuresSlider({ items }: RelatedAdventuresSliderProps) {
   const [slide, setSlide] = useState(0);
@@ -63,7 +63,7 @@ export function RelatedAdventuresSlider({ items }: RelatedAdventuresSliderProps)
             ))}
           </div>
 
-          {/* Desktop: 3 cards per slide, 2 slides, keyboard + button controls. */}
+          {/* Desktop: 3 cards per slide (grid-cols-3), 2 slides for 6 items, keyboard + button controls. */}
           <div className="mx-auto hidden max-w-7xl md:block">
             <div className="mt-3 flex items-center justify-end gap-2">
               <button
@@ -98,7 +98,7 @@ export function RelatedAdventuresSlider({ items }: RelatedAdventuresSliderProps)
               tabIndex={0}
               onKeyDown={handleKeyDown}
               data-testid="related-desktop-grid"
-              className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5"
+              className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3"
             >
               {visibleItems.map((item, index) => (
                 <VentureCard

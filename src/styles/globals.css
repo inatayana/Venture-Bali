@@ -561,63 +561,73 @@ html.dark .ring-white {
 
 /* ---------------------------------------------------------------------------
  * OPERATOR PANEL IDENTITY
- * Scoped to the admin shell: indigo + slate instead of the guest-facing yellow.
+ * Uses the same BaliWild brand (yellow/gold) as the public site for consistency.
+ * Semantic tokens ensure proper contrast in both light and dark modes.
  * The portal-rendered Sheet is styled explicitly in sheet.tsx because portals
  * escape this DOM subtree.
  * ------------------------------------------------------------------------- */
 [data-admin='true'] {
-  --brand: 79 70 229;          /* indigo-600 */
-  --brand-ink: 255 255 255;    /* white text on indigo */
-  --background: 248 250 252;   /* slate-50 */
-  --foreground: 15 23 42;      /* slate-900 */
-  --card: 255 255 255;
-  --card-foreground: 15 23 42;
+  /* Brand stays yellow/gold (same as public site) */
+  --brand: 255 238 0;          /* #FFEE00 */
+  --brand-ink: 0 0 0;          /* black text on yellow */
+
+  /* Light mode surfaces - clean white/slate */
+  --background: 255 255 255;   /* white */
+  --foreground: 24 24 27;      /* zinc-900 */
+  --card: 255 255 255;         /* white */
+  --card-foreground: 24 24 27; /* zinc-900 */
   --popover: 255 255 255;
-  --popover-foreground: 15 23 42;
-  --muted: 241 245 249;
-  --muted-foreground: 100 116 139;
-  --accent: 238 242 255;
-  --accent-foreground: 49 46 129;
-  --border: 226 232 240;
-  --input: 226 232 240;
-  --ring: 79 70 229;
+  --popover-foreground: 24 24 27;
+  --muted: 244 244 245;        /* zinc-100 */
+  --muted-foreground: 113 113 122; /* zinc-500 */
+  --accent: 244 244 245;       /* zinc-100 */
+  --accent-foreground: 24 24 27;
+  --border: 228 228 231;       /* zinc-200 */
+  --input: 228 228 231;        /* zinc-200 */
+  --ring: 255 238 0;           /* brand yellow */
 }
 
 html.dark [data-admin='true'] {
-  --background: 15 23 42;
-  --foreground: 241 245 249;
-  --card: 30 41 59;
-  --card-foreground: 241 245 249;
-  --popover: 30 41 59;
-  --popover-foreground: 241 245 249;
-  --muted: 51 65 85;
-  --muted-foreground: 148 163 184;
-  --accent: 49 46 129;
-  --accent-foreground: 224 231 255;
-  --border: 51 65 85;
-  --input: 51 65 85;
+  /* Brand stays yellow/gold */
+  --brand: 255 238 0;          /* #FFEE00 */
+  --brand-ink: 0 0 0;          /* black text on yellow */
+
+  /* Dark mode surfaces - dark zinc/slate */
+  --background: 39 39 42;      /* zinc-900 */
+  --foreground: 250 250 250;   /* zinc-50 */
+  --card: 24 24 27;            /* zinc-950 */
+  --card-foreground: 250 250 250;
+  --popover: 24 24 27;
+  --popover-foreground: 250 250 250;
+  --muted: 63 63 70;           /* zinc-800 */
+  --muted-foreground: 161 161 170; /* zinc-400 */
+  --accent: 63 63 70;          /* zinc-800 */
+  --accent-foreground: 250 250 250;
+  --border: 82 82 91;          /* zinc-700 */
+  --input: 82 82 91;           /* zinc-700 */
+  --ring: 255 238 0;           /* brand yellow */
 }
 
 /* The mobile drawer is portaled to <body>, outside [data-admin]. Give it the
    same operator palette explicitly. */
 [data-admin-sheet='true'] {
-  --brand: 99 102 241;         /* indigo-500 */
-  --brand-ink: 255 255 255;
-  --background: 15 23 42;
-  --foreground: 241 245 249;
-  --muted: 51 65 85;
-  --muted-foreground: 148 163 184;
-  --border: 51 65 85;
+  --brand: 255 238 0;          /* #FFEE00 */
+  --brand-ink: 0 0 0;
+  --background: 39 39 42;      /* zinc-900 */
+  --foreground: 250 250 250;
+  --muted: 63 63 70;
+  --muted-foreground: 161 161 170;
+  --border: 82 82 91;
 }
 
-/* Admin nav/active states must not inherit the public yellow opacity hacks. */
+/* Admin brand opacity utilities - use yellow with proper opacity */
 [data-admin='true'] .bg-brand\/10,
 [data-admin='true'] .bg-brand\/20,
 [data-admin='true'] .bg-brand\/30 {
-  background-color: rgb(79 70 229 / 0.12) !important;
+  background-color: rgb(255 238 0 / 0.12) !important;
 }
 html.dark [data-admin='true'] .bg-brand\/10,
 html.dark [data-admin='true'] .bg-brand\/20,
 html.dark [data-admin='true'] .bg-brand\/30 {
-  background-color: rgb(99 102 241 / 0.20) !important;
+  background-color: rgb(255 238 0 / 0.20) !important;
 }

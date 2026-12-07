@@ -404,6 +404,9 @@ model Venture {
   /// Used by the product page's collapsible description; short copy stays for cards/meta.
   longDescription     String?
   meetingPointMapsUrl String?
+  /// When false, the product is archived: hidden from public catalogue, sitemap,
+  /// and booking flows. All historical bookings, vouchers, and reviews are preserved.
+  isAvailable         Boolean        @default(true)
   articles            Article[]      @relation("VentureToArticle")
   mediaAssets         MediaAsset[]   @relation("VentureToMediaAsset")
   reviews             Review[]       @relation("VentureToReview")
@@ -419,6 +422,7 @@ model Venture {
   @@index([category])
   @@index([difficulty])
   @@index([rating])
+  @@index([isAvailable])
 }
 
 model ReviewInvite {

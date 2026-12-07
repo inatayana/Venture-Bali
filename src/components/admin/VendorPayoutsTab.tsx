@@ -1,5 +1,7 @@
 'use client';
 
+import type { VendorRelations } from '@/lib/vendorRelations';
+
 interface Vendor {
   id: string;
   name: string;
@@ -50,7 +52,7 @@ function StatCard({ title, value, icon, color }: { title: string; value: string 
   );
 }
 
-export function PayoutsTab({ vendors }: { vendors: Vendor[] }) {
+export function PayoutsTab({ vendors, relations }: { vendors: Vendor[]; relations?: VendorRelations | null }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -58,6 +60,12 @@ export function PayoutsTab({ vendors }: { vendors: Vendor[] }) {
         <StatCard title="Total Commission" value={formatCurrency(vendors.reduce((sum, v) => sum + v.totalCommission, 0))} icon={<svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="6" x2="12" y2="12"/><line x1="12" y1="16" x2="12" y2="12"/></svg>} color="green" />
         <StatCard title="Pending Payout" value={formatCurrency(vendors.reduce((sum, v) => sum + (v.pendingPayout || 0), 0))} icon={<svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>} color="amber" />
       </div>
+
+      {relations && (
+        <p className="text-xs text-gray-500 dark:text-neutral-400">
+          {relations.counts.payouts} recorded payout{relations.counts.payouts === 1 ? '' : 's'} for the selected vendor.
+        </p>
+      )}
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm">

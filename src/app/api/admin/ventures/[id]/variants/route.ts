@@ -111,7 +111,9 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     revalidatePath(`/admin/ventures/${ventureId}`);
     revalidatePath('/admin/ventures');
-    revalidatePath('/experiences', 'layout');
+    revalidatePath(`/experiences/${ventureId}`);
+    revalidatePath('/experiences');
+    revalidatePath('/');
 
     return NextResponse.json({ success: true, data: { id: created.id } }, { status: 201 });
   } catch (error) {

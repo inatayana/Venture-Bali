@@ -316,6 +316,8 @@ export const adminVentureWriteSchema = z
         'Use an https:// video URL',
       )
       .optional(),
+    /** Product availability. When false, the product is archived and hidden from the public catalogue. */
+    isAvailable: z.boolean().default(true),
   })
   .superRefine((value, ctx) => {
     const hasMeetingPointName = Boolean(value.meetingPoint);

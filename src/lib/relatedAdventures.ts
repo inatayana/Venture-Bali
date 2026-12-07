@@ -3,9 +3,9 @@
  *
  * Priority: same area/route corridor → same adventure category →
  * top-rated active experiences. Results are de-duplicated by venture id and
- * capped at ten (two desktop slides of five). The DB path degrades to the
+ * capped at six (two desktop slides of three). The DB path degrades to the
  * offline catalogue so the PDP never loses the cross-sell section when the
- * database is unavailable. If the catalogue has fewer than ten other active
+ * database is unavailable. If the catalogue has fewer than six other active
  * adventures, the ranking simply returns what exists — no padding or repeats.
  */
 
@@ -14,7 +14,7 @@ import { isDatabaseConfigured, prisma } from '@/lib/prisma';
 import { toVentureItem, ventureWithRelations } from '@/lib/ventureMapper';
 import type { VentureItem } from '@/types/venture';
 
-export const RELATED_LIMIT = 10;
+export const RELATED_LIMIT = 6;
 
 /** Desa-level area names that share a route corridor are treated as one area. */
 const CORRIDORS: Record<string, string> = {
