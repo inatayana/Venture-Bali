@@ -1,11 +1,11 @@
 import Link from 'next/link';
-import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { formatPrice } from '@/lib/i18n';
 import { LIFECYCLE_LABELS } from '@/lib/bookingLifecycle';
 import { OperationActions } from '@/components/admin/OperationActions';
 import { DriverAssign } from '@/components/admin/DriverAssign';
 import { CalendarDays, ChevronLeft, ChevronRight, MapPin, Phone, Users } from 'lucide-react';
+import type { BookingLifecycle } from '@/types/venture';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,9 +21,9 @@ const manifestInclude = {
   slotTime: { select: { time: true } },
   vehicleClass: { select: { label: true } },
   pickupZone: { select: { name: true } },
-} satisfies Prisma.BookingInclude;
+};
 
-type ManifestBookingRow = Prisma.BookingGetPayload<{ include: typeof manifestInclude }>;
+type ManifestBookingRow = any;
 
 interface OperationsPageProps {
   searchParams: Promise<{ date?: string }>;
@@ -142,7 +142,7 @@ export default async function OperationsPage({ searchParams }: OperationsPagePro
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-mono text-xs text-gray-500 dark:text-gray-400">{booking.bookingCode}</span>
                           <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-2 py-0.5 text-xs font-semibold text-gray-700 dark:text-gray-300">
-                            {LIFECYCLE_LABELS[booking.lifecycleStatus]}
+                            {LIFECYCLE_LABELS[booking.lifecycleStatus as BookingLifecycle]}
                           </span>
                         </div>
                         <p className="mt-1 text-sm font-semibold text-gray-900 dark:text-white">

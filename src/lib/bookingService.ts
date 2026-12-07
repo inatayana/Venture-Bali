@@ -1,7 +1,7 @@
-import { Prisma, type Booking as PrismaBooking } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import type { BookingInput } from '@/lib/bookingSchema';
-import type { Addon, VehicleClass } from '@/types/venture';
+import type { Addon, VehicleClass, Booking } from '@/types/venture';
 import {
   COUPON_REJECTION_MESSAGES,
   computeQuote,
@@ -30,12 +30,12 @@ function generateBookingCode(): string {
 }
 
 
-export async function createPersistedBooking(input: BookingInput): Promise<PrismaBooking> {
+export async function createPersistedBooking(input: BookingInput): Promise<Booking> {
   for (let attempt = 0; attempt < SERIALIZATION_RETRY_LIMIT; attempt += 1) {
     try {
       return await prisma.$transaction(
-        async (tx) => createBookingInTransaction(tx, input),
-        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+        (tx) => createBookingInTransaction(tx, input),
+        { isolationLevel: 'Serializable' },
       );
     } catch (error) {
       if (isSerializationFailure(error) && attempt < SERIALIZATION_RETRY_LIMIT - 1) continue;
@@ -49,7 +49,7 @@ export async function createPersistedBooking(input: BookingInput): Promise<Prism
 async function createBookingInTransaction(
   tx: Prisma.TransactionClient,
   input: BookingInput,
-): Promise<PrismaBooking> {
+): Promise<Booking> {
   const venture = await tx.venture.findUnique({
     where: { id: input.ventureId },
     include: {
@@ -109,7 +109,7 @@ async function createBookingInTransaction(
   }
 
   const availableAddons = variant.addons.map(toAddon);
-  const selectedAddons = availableAddons.filter((addon) => input.selectedAddons.includes(addon.id));
+  const selectedAddons = availableAddons.filter((addon: { id: string }) => input.selectedAddons.includes(addon.id));
   if (selectedAddons.length !== new Set(input.selectedAddons).size) {
     throw new BookingServiceError('VALIDATION_ERROR', 'One or more selected add-ons are not available for this package');
   }
@@ -196,10 +196,10 @@ async function createBookingInTransaction(
       variantId: variant.id,
       customerId: customer.id,
       bookingDate: input.bookingDate,
-      slotTimeId: slot.id,
+      slotTimeId: slot.id!,
       fulfillmentMode: input.fulfillmentMode,
-      pickupZoneId: zone?.id,
-      vehicleClassId: vehicleClass?.id,
+      pickupZoneId: zone?.id ?? undefined,
+      vehicleClassId: vehicleClass?.id ?? undefined,
       hotelAddress: input.isTba ? null : input.hotelAddress,
       isTba: input.isTba,
       paxCount: input.paxCount,
@@ -222,17 +222,17 @@ async function createBookingInTransaction(
       waiverVersion: WAIVER_VERSION,
       tenantId: venture.tenantId,
       ...(input.billingAddress
-        ? { billingAddress: input.billingAddress as unknown as Prisma.InputJsonValue }
+        ? { billingAddress: input.billingAddress as Prisma.InputJsonValue }
         : {}),
     },
-  });
+  }) as unknown as Booking;
 }
 
 function isSerializationFailure(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2034';
+  return error instanceof Error && 'code' in error && (error as { code: string }).code === 'P2034';
 }
 
-function stringArray(value: Prisma.JsonValue): string[] {
+function stringArray(value: unknown): string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string')
     ? value
     : [];

@@ -11,6 +11,7 @@
 
 import { prisma, isDatabaseConfigured } from './prisma';
 import type { FinanceBookingInput } from './financeLedger';
+import type { Prisma } from '@prisma/client';
 
 /**
  * Compute the commission (COGS) owed to the executing vendor for a booking.
@@ -41,11 +42,11 @@ export async function loadFinanceBookings(
 ): Promise<FinanceBookingInput[]> {
   if (!isDatabaseConfigured()) return [];
 
-  const where: Record<string, unknown> = {};
+  const where: Prisma.BookingWhereInput = {};
   if (fromDate || toDate) {
     where.bookingDate = {};
-    if (fromDate) (where.bookingDate as Record<string, string>).gte = fromDate;
-    if (toDate) (where.bookingDate as Record<string, string>).lte = toDate;
+    if (fromDate) where.bookingDate.gte = fromDate;
+    if (toDate) where.bookingDate.lte = toDate;
   }
 
   const bookings = await prisma.booking.findMany({
@@ -64,7 +65,7 @@ export async function loadFinanceBookings(
         select: {
           ventureId: true,
           vendor: { select: { commissionType: true, commissionValue: true } },
-          venture: { select: { title: true } },
+          venture: { select: { title: true, id: true } },
         },
       },
     },
@@ -74,9 +75,13 @@ export async function loadFinanceBookings(
 
   return bookings.map((b) => {
     const totalPrice = b.totalPrice ?? 0;
-    const commissionType = b.variant?.vendor?.commissionType ?? null;
-    const commissionValue = b.variant?.vendor?.commissionValue ?? null;
-    const partnerCostIdr = computePartnerCost(totalPrice, commissionType, commissionValue);
+    const commissionType = b.variant?.vendor?.commissionType;
+    const commissionValue = b.variant?.vendor?.commissionValue;
+    const partnerCostIdr = computePartnerCost(
+      totalPrice,
+      commissionType ?? null,
+      commissionValue ?? null,
+    );
 
     // Pax breakdown for infants (never priced) — use paxCount as billable pax.
     const paxCount = b.paxCount ?? 0;
@@ -85,7 +90,7 @@ export async function loadFinanceBookings(
       bookingCode: b.bookingCode,
       bookingDate: b.bookingDate,
       productTitle: b.variant?.venture?.title ?? 'Unknown',
-      ventureId: b.variant?.ventureId ?? 'unknown',
+      ventureId: b.variant?.venture?.id ?? 'unknown',
       paxCount,
       adultsCount: paxCount,
       kidsCount: 0,

@@ -97,7 +97,7 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
           </p>
         ) : (
           <div className="mt-6 space-y-3">
-            {customer.bookings.map((booking) => {
+            {customer.bookings.map((booking: { id: string; bookingDate: string; bookingCode: string; slotTime: { time: string } | null; totalPrice: number; paymentStatus: string; lifecycleStatus: string; cancelledAt: Date | null; review: { id: string } | null; variant: { venture: { title: string }; title: string }; paxCount: number; refund: { status: string; amountIdr: number } | null }) => {
               const quote = quoteCancellation({
                 bookingDate: booking.bookingDate,
                 slotTime: booking.slotTime?.time,
@@ -127,7 +127,7 @@ export default async function MyBookingsPage({ searchParams }: MyBookingsPagePro
                     <p className="text-xs text-neutral-500">{booking.variant.title}</p>
                   </div>
                   <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-semibold text-neutral-700">
-                    {LIFECYCLE_LABELS[booking.lifecycleStatus]}
+                    {LIFECYCLE_LABELS[booking.lifecycleStatus as keyof typeof LIFECYCLE_LABELS]}
                   </span>
                 </div>
 

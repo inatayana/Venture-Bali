@@ -69,9 +69,9 @@ async function loadDestination(
 
   if (rows.length === 0) return null;
 
-  const ventures = rows.map((row) => toVentureItem(row));
+  const ventures = rows.map((row: any) => toVentureItem(row));
   const approvedReviews = await prisma.review.count({
-    where: { isApproved: true, ventureId: { in: ventures.map((item) => item.id) } },
+    where: { isApproved: true, ventureId: { in: ventures.map((item: { id: string }) => item.id) } },
   });
 
   const candidate: PageCandidate = {

@@ -27,7 +27,7 @@ export default async function RevenueReportPage() {
     take: 5000,
   });
 
-  const rows: RevenueBooking[] = bookings.map((booking) => ({
+  const rows: RevenueBooking[] = bookings.map((booking: { bookingDate: string; totalPrice: number; paxCount: number; fulfillmentMode: string; variant: { venture: { title: string } } }) => ({
     bookingDate: booking.bookingDate,
     totalPrice: booking.totalPrice,
     paxCount: booking.paxCount,

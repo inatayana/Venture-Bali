@@ -45,7 +45,7 @@ async function loadStats(): Promise<DashboardStats> {
       select: { totalPrice: true },
     });
 
-    const revenueIdr = paidBookings.reduce((sum, booking) => sum + booking.totalPrice, 0);
+    const revenueIdr = paidBookings.reduce((sum: number, booking: { totalPrice: number }) => sum + booking.totalPrice, 0);
 
     return {
       ventureCount,

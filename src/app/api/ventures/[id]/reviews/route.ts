@@ -60,7 +60,7 @@ export async function GET(
     ]);
 
     const histogram = histogramFromCounts(
-      grouped.map((item) => ({ rating: item.rating, count: item._count._all }))
+      grouped.map((item: { rating: number; _count: { _all: number } }) => ({ rating: item.rating, count: item._count._all }))
     );
 
     return NextResponse.json({

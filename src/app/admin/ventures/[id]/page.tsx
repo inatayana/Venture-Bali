@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { VariantOperationsEditor } from '@/components/admin/VariantOperationsEditor';
 import { VariantPackageEditor } from '@/components/admin/VariantPackageEditor';
@@ -12,7 +11,7 @@ interface AdminVentureDetailPageProps {
   searchParams: Promise<{ created?: string; saved?: string }>;
 }
 
-function asStringArray(value: Prisma.JsonValue): string[] {
+function asStringArray(value: unknown): string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : [];
 }
 
@@ -69,7 +68,7 @@ export default async function AdminVentureDetailPage({
           <h1 className="font-heading text-2xl font-bold text-foreground">{venture.title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {venture.category} · {venture.duration} · {venture.variants.length} packages ·{' '}
-            {venture.variants.reduce((sum, variant) => sum + variant._count.bookings, 0)} bookings
+            {venture.variants.reduce((sum: number, variant: { _count: { bookings: number } }) => sum + variant._count.bookings, 0)} bookings
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -101,66 +100,69 @@ export default async function AdminVentureDetailPage({
       )}
 
       <div className="space-y-4">
-        {venture.variants.map((variant) => (
-          <VariantOperationsEditor
-            key={variant.id}
-            variant={{
-              id: variant.id,
-              title: variant.title,
-              fulfillmentMode: variant.fulfillmentMode,
-              pickupZoneName: variant.pickupZone?.name ?? null,
-              blackoutDates: asStringArray(variant.blackoutDates),
-              addons: variant.addons.map((addon) => ({
-                id: addon.id,
-                name: addon.name,
-                price: addon.price,
-                requiresTransfer: addon.requiresTransfer,
-                isCombo: addon.isCombo,
-              })),
-              slotTimes: variant.slotTimes.map((slot) => ({
-                id: slot.id,
-                time: slot.time,
-                maxCapacity: slot.maxCapacity,
-                currentBookings: slot.currentBookings,
-                isAvailable: slot.isAvailable,
-                cutoffHours: slot.cutoffHours ?? null,
-              })),
-            }}
-            headerAction={
-              <VariantPackageEditor
-                ventureId={venture.id}
-                zones={zones}
-                photos={productPhotos}
-                variant={{
-                  id: variant.id,
-                  title: variant.title,
-                  shortDescription: variant.shortDescription,
-                  fulfillmentMode: variant.fulfillmentMode,
-                  pickupZoneId: variant.pickupZoneId,
-                  duration: variant.duration,
-                  badge: variant.badge,
-                  transportBadge: variant.transportBadge,
-                  minimumSpendIdr: variant.minimumSpendIdr,
-                  promoPriceIdr: variant.promoPriceIdr,
-                  promoLabel: variant.promoLabel,
-                  promoStartsAt: variant.promoStartsAt?.toISOString() ?? null,
-                  promoEndsAt: variant.promoEndsAt?.toISOString() ?? null,
-                  infantEnabled: variant.infantEnabled,
-                  sortOrder: variant.sortOrder,
-                  imageUrl: variant.imageUrl,
-                  inclusions: asStringArray(variant.inclusions),
-                  exclusions: asStringArray(variant.exclusions),
-                  priceTiers: variant.priceTiers.map((tier) => ({
-                    minPax: tier.minPax,
-                    maxPax: tier.maxPax,
-                    pricePerPax: tier.pricePerPax,
-                  })),
-                  bookingCount: variant._count.bookings,
-                }}
-              />
-            }
-          />
-        ))}
+        {venture.variants.map((variant) => {
+          const variantProp = {
+            id: variant.id,
+            title: variant.title,
+            fulfillmentMode: variant.fulfillmentMode as 'SELF_DRIVE' | 'SHARED_TRANSFER' | 'PRIVATE_TRANSFER',
+            pickupZoneName: variant.pickupZone?.name ?? null,
+            blackoutDates: asStringArray(variant.blackoutDates),
+            addons: variant.addons.map((addon) => ({
+              id: addon.id,
+              name: addon.name,
+              price: addon.price,
+              requiresTransfer: addon.requiresTransfer,
+              isCombo: addon.isCombo,
+            })),
+            slotTimes: variant.slotTimes.map((slot) => ({
+              id: slot.id,
+              time: slot.time,
+              maxCapacity: slot.maxCapacity,
+              currentBookings: slot.currentBookings,
+              isAvailable: slot.isAvailable,
+              cutoffHours: slot.cutoffHours ?? null,
+            })),
+          };
+          return (
+            <VariantOperationsEditor
+              key={variant.id}
+              variant={variantProp}
+              headerAction={
+                <VariantPackageEditor
+                  ventureId={venture.id}
+                  zones={zones}
+                  photos={productPhotos}
+                  variant={{
+                    id: variant.id,
+                    title: variant.title,
+                    shortDescription: variant.shortDescription,
+                    fulfillmentMode: variant.fulfillmentMode,
+                    pickupZoneId: variant.pickupZoneId,
+                    duration: variant.duration ?? '',
+                    badge: variant.badge,
+                    transportBadge: variant.transportBadge,
+                    minimumSpendIdr: variant.minimumSpendIdr,
+                    promoPriceIdr: variant.promoPriceIdr,
+                    promoLabel: variant.promoLabel,
+                    promoStartsAt: variant.promoStartsAt?.toISOString() ?? null,
+                    promoEndsAt: variant.promoEndsAt?.toISOString() ?? null,
+                    infantEnabled: variant.infantEnabled,
+                    sortOrder: variant.sortOrder,
+                    imageUrl: variant.imageUrl,
+                    inclusions: asStringArray(variant.inclusions),
+                    exclusions: asStringArray(variant.exclusions),
+                    priceTiers: variant.priceTiers.map((tier) => ({
+                      minPax: tier.minPax,
+                      maxPax: tier.maxPax,
+                      pricePerPax: tier.pricePerPax,
+                    })),
+                    bookingCount: variant._count.bookings,
+                  }}
+                />
+              }
+            />
+          );
+        })}
       </div>
     </div>
   );
