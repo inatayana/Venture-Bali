@@ -42,6 +42,8 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   const cat = categoryDef!;
 
   // Database-side filtering, ordering and pagination; see catalogueQuery.ts.
+  // Use cat.short (e.g., "ATV") which matches the Venture.category canonical values,
+  // not the URL slug (e.g., "atv").
   const { items: ventureItems, total, totalPages } = await getCataloguePage({
     // The database stores the short label ("ATV"), not the URL slug ("atv").
     category: cat.short,

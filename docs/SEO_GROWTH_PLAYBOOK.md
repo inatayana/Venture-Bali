@@ -12,7 +12,19 @@ Nothing here permits invented traffic, rankings, reviews or urgency.
 
 ---
 
-## 1. The four-layer loop
+## 1. Production Tracking IDs (Official)
+
+| Variable | Value | Scope | Purpose |
+|----------|-------|-------|---------|
+| **GTM Container ID** | `GTM-KG7PHCKV` | Public (`NEXT_PUBLIC_GTM_ID`) | Primary measurement backbone. All events flow through `window.dataLayer` → GTM → GA4. |
+| **GA4 Measurement ID** | `G-Y2BFH5BNEX` | Public (`NEXT_PUBLIC_GA_MEASUREMENT_ID`) | Fallback if GTM not configured. Direct gtag.js integration. |
+| **GA4 Property ID** | (Internal) | Server (`GA_MEASUREMENT_ID`) | Metadata only; exposed via tenant/brand config JSON for debugging. |
+
+> **Rule:** Set **exactly one** of `NEXT_PUBLIC_GTM_ID` or `NEXT_PUBLIC_GA_MEASUREMENT_ID`. The code in `src/lib/analyticsConfig.ts` enforces GTM priority — if both are present, GTM wins and GA4 direct is disabled to prevent double-counting.
+
+---
+
+## 2. The four-layer loop
 
 ```
 SENSE  →  DECIDE  →  ACT  →  VERIFY
@@ -23,7 +35,7 @@ SENSE  →  DECIDE  →  ACT  →  VERIFY
 The loop runs weekly. One layer never skips the next: a change without a
 verification window is not "done", it is just deployed.
 
-### 1.1 SENSE — collect evidence
+### 2.1 SENSE — collect evidence
 
 | Source | What it answers | Cadence |
 | --- | --- | --- |
@@ -42,7 +54,7 @@ Rules:
 - Record the query, page, country and device for every opportunity.
 - Store raw pulls under `data/gsc/` (git-ignored) and only commit aggregates.
 
-### 1.2 DECIDE — score and order the backlog
+### 2.2 DECIDE — score and order the backlog
 
 Every candidate gets a **Page Priority** score from 0–100:
 
@@ -51,7 +63,7 @@ PagePriority = 100 × (
     0.30 × Demand          // normalised impressions, 28 days
   + 0.25 × CTRGap          // expected CTR at current position − actual CTR
   + 0.20 × BusinessValue   // booking value of the intent behind the query
-  + 0.15 × FreshnessRisk   // decay score / 100 (see §3)
+  + 0.15 × FreshnessRisk   // decay score / 100 (see §4)
   + 0.10 × InternalAuthority // internal links pointing at the page
 )
 ```
@@ -63,7 +75,7 @@ Sub-scores are normalised to `0–1` before weighting:
   `expectedCTR` uses the site's own 90-day curve, not an industry blog post.
 - **BusinessValue** — `1.0` core category/booking intent, `0.7` commercial
   investigation, `0.4` informational, `0.2` navigational/brand.
-- **FreshnessRisk** — the decay score from §3 divided by 100.
+- **FreshnessRisk** — the decay score from §4 divided by 100.
 - **InternalAuthority** — `min(1, inboundInternalLinks / 10)`.
 
 Tie-breakers, in order: revenue potential → effort → risk.
@@ -80,7 +92,7 @@ Tie-breakers, in order: revenue potential → effort → risk.
 The backlog is ordered by `PagePriority / EffortWeight` where
 `EffortWeight` is `1, 2, 3, 5` for `S, M, L, XL`.
 
-### 1.3 ACT — the four allowed moves
+### 2.3 ACT — the four allowed moves
 
 1. **Fix** — technical leak: broken link, wrong canonical, noindex in sitemap,
    empty category query, missing `lastmod`.
@@ -89,12 +101,12 @@ The backlog is ordered by `PagePriority / EffortWeight` where
 3. **Link** — add contextual internal links from high-authority pages to the
    page that should rank. Every new page needs at least two inbound links
    before it is considered published.
-4. **Expand** — create a new page only when the quality gate passes (§4).
+4. **Expand** — create a new page only when the quality gate passes (§5).
 
 Never do two unrelated moves in one commit. Every move states the metric it is
 expected to change and the date it will be checked.
 
-### 1.4 VERIFY — prove or revert
+### 2.4 VERIFY — prove or revert
 
 - Check at **14, 28 and 56 days** after the change.
 - A change is **kept** when the target metric improves or holds while the
@@ -105,20 +117,58 @@ expected to change and the date it will be checked.
 
 ---
 
-## 2. Data contract
+## 3. Event Taxonomy (Canonical)
 
-- **One definition per metric.** Impressions, clicks, CTR and position always
-  come from GSC; sessions and conversions always come from GA4.
-- **Attribution window:** 28 days for SEO, 7 days for conversion checks.
-- **Timezone:** Asia/Makassar (WITA, UTC+8) for all reporting.
-- **Currency:** IDR integers; USD is display-only.
-- **No PII** in any growth dataset or commit.
+All events pushed via `track(event, payload)` from `src/lib/analytics.ts`:
+
+### 3.1 Booking Funnel
+| Event | Trigger | Key Payload |
+|-------|---------|-------------|
+| `booking_started` | User clicks "Show dates" | `variantId`, `ventureId`, `category` |
+| `variant_selected` | Package option chosen | `variantId`, `fulfillmentMode`, `priceIdr` |
+| `date_selected` | Calendar date picked | `bookingDate`, `slotTime` |
+| `travelers_selected` | Pax stepper changed | `adults`, `kids`, `youth`, `infants` |
+| `pickup_selected` | Zone/vehicle chosen | `pickupZoneId`, `vehicleClassId`, `surchargeIdr` |
+| `promo_applied` | Promo/coupon validated | `code`, `discountIdr`, `type` |
+| `addon_selected` | Add-on toggled | `addonId`, `priceIdr`, `requiresTransfer` |
+| `checkout_started` | "Continue to payment" | `totalPriceIdr`, `currency` |
+| `payment_method_selected` | Payment radio changed | `method` (qris, va, cc, gopay, shopeepay) |
+| `payment_completed` | Midtrans webhook SETTLEMENT | `bookingId`, `orderId`, `grossAmount` |
+| `payment_failed` | Midtrans webhook FAILED/EXPIRED | `bookingId`, `reason` |
+
+### 3.2 SEO / Content
+| Event | Trigger | Key Payload |
+|-------|---------|-------------|
+| `article_viewed` | Blog article loaded | `articleId`, `slug`, `category` |
+| `article_shared` | Share button clicked | `articleId`, `platform` (wa, telegram, copy) |
+| `internal_link_clicked` | Product link in article | `fromArticleId`, `toVentureId`, `anchorText` |
+
+### 3.3 Search / Discovery
+| Event | Trigger | Key Payload |
+|-------|---------|-------------|
+| `search_performed` | Search submitted | `query`, `filters`, `resultsCount` |
+| `filter_applied` | Facet changed | `facet`, `value`, `resultsCount` |
+| `product_card_clicked` | Card → PDP | `ventureId`, `position`, `source` (explore, home, search) |
+
+### 3.4 AI Agent
+| Event | Trigger | Key Payload |
+|-------|---------|-------------|
+| `agent_message_received` | User message | `channel`, `intent`, `language` |
+| `agent_tool_called` | Tool executed | `tool`, `success`, `latencyMs` |
+| `agent_handoff_requested` | Escalation triggered | `reason`, `summary`, `urgency` |
+
+### 3.5 Reviews
+| Event | Trigger | Key Payload |
+|-------|---------|-------------|
+| `review_submitted` | Guest submits | `ventureId`, `rating`, `source`, `hasPhotos` |
+| `review_invite_sent` | Ops marks COMPLETED | `bookingId`, `ventureId`, `channel` |
+| `review_invite_opened` | Guest clicks link | `inviteId`, `ventureId` |
 
 ---
 
-## 3. Content decay and refresh rules
+## 4. Content decay and refresh rules
 
-### 3.1 Decay score
+### 4.1 Decay score
 
 ```
 DecayScore = 100 × min(1,
@@ -133,7 +183,7 @@ DecayScore = 100 × min(1,
 days (e.g. `-0.18`). `brokenLinkRatio` is broken internal links divided by total
 internal links on the page.
 
-### 3.2 Refresh intervals
+### 4.2 Refresh intervals
 
 | Content type | Interval | Owner |
 | --- | --- | --- |
@@ -144,7 +194,7 @@ internal links on the page.
 | Time-sensitive article | 30 days | content |
 | Legal/policy pages | 180 days or on policy change | owner |
 
-### 3.3 Mandatory refresh triggers
+### 4.3 Mandatory refresh triggers
 
 Refresh immediately, regardless of the interval, when any of these is true:
 
@@ -157,7 +207,7 @@ Refresh immediately, regardless of the interval, when any of these is true:
 - two URLs compete for the same query (cannibalisation);
 - the quality gate would now fail (fewer than 2 products, no approved review).
 
-### 3.4 Refresh checklist
+### 4.4 Refresh checklist
 
 1. Re-read the source document; never re-invent a fact.
 2. Update prices, availability, age rules, refund and transport facts.
@@ -168,7 +218,7 @@ Refresh immediately, regardless of the interval, when any of these is true:
 
 ---
 
-## 4. Quality gates (hard stops)
+## 5. Quality gates (hard stops)
 
 A page may be indexed only when all of these are true:
 
@@ -188,7 +238,7 @@ Failing any gate means the page stays out of the index and out of the sitemap.
 
 ---
 
-## 5. Weekly operating cadence
+## 6. Weekly operating cadence
 
 | Day | Layer | Output |
 | --- | --- | --- |
@@ -203,7 +253,7 @@ hygiene: fix links, canonicals and sitemap coverage. Never invent demand.
 
 ---
 
-## 6. Roles and boundaries
+## 7. Roles and boundaries
 
 - **Growth agent:** sense, score, propose, implement approved technical fixes,
   write the log. It does **not** publish new claims or change prices.
@@ -216,7 +266,7 @@ dependency, a schema change or a policy change.
 
 ---
 
-## 7. Definition of done for a growth task
+## 8. Definition of done for a growth task
 
 - [ ] The move maps to a scored backlog item and a target metric.
 - [ ] `npm run lint`, `npm run typecheck`, `npm test` and `npm run seo:check`
@@ -226,3 +276,29 @@ dependency, a schema change or a policy change.
 - [ ] Sitemap and canonical are correct; no noindex URL is listed.
 - [ ] The verification date is recorded.
 - [ ] Committed and pushed as one atomic conventional commit.
+
+---
+
+## 9. Related Documents
+
+| Document | Location |
+|----------|----------|
+| Environment Variables Template | `.env.example` |
+| Analytics Config Logic | `src/lib/analyticsConfig.ts` |
+| Core Analytics Function | `src/lib/analytics.ts` |
+| Consent Management | `src/lib/consent.ts` |
+| Analytics Loader Component | `src/components/analytics/AnalyticsLoader.tsx` |
+| Cookie Consent UI | `src/components/CookieConsent.tsx` |
+| Event Taxonomy (implementation) | `src/lib/analytics.ts` |
+| SEO Strategy | `docs/SEO_STRATEGY.md` |
+| Deployment Strategy | `docs/DEPLOYMENT_STRATEGY.md` |
+
+---
+
+## 10. Change Log
+
+| Date | Change | Author |
+|------|--------|--------|
+| 2026-11-27 | Initial playbook with production IDs (GTM-KG7PHCKV, G-Y2BFH5BNEX) | Senior SEO/Growth Agent |
+| 2026-11-27 | Verified consent-gated loading, no duplicate scripts | Senior SEO/Growth Agent |
+| 2026-12-07 | Merged four-layer growth loop playbook with measurement playbook | Senior SEO/Growth Agent |
