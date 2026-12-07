@@ -3,12 +3,13 @@
  * (In-Villa Hospitality & Wellness) products.
  *
  * Idempotent: checks for existing records before creating.
- * Run:  node scripts/seed-v1-1-products.ts
+ * Run:  node --experimental-strip-types --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/seed-v1-1-products.ts
  */
 
 import { PrismaClient } from '@prisma/client';
-import { validateVentureTitle } from '../src/lib/titleValidator';
-import { isAllowedCategory } from '../src/lib/taxonomy';
+import { validateVentureTitle } from '../src/lib/titleValidator.ts';
+import { isAllowedCategory } from '../src/lib/taxonomy.ts';
+import { toCanonicalCategory } from '../src/lib/ventureCategory.ts';
 
 const prisma = new PrismaClient();
 
@@ -92,7 +93,9 @@ async function upsertVenture(
     throw new Error(`Invalid venture title "${data.title}": ${titleCheck.errors[0] ?? 'title validation failed'}`);
   }
 
-  if (!isAllowedCategory(data.category)) {
+  // Store the canonical short label (e.g. "Cultural"), never an alias.
+  const category = toCanonicalCategory(data.category);
+  if (!isAllowedCategory(category)) {
     throw new Error(`Invalid category "${data.category}"`);
   }
 
@@ -105,7 +108,7 @@ async function upsertVenture(
         hook3Sec: data.hook3Sec,
         shortDescription: data.shortDescription,
         duration: data.duration,
-        category: data.category,
+        category,
         subcategory: data.subcategory ?? null,
         highlights: data.highlights,
         inclusions: data.inclusions,
@@ -135,7 +138,7 @@ async function upsertVenture(
         hook3Sec: data.hook3Sec,
         shortDescription: data.shortDescription,
         duration: data.duration,
-        category: data.category,
+        category,
         subcategory: data.subcategory ?? null,
         highlights: data.highlights,
         inclusions: data.inclusions,
@@ -277,7 +280,7 @@ async function seedPillar2(tenantId: string) {
     ],
     languages: ['en', 'id'],
     difficulty: 'EASY',
-    imageUrl: 'https://baliwild.com/images/products/ubud-silver-workshop.jpg',
+    imageUrl: '/images/products/cultural.svg',
     gallery: [],
     minAge: 6,
     safetyBriefing: 'Workshop involves soldering tools. Closed-toe shoes required. Artisan supervision at all times.',
@@ -315,7 +318,7 @@ async function seedPillar2(tenantId: string) {
     hook3Sec: 'Eat like a local through Gianyar’s vibrant night market with a Balinese food guide.',
     shortDescription: 'Guided culinary tour of Gianyar night market. Sample 8+ local dishes, learn Balinese food culture, and discover hidden gems.',
     duration: '3 hours',
-    category: 'Culinary',
+    category: 'Cultural',
     subcategory: 'Night Market Tour',
     highlights: ['8+ local food tastings', 'English-speaking Balinese guide', 'Market navigation tips', 'Vegetarian options available'],
     inclusions: ['All food tastings', 'Expert guide', 'Bottled water', 'Market map'],
@@ -339,7 +342,7 @@ async function seedPillar2(tenantId: string) {
     ],
     languages: ['en', 'id'],
     difficulty: 'EASY',
-    imageUrl: 'https://baliwild.com/images/products/gianyar-night-market.jpg',
+    imageUrl: '/images/products/cultural.svg',
     gallery: [],
     minAge: 6,
     meetingPoint: 'Gianyar Night Market Main Entrance, Gianyar',
@@ -399,7 +402,7 @@ async function seedPillar2(tenantId: string) {
     ],
     languages: ['en', 'id'],
     difficulty: 'EASY',
-    imageUrl: 'https://baliwild.com/images/products/cultural-village-melukat.jpg',
+    imageUrl: '/images/products/cultural.svg',
     gallery: [],
     minAge: 6,
     meetingPoint: 'Batubulan Cultural Village, Gianyar',
@@ -459,7 +462,7 @@ async function seedPillar2(tenantId: string) {
     ],
     languages: ['en', 'id'],
     difficulty: 'EASY',
-    imageUrl: 'https://baliwild.com/images/products/private-car-charter.jpg',
+    imageUrl: '/images/products/transport.svg',
     gallery: [],
     minAge: 0,
     meetingPoint: 'Your hotel / villa, South Bali',
@@ -515,7 +518,7 @@ async function seedPillar2(tenantId: string) {
     ],
     languages: ['en', 'id'],
     difficulty: 'EASY',
-    imageUrl: 'https://baliwild.com/images/products/airport-transfer.jpg',
+    imageUrl: '/images/products/transport.svg',
     gallery: [],
     minAge: 0,
     meetingPoint: 'Ngurah Rai International Airport (DPS), Arrivals Hall',
@@ -581,7 +584,7 @@ async function seedPillar3(tenantId: string) {
     ],
     languages: ['en', 'id'],
     difficulty: 'EASY',
-    imageUrl: 'https://baliwild.com/images/products/in-villa-massage.jpg',
+    imageUrl: '/images/products/wellness.svg',
     gallery: [],
     minAge: 6,
     meetingPoint: 'Your villa / accommodation',
@@ -642,7 +645,7 @@ async function seedPillar3(tenantId: string) {
     ],
     languages: ['en', 'id'],
     difficulty: 'EASY',
-    imageUrl: 'https://baliwild.com/images/products/in-villa-nails-beauty.jpg',
+    imageUrl: '/images/products/wellness.svg',
     gallery: [],
     minAge: 12,
     meetingPoint: 'Your villa / accommodation',
@@ -690,7 +693,7 @@ async function seedPillar3(tenantId: string) {
     ],
     languages: ['en', 'id'],
     difficulty: 'EASY',
-    imageUrl: 'https://baliwild.com/images/products/private-chef.jpg',
+    imageUrl: '/images/products/wellness.svg',
     gallery: [],
     minAge: 6,
     meetingPoint: 'Your villa / accommodation',
@@ -738,7 +741,7 @@ async function seedPillar3(tenantId: string) {
     ],
     languages: ['en', 'id'],
     difficulty: 'EASY',
-    imageUrl: 'https://baliwild.com/images/products/personal-photographer.jpg',
+    imageUrl: '/images/products/wellness.svg',
     gallery: [],
     minAge: 6,
     meetingPoint: 'Your villa / accommodation',
@@ -786,7 +789,7 @@ async function seedPillar3(tenantId: string) {
     ],
     languages: ['en', 'id'],
     difficulty: 'EASY',
-    imageUrl: 'https://baliwild.com/images/products/balinese-healing.jpg',
+    imageUrl: '/images/products/wellness.svg',
     gallery: [],
     minAge: 6,
     meetingPoint: 'Sacred Healing Space, Ubud',

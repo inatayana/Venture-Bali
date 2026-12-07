@@ -8,11 +8,25 @@ import nextConfig from './next.config.js';
 
 describe('next.config', () => {
   const previousSupabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const previousAppUrl = process.env.NEXT_PUBLIC_APP_URL;
 
   afterEach(() => {
     if (previousSupabaseUrl === undefined) delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     else process.env.NEXT_PUBLIC_SUPABASE_URL = previousSupabaseUrl;
+
+    if (previousAppUrl === undefined) delete process.env.NEXT_PUBLIC_APP_URL;
+    else process.env.NEXT_PUBLIC_APP_URL = previousAppUrl;
   });
+
+  beforeEach(() => {
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.NEXT_PUBLIC_APP_URL;
+  });
+
+  const canonicalPatterns = [
+    { protocol: 'https', hostname: 'baliwild.com', pathname: '/**' },
+    { protocol: 'https', hostname: 'www.baliwild.com', pathname: '/**' },
+  ];
 
   it('writes dev output outside the production build directory', () => {
     expect(nextConfig(PHASE_DEVELOPMENT_SERVER).distDir).toBe('.next-dev');
@@ -24,14 +38,12 @@ describe('next.config', () => {
   });
 
   it('keeps the SVG image optimizer settings and WebP-only output', () => {
-    // next/jest loads the local .env, so make the baseline hermetic.
-    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     expect(nextConfig(PHASE_PRODUCTION_SERVER).images).toEqual({
       dangerouslyAllowSVG: true,
       contentDispositionType: 'inline',
       // AVIF stays off until the Next upgrade clears GHSA-2xp9-vwfh-vxw4.
       formats: ['image/webp'],
-      remotePatterns: [],
+      remotePatterns: canonicalPatterns,
     });
   });
 
@@ -43,12 +55,39 @@ describe('next.config', () => {
         hostname: 'demo.supabase.co',
         pathname: '/storage/v1/object/public/**',
       },
+      ...canonicalPatterns,
     ]);
   });
 
   it('ignores an invalid Supabase URL', () => {
     process.env.NEXT_PUBLIC_SUPABASE_URL = 'not-a-url';
-    expect(nextConfig(PHASE_PRODUCTION_SERVER).images.remotePatterns).toEqual([]);
+    expect(nextConfig(PHASE_PRODUCTION_SERVER).images.remotePatterns).toEqual(
+      canonicalPatterns,
+    );
+  });
+
+  it('allows absolute media URLs on the deployment host', () => {
+    // Regression: a venture image stored as https://baliwild.com/images/... made
+    // next/image throw (HTTP 500) because the hostname was not configured.
+    process.env.NEXT_PUBLIC_APP_URL = 'https://staging.baliwild.com';
+    const patterns = nextConfig(PHASE_PRODUCTION_SERVER).images.remotePatterns ?? [];
+
+    expect(
+      patterns.some(
+        pattern =>
+          pattern.hostname === 'baliwild.com' && pattern.protocol === 'https',
+      ),
+    ).toBe(true);
+    expect(
+      patterns.some(pattern => pattern.hostname === 'staging.baliwild.com'),
+    ).toBe(true);
+  });
+
+  it('does not duplicate the canonical host when the app URL matches it', () => {
+    process.env.NEXT_PUBLIC_APP_URL = 'https://baliwild.com';
+    expect(nextConfig(PHASE_PRODUCTION_SERVER).images.remotePatterns).toEqual(
+      canonicalPatterns,
+    );
   });
 
   it('ships report-only CSP and popup-safe headers', async () => {

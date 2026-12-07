@@ -68,8 +68,12 @@
   with OWASP parameters (N=2^17, r=8, p=1) and **zero new dependencies**.
   Argon2id and passkeys are deferred to `v1.3.0` and require explicit approval
   before any dependency is added.
-- The Image Optimizer only accepts local assets: no `remotePatterns` and no
-  user-supplied SVG. Remove `dangerouslyAllowSVG` once raster photography lands.
+- The Image Optimizer only accepts local assets plus an explicit host allowlist:
+  the Supabase Storage host (`NEXT_PUBLIC_SUPABASE_URL`) and BaliWild's own
+  domains (`baliwild.com`, `www.baliwild.com`, and the `NEXT_PUBLIC_APP_URL`
+  host). Any other hostname throws inside `next/image`, so it never reaches the
+  optimizer. No user-supplied SVG. Remove `dangerouslyAllowSVG` once raster
+  photography lands.
 - CSP is report-only and has no report endpoint yet; violations appear in the
   browser console. Add `report-to` when telemetry lands.
 

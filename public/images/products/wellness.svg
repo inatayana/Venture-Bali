@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" width="1200" height="800" role="img" aria-label="Wellness and spa illustration">
+  <defs>
+    <linearGradient id="wellnessBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111827"/>
+      <stop offset="100%" stop-color="#1f2937"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#wellnessBg)"/>
+  <circle cx="940" cy="240" r="250" fill="#FFEE00" opacity="0.12"/>
+  <circle cx="940" cy="240" r="150" fill="#FFEE00" opacity="0.2"/>
+  <g fill="none" stroke="#FFEE00" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+    <path d="M190 470c40-60 90-90 150-90s110 30 150 90c-40 60-90 90-150 90s-110-30-150-90z"/>
+    <path d="M340 380v180"/>
+  </g>
+  <text x="120" y="630" fill="#f9fafb" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="54" font-weight="700" letter-spacing="2">IN-VILLA WELLNESS</text>
+  <text x="120" y="682" fill="#FFEE00" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="26" font-weight="600" letter-spacing="6">BALIWILD</text>
+</svg>
