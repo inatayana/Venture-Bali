@@ -1,4 +1,3 @@
-import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { AdminReviewQueue, type AdminReviewItem } from '@/components/admin/AdminReviewQueue';
 
@@ -28,7 +27,7 @@ export default async function AdminReviewsPage({ searchParams }: AdminReviewsPag
     : 'published';
   const ventureId = query.venture?.trim() || null;
 
-  const where: Prisma.ReviewWhereInput = {};
+  const where: { isApproved?: boolean; ventureId?: string } = {};
   if (status === 'published') where.isApproved = true;
   if (ventureId) where.ventureId = ventureId;
 
@@ -72,7 +71,7 @@ export default async function AdminReviewsPage({ searchParams }: AdminReviewsPag
     guestLocation: review.guestLocation?.trim() || null,
     bookingCode: review.booking?.bookingCode ?? null,
     bookingDate: review.booking?.bookingDate ?? null,
-    source: review.source,
+    source: review.source as unknown as 'VERIFIED_BOOKING' | 'FOUNDING_GUEST' | 'IMPORTED',
     isApproved: review.isApproved,
     photos: parsePhotos(review.photos),
     createdAt: review.createdAt.toISOString(),
@@ -101,12 +100,12 @@ export default async function AdminReviewsPage({ searchParams }: AdminReviewsPag
             Coverage · target {REVIEW_TARGET_PER_PRODUCT} published reviews per product
           </h2>
           <span className="text-xs text-gray-500 dark:text-gray-400">
-            {ventures.filter((venture) => (coverage.get(venture.id)?.approved ?? 0) >= REVIEW_TARGET_PER_PRODUCT).length}
+            {ventures.filter((venture: { id: string }) => (coverage.get(venture.id)?.approved ?? 0) >= REVIEW_TARGET_PER_PRODUCT).length}
             /{ventures.length} products reached target
           </span>
         </div>
         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-          {ventures.map((venture) => {
+          {ventures.map((venture: { id: string; title: string }) => {
             const counts = coverage.get(venture.id) ?? { approved: 0, pending: 0 };
             const percent = Math.min(
               100,
@@ -154,7 +153,7 @@ export default async function AdminReviewsPage({ searchParams }: AdminReviewsPag
             className="mt-1 block min-h-[44px] w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-2 text-sm text-gray-900 dark:text-white"
           >
             <option value="">All products</option>
-            {ventures.map((venture) => (
+            {ventures.map((venture: { id: string; title: string }) => (
               <option key={venture.id} value={venture.id}>
                 {venture.title}
               </option>

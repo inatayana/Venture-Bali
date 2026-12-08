@@ -6,7 +6,7 @@ import { requireAdminRole } from '@/lib/adminGuard';
 import { recalculateVentureRating } from '@/lib/reviewRating';
 
 const actionSchema = z.object({
-  action: z.enum(['approve', 'reject', 'remove-photo']),
+  action: z.enum(['approve', 'hide', 'delete', 'remove-photo']),
   photoUrl: z.string().url().optional(),
 });
 
@@ -14,7 +14,13 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
-/** Approve a guest review (publish) or reject it (delete). */
+/**
+ * Moderate a guest review.
+ * - approve: publish (isApproved: true)
+ * - hide: unpublish (isApproved: false) - keeps review in DB for audit
+ * - delete: permanently remove
+ * - remove-photo: remove a specific photo URL from the review
+ */
 export async function PATCH(request: NextRequest, { params }: RouteParams) {
   const session = await requireAdminRole('EDITOR');
   if (!session) {
@@ -52,7 +58,12 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
         await tx.review.update({ where: { id }, data: { isApproved: true } });
         await recalculateVentureRating(tx, ventureId);
       });
-    } else if (action === 'reject') {
+    } else if (action === 'hide') {
+      await prisma.$transaction(async (tx) => {
+        await tx.review.update({ where: { id }, data: { isApproved: false } });
+        await recalculateVentureRating(tx, ventureId);
+      });
+    } else if (action === 'delete') {
       await prisma.$transaction(async (tx) => {
         await tx.review.delete({ where: { id } });
         await recalculateVentureRating(tx, ventureId);

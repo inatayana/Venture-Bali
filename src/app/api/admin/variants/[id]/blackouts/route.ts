@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import type { Prisma } from '@prisma/client';
 import { z } from 'zod';
 import { prisma } from '@/lib/prisma';
 import { requireAdminRole } from '@/lib/adminGuard';
 import { blackoutInputSchema } from '@/lib/adminVentureSchema';
 
-function asStringArray(value: Prisma.JsonValue): string[] {
+function asStringArray(value: unknown): string[] {
   return Array.isArray(value) && value.every((item) => typeof item === 'string') ? value : [];
 }
 
@@ -47,7 +46,7 @@ export async function POST(
 
     await prisma.variant.update({
       where: { id },
-      data: { blackoutDates: next as unknown as Prisma.InputJsonValue },
+      data: { blackoutDates: next },
     });
 
     revalidatePath(`/admin/ventures/${variant.ventureId}`);
@@ -100,7 +99,7 @@ export async function DELETE(
 
     await prisma.variant.update({
       where: { id },
-      data: { blackoutDates: next as unknown as Prisma.InputJsonValue },
+      data: { blackoutDates: next },
     });
 
     revalidatePath(`/admin/ventures/${variant.ventureId}`);

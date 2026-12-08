@@ -46,7 +46,7 @@ export default async function AdminReviewInvitesPage() {
     }
   }
 
-  const ventureRows: AdminInviteVenture[] = ventures.map((venture) => {
+  const ventureRows: AdminInviteVenture[] = ventures.map((venture: { id: string; title: string }) => {
     const counts = reviewMap.get(venture.id) ?? { approved: 0, pending: 0 };
     return {
       id: venture.id,
@@ -66,7 +66,7 @@ export default async function AdminReviewInvitesPage() {
       ventureTitle: invite.venture.title,
       guestName: invite.guestName,
       guestCountryCode: invite.guestCountryCode,
-      status: invite.status,
+      status: invite.status as unknown as 'EXPIRED' | 'UNUSED' | 'SUBMITTED',
       expiresAt: invite.expiresAt.toISOString(),
       createdAt: invite.createdAt.toISOString(),
       url: token ? buildInviteUrl(invite.id, token) : null,

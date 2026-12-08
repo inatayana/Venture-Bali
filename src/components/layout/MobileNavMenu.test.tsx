@@ -30,7 +30,7 @@ describe('MobileNavMenu', () => {
     const categoryLinks = within(dialog)
       .getAllByRole('link')
       .filter((link) => link.getAttribute('href')?.startsWith('/?category='));
-    expect(categoryLinks).toHaveLength(9);
+    expect(categoryLinks).toHaveLength(12);
   });
 
   it('shows translated labels when the locale is Indonesian', async () => {

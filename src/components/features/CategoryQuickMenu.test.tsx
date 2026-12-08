@@ -12,14 +12,14 @@ describe('CategoryQuickMenu', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
-  it('lists the nine adventure categories with links to the filtered catalogue', async () => {
+  it('lists the twelve mega categories with links to the filtered catalogue', async () => {
     const user = userEvent.setup();
     render(<CategoryQuickMenu currentCategory="River Tubing" />);
 
     await user.click(screen.getByRole('button', { name: /change category/i }));
 
     const items = screen.getAllByRole('menuitem');
-    expect(items).toHaveLength(9);
+    expect(items).toHaveLength(12);
     expect(items.map((item) => item.textContent)).toEqual([
       '🏍️ATV',
       '🛶Rafting',
@@ -30,6 +30,9 @@ describe('CategoryQuickMenu', () => {
       '🤿Snorkeling',
       '⚡Canyoning',
       '🎯Combo',
+      '🎭Cultural',
+      '🧖Wellness',
+      '🚗Transport',
     ]);
 
     expect(screen.getByRole('menuitem', { name: /Tubing/ })).toHaveAttribute(

@@ -43,10 +43,10 @@ describe('CategoryTiles', () => {
     window.history.pushState({}, '', '/');
   });
 
-  it('renders All plus the nine adventure categories', () => {
+  it('renders All plus the twelve mega categories', () => {
     renderTiles();
 
-    expect(screen.getAllByRole('button')).toHaveLength(10);
+    expect(screen.getAllByRole('button')).toHaveLength(13);
     expect(screen.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: /Tubing/ })).toBeInTheDocument();
   });

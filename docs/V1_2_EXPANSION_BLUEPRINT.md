@@ -447,6 +447,18 @@ Each migration is additive and backward-compatible. No sprint depends on a later
 
 ---
 
+## 4. Dual-Storefront Architecture Context (2026-12-08)
+
+This V1.2.0 expansion builds on the **Single Operating Engine, Dual Storefront Architecture**:
+
+- **Central Operating Engine (`PT Natayana Bali Tours`):** 1 Next.js codebase, 1 Vercel project, 1 Supabase PostgreSQL database, 1 Midtrans & WhatsApp pipeline, 1 `/admin` & Owner Finance Console, covered under JRP Public Liability Insurance.
+- **Storefront 1 (`baliwild.com` — BaliWild):** Pure Bali Adventures specialist (River Tubing, ATV, Rafting, Canyoning, Snorkeling, Trekking). Active in V1.0/V1.1.
+- **Storefront 2 (`tripbylocals.com` — Tripbylocals):** Flagship 5-pillar platform (Adventures, Cultural & Village Experiences, Workshops, In-Villa Hospitality, 5-Corridor Itinerary Builder), activated via host-based `BrandContext` routing in V1.2.0.
+
+**Shared Rules:** Promo code `TRYBALI2026` and Strict Vendor Masking apply across both storefronts.
+
+---
+
 ## 4. Definition of Done (Per Sprint)
 
 Each sprint is DONE only when:
@@ -512,3 +524,4 @@ Each sprint is DONE only when:
 |---|---|---|
 | 1.0.0 | 2026-12-06 | Initial locked blueprint — Owner & CTO official decisions |
 | 1.1.0 | 2026-12-07 | CTO alignment: lean mobile-first/WhatsApp-first architecture (no native apps), accelerated Q2 2027 sprint cadence |
+| 1.2.0 | 2026-12-08 | Lock Dual Storefront Architecture context (PT Natayana Bali Tours central engine, baliwild.com adventures specialist, tripbylocals.com 5-pillar platform, shared TRYBALI2026 and vendor masking)

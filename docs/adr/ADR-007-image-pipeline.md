@@ -80,9 +80,11 @@ Current state: Single WebP master stored in Supabase Storage (`venture-assets` b
 ```javascript
 images: {
   formats: ['image/webp'], // AVIF disabled (security advisory)
-  remotePatterns: [], // No external images - all local
-  dangerouslyAllowSVG: false, // Only local placeholder SVGs
-  contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+  // Allowlist only: Supabase Storage + BaliWild's own domains. A hostname that
+  // is missing here makes next/image throw at render time (HTTP 500).
+  remotePatterns: [...supabaseImagePatterns(), ...selfHostedImagePatterns()],
+  dangerouslyAllowSVG: true, // Local product illustrations only
+  contentDispositionType: 'inline',
 }
 ```
 

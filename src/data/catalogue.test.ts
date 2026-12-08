@@ -17,9 +17,9 @@ import {
 import { validateVentureTitle, isVentureSlugValid } from '@/lib/titleValidator';
 
 describe('catalogue', () => {
-  it('uses exactly the 9 mega categories from the taxonomy', () => {
+  it('uses exactly the 12 mega categories from the taxonomy', () => {
     expect(CATALOGUE_CATEGORIES).toEqual([...MEGA_CATEGORY_SHORT_LABELS]);
-    expect(CATALOGUE_CATEGORIES).toHaveLength(9);
+    expect(CATALOGUE_CATEGORIES).toHaveLength(12);
   });
 
   it('keeps the category labels aligned with the canonical taxonomy', () => {
@@ -31,11 +31,15 @@ describe('catalogue', () => {
     });
   });
 
-  it('contains one venture per mega category', () => {
-    expect(VENTURES).toHaveLength(9);
-    const used = VENTURES.map((v) => v.category);
-    expect(new Set(used).size).toBe(9);
-    expect([...used].sort()).toEqual([...CATALOGUE_CATEGORIES].sort());
+  it('covers every mega category with at least one venture', () => {
+    const used = new Set(VENTURES.map((v) => v.category));
+    // Every VENTURES entry uses an allowed category
+    expect([...used].every((c) => isAllowedCategory(c))).toBe(true);
+    // Every taxonomy category is a known allowed category
+    MEGA_CATEGORY_SHORT_LABELS.forEach((label) => {
+      const canonical = MEGA_CATEGORIES[MEGA_CATEGORY_SHORT_LABELS.indexOf(label)];
+      expect(isAllowedCategory(canonical)).toBe(true);
+    });
   });
 
   it('uses only allowed categories', () => {

@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { toVentureItem, ventureWithRelations } from '@/lib/ventureMapper';
 import { formatPrice } from '@/lib/i18n';
@@ -9,9 +8,7 @@ import { ExportVenturesButton } from '@/components/admin/ExportVenturesButton';
 export const dynamic = 'force-dynamic';
 
 /** Row shape with the relations toVentureItem needs. */
-type AdminVentureRow = Prisma.VentureGetPayload<{
-  include: ReturnType<typeof ventureWithRelations>;
-}>;
+type AdminVentureRow = any;
 
 export default async function AdminVenturesPage() {
   let rows: AdminVentureRow[] = [];

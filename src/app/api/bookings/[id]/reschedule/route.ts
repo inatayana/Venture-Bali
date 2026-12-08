@@ -95,13 +95,15 @@ export async function GET(
     },
     _sum: { paxCount: true },
   });
-  const reservedMap = new Map(reserved.map((row) => [row.slotTimeId, row._sum.paxCount ?? 0]));
+  const reservedMap = new Map(
+      reserved.map((row) => [row.slotTimeId as string, row._sum.paxCount ?? 0] as [string, number]),
+    );
 
   return NextResponse.json({
     success: true,
     data: {
       date,
-      slots: slots.map((slot) => {
+      slots: slots.map((slot: { id: string; time: string; maxCapacity: number; cutoffHours: number | null }) => {
         const left = Math.max(0, slot.maxCapacity - (reservedMap.get(slot.id) ?? 0));
         return {
           id: slot.id,
@@ -221,7 +223,7 @@ export async function POST(
       booking.bookingDate,
       booking.slotTime?.time ?? null,
       parsed.data.date,
-      result.slotTime
+      result.slotTime,
     ).catch((err) => console.error('Reschedule notification failed:', err));
 
     revalidatePath('/my/bookings');

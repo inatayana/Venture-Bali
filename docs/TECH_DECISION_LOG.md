@@ -293,8 +293,11 @@ to that time).
   `CVE-2025-29927` (middleware bypass) is fixed in 14.2.35.
 - Mitigations in place today:
   - Production runs on Vercel (Linux) with the platform image optimizer.
-  - No `remotePatterns` are configured, so the Image Optimizer cannot fetch
-    external images.
+  - `remotePatterns` is limited to an explicit allowlist — the Supabase Storage
+    host and BaliWild's own domains (`baliwild.com`, `www.baliwild.com`,
+    `NEXT_PUBLIC_APP_URL`). Unknown hosts throw inside `next/image` (the
+    `Invalid src prop … hostname not configured` 500 incident), so the optimizer
+    cannot be pointed at arbitrary third-party URLs.
   - `dangerouslyAllowSVG` is limited to local placeholder assets; the app has no
     user-supplied SVG upload path.
 - **Gate:** do not migrate to the Hostinger VPS until the upgrade PR re-runs

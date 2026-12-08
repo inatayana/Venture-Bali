@@ -123,7 +123,7 @@ async function main(): Promise<void> {
   });
 
   const synthetic = candidates.filter(isSynthetic);
-  const ventureIds = [...new Set(synthetic.map((review) => review.ventureId))];
+  const ventureIds = [...new Set(synthetic.map((review: { ventureId: string }) => review.ventureId))];
 
   console.log(
     `Synthetic launch reviews: ${synthetic.length} row(s) across ${ventureIds.length} product(s).`
@@ -143,7 +143,7 @@ async function main(): Promise<void> {
   }
 
   await prisma.$transaction(async (tx) => {
-    await tx.review.deleteMany({ where: { id: { in: synthetic.map((review) => review.id) } } });
+    await tx.review.deleteMany({ where: { id: { in: synthetic.map((review: { id: string }) => review.id) } } });
 
     for (const ventureId of ventureIds) {
       const approved = await tx.review.findMany({
@@ -154,7 +154,7 @@ async function main(): Promise<void> {
         approved.length === 0
           ? 0
           : Math.round(
-              (approved.reduce((sum, review) => sum + review.rating, 0) / approved.length) * 10
+              (approved.reduce((sum: number, review: { rating: number }) => sum + review.rating, 0) / approved.length) * 10
             ) / 10;
       await tx.venture.update({ where: { id: ventureId }, data: { rating: average } });
       console.log(`  ${ventureId}: ${average.toFixed(1)}★ from ${approved.length} real review(s)`);

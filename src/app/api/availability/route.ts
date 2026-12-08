@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { isSlotBookable } from '@/lib/pricing';
 import { hoursBeforeActivity } from '@/lib/refundUtils';
 import { buildAvailabilityDays, parseAvailabilityRange } from '@/lib/availabilityRange';
-import type { FulfillmentMode } from '@prisma/client';
+import type { FulfillmentMode } from '@/types/venture';
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const dateField = z.string().regex(DATE_REGEX, 'Invalid date format (YYYY-MM-DD)');
@@ -105,7 +105,7 @@ export async function GET(request: NextRequest) {
               },
               _sum: { paxCount: true },
             })
-            .then((rows) =>
+            .then((rows: Array<{ slotTimeId: string | null; bookingDate: string; _sum: { paxCount: number | null } }>) =>
               rows.map((row) => ({
                 slotTimeId: row.slotTimeId,
                 bookingDate: row.bookingDate,
@@ -155,10 +155,10 @@ export async function GET(request: NextRequest) {
       _sum: { paxCount: true },
     });
 
-    const bookedMap = new Map<string, number>(
+    const bookedMap = new Map(
       booked
-        .filter((row): row is typeof row & { slotTimeId: string } => row.slotTimeId !== null)
-        .map((row) => [row.slotTimeId, row._sum.paxCount ?? 0]),
+        .filter((row) => row.slotTimeId !== null)
+        .map((row) => [row.slotTimeId as string, row._sum.paxCount ?? 0] as [string, number]),
     );
 
     // Build slot availability

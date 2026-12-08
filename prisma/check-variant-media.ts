@@ -29,7 +29,7 @@ async function main() {
       console.log(`\n  varian: ${variant.title}`);
       console.log(`    cover     : ${variant.imageUrl ?? '-'}`);
       console.log(`    promoPrice: ${variant.promoPriceIdr ?? '-'}`);
-      console.log(`    tiers     : ${variant.priceTiers.map((t) => `${t.minPax}-${t.maxPax}:${t.pricePerPax}`).join(', ')}`);
+      console.log(`    tiers     : ${variant.priceTiers.map((t: { minPax: number; maxPax: number; pricePerPax: number }) => `${t.minPax}-${t.maxPax}:${t.pricePerPax}`).join(', ')}`);
     }
   }
 }

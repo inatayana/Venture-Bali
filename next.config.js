@@ -51,6 +51,45 @@ function buildContentSecurityPolicy(phase) {
  * visitors get device-appropriate sizes from the edge (media architecture
  * memo: 1 stored master, variants generated on demand).
  */
+/**
+ * Hosts that serve BaliWild's own media.
+ *
+ * Product media may be stored as an absolute URL on the site's own domain (the
+ * admin form accepts `https://…`). `next/image` throws at render time — and the
+ * route answers with a 500 — when a src hostname is not listed here, so the
+ * canonical hosts are always allowed. `NEXT_PUBLIC_APP_URL` adds the host the
+ * current deployment actually runs on (preview domains, custom domains).
+ */
+const CANONICAL_APP_HOSTNAMES = ['baliwild.com', 'www.baliwild.com'];
+
+function selfHostedImagePatterns() {
+  /** @type {Array<{ protocol: string, hostname: string, pathname: string }>} */
+  const patterns = CANONICAL_APP_HOSTNAMES.map(hostname => ({
+    protocol: 'https',
+    hostname,
+    pathname: '/**',
+  }));
+
+  const url = process.env.NEXT_PUBLIC_APP_URL;
+  if (!url) return patterns;
+
+  try {
+    const parsed = new URL(url);
+    if (!parsed.hostname) return patterns;
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return patterns;
+    if (patterns.some(pattern => pattern.hostname === parsed.hostname)) return patterns;
+    patterns.push({
+      protocol: parsed.protocol.replace(/:$/, ''),
+      hostname: parsed.hostname,
+      pathname: '/**',
+    });
+  } catch {
+    // Ignore malformed URLs — the canonical hosts still work.
+  }
+
+  return patterns;
+}
+
 function supabaseImagePatterns() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   if (!url) return [];
@@ -88,7 +127,7 @@ const nextConfig = phase => ({
      * the server-side normaliser in src/lib/imageNormalize.ts.
      */
     formats: ['image/webp'],
-    remotePatterns: supabaseImagePatterns(),
+    remotePatterns: [...supabaseImagePatterns(), ...selfHostedImagePatterns()],
   },
   async headers() {
     const securityHeaders = [

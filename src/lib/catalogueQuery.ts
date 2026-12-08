@@ -11,7 +11,7 @@
  * those rows are hydrated with relations.
  */
 
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { toVentureItem, ventureWithRelations } from '@/lib/ventureMapper';
 import { resolveCategory } from '@/lib/taxonomy';
@@ -69,8 +69,8 @@ function buildWhere(category?: string | null, query?: string | null): Prisma.Ven
   if (category) where.category = category;
   if (query) {
     where.OR = [
-      { title: { contains: query, mode: 'insensitive' } },
-      { shortDescription: { contains: query, mode: 'insensitive' } },
+      { title: { contains: query, mode: Prisma.QueryMode.insensitive } },
+      { shortDescription: { contains: query, mode: Prisma.QueryMode.insensitive } },
     ];
   }
   return where;
@@ -158,7 +158,7 @@ export async function getCataloguePage(input: CatalogueQueryInput = {}): Promise
   } else {
     const where = buildWhere(category, query);
     const orderBy: Prisma.VentureOrderByWithRelationInput[] =
-      sort === 'newest' ? [{ createdAt: 'desc' }, { id: 'asc' }] : [{ rating: 'desc' }, { id: 'asc' }];
+      sort === 'newest' ? [{ createdAt: Prisma.SortOrder.desc }, { id: Prisma.SortOrder.asc }] : [{ rating: Prisma.SortOrder.desc }, { id: Prisma.SortOrder.asc }];
     const [rows, count] = await Promise.all([
       prisma.venture.findMany({ where, orderBy, skip, take: pageSize, include: ventureWithRelations() }),
       prisma.venture.count({ where }),
@@ -173,7 +173,7 @@ export async function getCataloguePage(input: CatalogueQueryInput = {}): Promise
       where: { id: { in: ids } },
       include: ventureWithRelations(),
     });
-    const byId = new Map(rows.map((row) => [row.id, toVentureItem(row)]));
+    const byId = new Map<unknown, VentureItem>(rows.map((row) => [row.id, toVentureItem(row)] as [string, VentureItem]));
     items = ids
       .map((id) => byId.get(id))
       .filter((item): item is VentureItem => item !== undefined);

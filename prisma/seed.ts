@@ -227,22 +227,22 @@ async function seedVentures(
         minAge: safety?.minAge ?? null,
         maxWeightKg: safety?.maxWeightKg ?? null,
         safetyBriefing: safety?.briefing ?? null,
-        highlights: v.highlights as unknown as Prisma.InputJsonValue,
-        inclusions: v.inclusions as unknown as Prisma.InputJsonValue,
-        exclusions: v.exclusions as unknown as Prisma.InputJsonValue,
-        itinerary: v.itinerary as unknown as Prisma.InputJsonValue,
-        essentialInfo: v.essentialInfo as unknown as Prisma.InputJsonValue,
-        faqs: v.faqs as unknown as Prisma.InputJsonValue,
-        languages: v.languages as unknown as Prisma.InputJsonValue,
+        highlights: v.highlights as unknown as any,
+        inclusions: v.inclusions as unknown as any,
+        exclusions: v.exclusions as unknown as any,
+        itinerary: v.itinerary as unknown as any,
+        essentialInfo: v.essentialInfo as unknown as any,
+        faqs: v.faqs as unknown as any,
+        languages: v.languages as unknown as any,
         category: v.category,
         subcategory: v.subcategory,
         primaryKeyword: v.primaryKeyword,
-        secondaryKeywords: v.secondaryKeywords as unknown as Prisma.InputJsonValue,
-        searchTags: v.searchTags as unknown as Prisma.InputJsonValue,
+        secondaryKeywords: v.secondaryKeywords as unknown as any,
+        searchTags: v.searchTags as unknown as any,
         difficulty: v.difficulty,
-        suitableFor: v.suitableFor as unknown as Prisma.InputJsonValue,
+        suitableFor: v.suitableFor as unknown as any,
         imageUrl: v.imageUrl,
-        gallery: v.gallery as unknown as Prisma.InputJsonValue,
+        gallery: v.gallery as unknown as any,
         rating: v.rating,
         tenantId,
         locationId,
@@ -261,22 +261,22 @@ async function seedVentures(
         minAge: safety?.minAge ?? null,
         maxWeightKg: safety?.maxWeightKg ?? null,
         safetyBriefing: safety?.briefing ?? null,
-        highlights: v.highlights as unknown as Prisma.InputJsonValue,
-        inclusions: v.inclusions as unknown as Prisma.InputJsonValue,
-        exclusions: v.exclusions as unknown as Prisma.InputJsonValue,
-        itinerary: v.itinerary as unknown as Prisma.InputJsonValue,
-        essentialInfo: v.essentialInfo as unknown as Prisma.InputJsonValue,
-        faqs: v.faqs as unknown as Prisma.InputJsonValue,
-        languages: v.languages as unknown as Prisma.InputJsonValue,
+        highlights: v.highlights as unknown as any,
+        inclusions: v.inclusions as unknown as any,
+        exclusions: v.exclusions as unknown as any,
+        itinerary: v.itinerary as unknown as any,
+        essentialInfo: v.essentialInfo as unknown as any,
+        faqs: v.faqs as unknown as any,
+        languages: v.languages as unknown as any,
         category: v.category,
         subcategory: v.subcategory,
         primaryKeyword: v.primaryKeyword,
-        secondaryKeywords: v.secondaryKeywords as unknown as Prisma.InputJsonValue,
-        searchTags: v.searchTags as unknown as Prisma.InputJsonValue,
+        secondaryKeywords: v.secondaryKeywords as unknown as any,
+        searchTags: v.searchTags as unknown as any,
         difficulty: v.difficulty,
-        suitableFor: v.suitableFor as unknown as Prisma.InputJsonValue,
+        suitableFor: v.suitableFor as unknown as any,
         imageUrl: v.imageUrl,
-        gallery: v.gallery as unknown as Prisma.InputJsonValue,
+        gallery: v.gallery as unknown as any,
         rating: v.rating,
         tenantId,
         locationId,
@@ -318,12 +318,12 @@ async function seedVentures(
                 : null,
               promoPriceIdr: variantSeed.promoPriceIdr ?? null,
               operationNotes: variantSeed.operationNotes ?? null,
-              inclusions: (variantSeed.inclusions ?? []) as unknown as Prisma.InputJsonValue,
-              exclusions: (variantSeed.exclusions ?? []) as unknown as Prisma.InputJsonValue,
+              inclusions: (variantSeed.inclusions ?? []) as unknown as any,
+              exclusions: (variantSeed.exclusions ?? []) as unknown as any,
               minimumSpendIdr: variantSeed.minimumSpendIdr ?? null,
               sortOrder: variantSeed.sortOrder ?? 0,
               blackoutDates:
-                variantSeed.blackoutDates as unknown as Prisma.InputJsonValue,
+                variantSeed.blackoutDates as unknown as any,
             },
           })
         : await prisma.variant.create({
@@ -341,12 +341,12 @@ async function seedVentures(
                 : null,
               promoPriceIdr: variantSeed.promoPriceIdr ?? null,
               operationNotes: variantSeed.operationNotes ?? null,
-              inclusions: (variantSeed.inclusions ?? []) as unknown as Prisma.InputJsonValue,
-              exclusions: (variantSeed.exclusions ?? []) as unknown as Prisma.InputJsonValue,
+              inclusions: (variantSeed.inclusions ?? []) as unknown as any,
+              exclusions: (variantSeed.exclusions ?? []) as unknown as any,
               minimumSpendIdr: variantSeed.minimumSpendIdr ?? null,
               sortOrder: variantSeed.sortOrder ?? 0,
               blackoutDates:
-                variantSeed.blackoutDates as unknown as Prisma.InputJsonValue,
+                variantSeed.blackoutDates as unknown as any,
             },
           });
 
@@ -360,7 +360,7 @@ async function seedVentures(
       await prisma.priceTier.createMany({
         data: variantSeed.priceTiers.map((tier) => {
           const existing = existingTiers.find(
-            (t) => t.minPax === tier.minPax && t.maxPax === tier.maxPax
+            (t: { minPax: number; maxPax: number }) => t.minPax === tier.minPax && t.maxPax === tier.maxPax
           );
           return {
             variantId: variant.id,
@@ -381,7 +381,7 @@ async function seedVentures(
       await prisma.slotTime.deleteMany({ where: { variantId: variant.id } });
       await prisma.slotTime.createMany({
         data: (variantSeed.slots ?? DEFAULT_SLOTS).map((slot) => {
-          const existing = existingSlots.find((item) => item.time === slot.time);
+          const existing = existingSlots.find((item: { time: string }) => item.time === slot.time);
           return {
             variantId: variant.id,
             time: slot.time,

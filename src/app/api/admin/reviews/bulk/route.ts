@@ -34,12 +34,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const ventureIds = Array.from(new Set(reviews.map((review) => review.venture.id)));
+    const ventureIds = Array.from(new Set<string>(reviews.map((review: { venture: { id: string } }) => review.venture.id)));
 
     if (action === 'approve') {
       await prisma.$transaction(async (tx) => {
         await tx.review.updateMany({
-          where: { id: { in: reviews.map((review) => review.id) } },
+          where: { id: { in: reviews.map((review: { id: string }) => review.id) } },
           data: { isApproved: true },
         });
         for (const ventureId of ventureIds) {
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
     } else {
       await prisma.$transaction(async (tx) => {
         await tx.review.deleteMany({
-          where: { id: { in: reviews.map((review) => review.id) } },
+          where: { id: { in: reviews.map((review: { id: string }) => review.id) } },
         });
         for (const ventureId of ventureIds) {
           await recalculateVentureRating(tx, ventureId);
@@ -58,7 +58,8 @@ export async function POST(request: NextRequest) {
     }
 
     revalidatePath('/admin/reviews');
-    for (const venture of new Map(reviews.map((review) => [review.venture.id, review.venture])).values()) {
+    const ventureMap = new Map<string, { id: string; slug: string }>(reviews.map((review: { venture: { id: string; slug: string } }) => [review.venture.id, review.venture]));
+    for (const venture of ventureMap.values()) {
       revalidatePath(`/experiences/${venture.id}/${venture.slug}`);
     }
 

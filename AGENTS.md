@@ -1,8 +1,9 @@
 # AGENTS.md — Working Rules for All Agents
 
-> **Version:** 1.0.0
+> **Version:** 1.0.1
 > **Audience:** AI agents and human developers working on BaliWild
 > **Status:** MUST FOLLOW. If a rule here conflicts with any other doc, this file wins.
+> **Last Updated:** 2026-12-08 — Added Dual Storefront Architecture lock
 
 ## 1. Required Reading (in order)
 
@@ -18,6 +19,7 @@
 10. `docs/RUNBOOK_DEPLOY.md` — deploy, seed and recovery procedure; read before any migration or "it's broken" incident
 11. `docs/V1_2_EXPANSION_BLUEPRINT.md` — **LOCKED** V1.2.0 expansion roadmap (Pillars A/B/C: Multi-Pax Waiver, Live Field Dispatch, Zero-Commission Ambassador); read before any V1.2.0 work; do NOT begin implementation until V1.0 is live on `main`
 12. `docs/ITINERARY_BUILDER_BLUEPRINT.md` — **LOCKED** 3-pillar product architecture + Smart 5-Corridor Geo-Routed Itinerary Builder (`/itineraries`, Gate 2 V1.2+); read before any Pillar 2/3 onboarding or itinerary work
+13. `docs/BALIWILD_LONG_TERM_VISION.md` — **LOCKED** Long-term vision, 5 growth engines, release gate discipline; read before any planning or architecture work
 
 Do not start work before reading the section relevant to your task.
 

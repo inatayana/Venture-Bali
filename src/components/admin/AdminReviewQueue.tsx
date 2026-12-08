@@ -4,7 +4,7 @@
 
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Star, Trash2, X } from 'lucide-react';
+import { Star, Trash2 } from 'lucide-react';
 import { ReviewModerationActions } from '@/components/admin/ReviewModerationActions';
 import { cn } from '@/utils/cn';
 
@@ -31,7 +31,7 @@ interface AdminReviewQueueProps {
   reviews: AdminReviewItem[];
 }
 
-/** Selectable moderation queue with bulk approve/delete and photo removal. */
+/** Selectable moderation queue with bulk approve/hide/delete and photo removal. */
 export function AdminReviewQueue({ reviews }: AdminReviewQueueProps) {
   const router = useRouter();
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -73,26 +73,6 @@ export function AdminReviewQueue({ reviews }: AdminReviewQueueProps) {
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Bulk action failed');
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const removePhoto = async (reviewId: string, photoUrl: string) => {
-    if (!window.confirm('Remove this photo from the review?')) return;
-    setBusy(`photo:${reviewId}`);
-    setError(null);
-    try {
-      const response = await fetch(`/api/admin/reviews/${reviewId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'remove-photo', photoUrl }),
-      });
-      const data = await response.json();
-      if (!data.success) throw new Error(data.error?.message ?? 'Could not remove the photo');
-      router.refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not remove the photo');
     } finally {
       setBusy(null);
     }
@@ -200,15 +180,6 @@ export function AdminReviewQueue({ reviews }: AdminReviewQueueProps) {
                           className="h-24 w-32 rounded-lg border border-neutral-200 object-cover"
                         />
                       </a>
-                      <button
-                        type="button"
-                        onClick={() => removePhoto(review.id, photo)}
-                        disabled={busy !== null}
-                        aria-label="Remove photo"
-                        className="absolute -right-2 -top-2 flex h-11 w-11 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-700 shadow-sm disabled:opacity-50"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
                     </div>
                   ))}
                 </div>

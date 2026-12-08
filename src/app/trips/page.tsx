@@ -95,8 +95,8 @@ export default async function TripsPage({ searchParams }: TripsPageProps) {
 
   // Separate upcoming and past trips
   const now = new Date();
-  const upcomingBookings = customer.bookings.filter((b) => new Date(b.bookingDate) >= now && b.paymentStatus === 'PAID' && !b.cancelledAt);
-  const pastBookings = customer.bookings.filter((b) => new Date(b.bookingDate) < now || b.paymentStatus !== 'PAID' || b.cancelledAt);
+  const upcomingBookings = customer.bookings.filter((b: { bookingDate: string; paymentStatus: string; cancelledAt: Date | null }) => new Date(b.bookingDate) >= now && b.paymentStatus === 'PAID' && !b.cancelledAt);
+  const pastBookings = customer.bookings.filter((b: { bookingDate: string; paymentStatus: string; cancelledAt: Date | null }) => new Date(b.bookingDate) < now || b.paymentStatus !== 'PAID' || b.cancelledAt);
 
   // Generate review token
   const getReviewToken = (bookingId: string) => {
@@ -148,7 +148,7 @@ export default async function TripsPage({ searchParams }: TripsPageProps) {
                   </h2>
                 </div>
                 <div className="space-y-4">
-                  {upcomingBookings.map((booking) => (
+                  {upcomingBookings.map((booking: any) => (
                     <TripCard
                       key={booking.id}
                       booking={booking}
@@ -171,7 +171,7 @@ export default async function TripsPage({ searchParams }: TripsPageProps) {
                   </h2>
                 </div>
                 <div className="space-y-4">
-                  {pastBookings.map((booking) => (
+                  {pastBookings.map((booking: any) => (
                     <TripCard
                       key={booking.id}
                       booking={booking}
