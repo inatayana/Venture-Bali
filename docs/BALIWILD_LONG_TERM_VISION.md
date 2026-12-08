@@ -155,6 +155,30 @@ The end state: a direct-booking flywheel where every guest becomes a repeat dire
 - Deploy `origin/staging` → `main` so `baliwild.com` generates real adventure cashflow first.
 - **⛔ HARD BLOCK:** No new Prisma schema migrations before V1.0 is live on `main`.
 
+### Dual-Storefront Architecture Lock (2026-12-08)
+
+**Central Operating Engine (`PT Natayana Bali Tours`):**
+- **1 Next.js codebase** → 1 Vercel project (Hobby-tier compatible)
+- **1 Supabase PostgreSQL database** (single schema, single API)
+- **1 Midtrans payment & webhook pipeline** (shared across both storefronts)
+- **1 WhatsApp Cloud API integration** (shared field-ops channel)
+- **1 real-time slot & multi-pax waiver system** (shared business logic)
+- **1 `/admin` & Owner Finance Console** (`NATAYANA BALI TOURS (TRIPBYLOCALS)` JRP Public Liability Insurance)
+
+**Storefront 1 — `baliwild.com` (`BaliWild` — Pure Bali Adventures Specialist):**
+- Focuses exclusively on high-converting outdoor & adrenaline adventures: River Tubing, Ubud Jungle ATV, White Water Rafting, Canyoning, Snorkeling, Mount Batur Sunrise Trekking.
+- Locked `BALI WILD` yellow-block identity; legal attribution *"Operated by PT Natayana Bali Tours"*.
+- Active first in V1.0 / V1.1.
+
+**Storefront 2 — `tripbylocals.com` (`Tripbylocals` — Flagship 5-Pillar Platform):**
+- Activated in V1.2.0 via lightweight host-based `BrandContext` routing on the **exact same codebase and database**.
+- Exposes all 5 pillars: Adventures, Cultural & Village Experiences, Workshops (e.g., Ubud Silver 5g + IDR 75,000/g), In-Villa Hospitality & Wellness (max 10 pax), and 5-Corridor Door-to-Door Itinerary Builder.
+- Aligned 100% with PT Natayana Bali Tours' JRP insurance policy and OTA supplier identity.
+
+**Shared Retention & Zero-Commission Rules:**
+- Coupon **`TRYBALI2026`** (20% off) and **Strict Vendor Masking** apply across both storefronts.
+- Single pricing engine, single booking lifecycle, single fulfillment tracking.
+
 ### Gate 1 (V1.1, Q1 2027)
 
 - Onboard Pillar 2 (Experiences & Transport) and Pillar 3 (In-Villa Hospitality) listings.
@@ -242,3 +266,4 @@ The following documents are the canonical blueprints for BaliWild's evolution. E
 |---|---|---|
 | 1.0.0 | 2026-12-06 | Initial locked long-term vision — Founder & Owner official decision |
 | 1.1.0 | 2026-12-07 | CTO alignment: `TRYBALI2026` canonical promo code, lean mobile-first/WhatsApp-first architecture (no native apps), accelerated Q1-Q3 2027 execution cadence |
+| 1.2.0 | 2026-12-08 | Lock Single Operating Engine, Dual Storefront Architecture: PT Natayana Bali Tours (central engine), baliwild.com (Bali Adventures), tripbylocals.com (5-pillar platform), shared `TRYBALI2026` and vendor masking rules |
